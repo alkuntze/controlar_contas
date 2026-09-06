@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Livewire\RecurringBills;
+
+use App\Models\Account;
+use App\Models\Category;
+use App\Models\Person;
+use App\Models\RecurringBill;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+#[Layout('components.layouts.app')]
+class Create extends Component
+{
+    public string $description = '';
+
+    public ?int $category_id = null;
+
+    public ?int $account_id = null;
+
+    public ?int $person_id = null;
+
+    public ?string $default_amount = null;
+
+    public int $due_day = 1;
+
+    public ?int $installment_total = null;
+
+    public ?int $installment_start = null;
+
+    public string $start_date = '';
+
+    public ?string $end_date = null;
+
+    public bool $active = true;
+
+    protected function rules(): array
+    {
+        return [
+            'description' => ['required', 'string', 'max:255'],
+            'category_id' => ['required', 'exists:categories,id'],
+            'account_id' => ['nullable', 'exists:accounts,id'],
+            'person_id' => ['nullable', 'exists:people,id'],
+            'default_amount' => ['nullable', 'numeric', 'min:0'],
+            'due_day' => ['required', 'integer', 'between:1,31'],
+            'installment_total' => ['nullable', 'integer', 'min:1'],
+            'installment_start' => ['nullable', 'integer', 'min:1'],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'active' => ['boolean'],
+        ];
+    }
+
+    public function save(): void
+    {
+        $this->validate();
+
+        RecurringBill::create($this->only([
+            'description', 'category_id', 'account_id', 'person_id',
+            'default_amount', 'due_day', 'installment_total', 'installment_start',
+            'start_date', 'end_date', 'active',
+        ]));
+
+        session()->flash('message', 'Conta recorrente criada com sucesso.');
+
+        $this->redirect(route('recurring-bills.index'), navigate: false);
+    }
+
+    public function render()
+    {
+        return view('livewire.recurring-bills.create', [
+            'categories' => Category::where('type', 'expense')->orderBy('name')->get(),
+            'accounts' => Account::orderBy('name')->get(),
+            'people' => Person::orderBy('name')->get(),
+        ]);
+    }
+}

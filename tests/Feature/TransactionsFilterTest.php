@@ -32,6 +32,22 @@ class TransactionsFilterTest extends TestCase
         return $admin;
     }
 
+    public function test_filter_inputs_update_the_listing_without_a_search_button(): void
+    {
+        $response = $this->actingAs($this->admin())->get(route('transactions.index'));
+
+        $response->assertOk();
+        // wire:model.live (não wire:model puro) é o que dispara a atualização
+        // assim que o usuário troca o valor, sem precisar de botão "Pesquisar".
+        $response->assertSee('wire:model.live="filterCompetency"', false);
+        $response->assertSee('wire:model.live="filterType"', false);
+        $response->assertSee('wire:model.live="filterStatus"', false);
+        $response->assertSee('wire:model.live="filterPerson"', false);
+        $response->assertSee('wire:model.live="filterAccount"', false);
+        $response->assertSee('wire:model.live="filterCategory"', false);
+        $response->assertDontSee('Pesquisar');
+    }
+
     public function test_defaults_to_the_current_competency_month(): void
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);

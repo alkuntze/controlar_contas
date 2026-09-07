@@ -3,11 +3,11 @@
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             <div>
                 <label class="block text-xs font-medium text-gray-500">Competência</label>
-                <input type="month" wire:model="filterCompetency" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                <input type="month" wire:model.live="filterCompetency" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-500">Tipo</label>
-                <select wire:model="filterType" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                <select wire:model.live="filterType" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
                     <option value="">Todos</option>
                     <option value="income">Entrada</option>
                     <option value="expense">Saída</option>
@@ -15,7 +15,7 @@
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-500">Status</label>
-                <select wire:model="filterStatus" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                <select wire:model.live="filterStatus" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
                     <option value="">Todos</option>
                     <option value="paid">Pago</option>
                     <option value="overdue">Atrasado</option>
@@ -24,7 +24,7 @@
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-500">Pessoa</label>
-                <select wire:model="filterPerson" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                <select wire:model.live="filterPerson" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
                     <option value="">Todas</option>
                     @foreach ($people as $person)
                         <option value="{{ $person->id }}">{{ $person->name }}</option>
@@ -33,7 +33,7 @@
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-500">Conta</label>
-                <select wire:model="filterAccount" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                <select wire:model.live="filterAccount" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
                     <option value="">Todas</option>
                     @foreach ($accounts as $account)
                         <option value="{{ $account->id }}">{{ $account->name }}</option>
@@ -42,7 +42,7 @@
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-500">Categoria</label>
-                <select wire:model="filterCategory" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                <select wire:model.live="filterCategory" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
                     <option value="">Todas</option>
                     @foreach ($categories as $category)
                         <option value="{{ $category->id }}">{{ $category->name }}</option>

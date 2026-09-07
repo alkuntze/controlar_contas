@@ -1,0 +1,145 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Account;
+use App\Models\Category;
+use App\Models\Person;
+use App\Models\Transaction;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class DashboardTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolesAndPermissionsSeeder::class);
+    }
+
+    public function test_authenticated_user_can_view_the_dashboard(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('Administrador');
+
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $category = Category::create(['name' => 'Salário', 'type' => 'income']);
+
+        Transaction::create([
+            'type' => 'income',
+            'account_id' => $account->id,
+            'category_id' => $category->id,
+            'description' => 'Salário',
+            'competency_date' => now()->startOfMonth(),
+            'amount' => 5000,
+        ]);
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('Entradas do mês');
+        $response->assertSee('5.000,00', false);
+    }
+
+    public function test_usuario_without_admin_permissions_does_not_see_admin_section(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('Usuário');
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertDontSee('Usuários');
+        $response->assertDontSee('Permissões');
+    }
+
+    public function test_guest_is_redirected_to_login(): void
+    {
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
+    }
+
+    public function test_dashboard_shows_tithe_and_offering_totals_for_the_current_month(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $tithe = Category::create(['name' => 'Dízimo', 'type' => 'expense']);
+        $offering = Category::create(['name' => 'Oferta', 'type' => 'expense']);
+
+        Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $tithe->id,
+            'description' => 'Dízimo', 'competency_date' => now()->startOfMonth(), 'amount' => 572.50,
+        ]);
+        Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $offering->id,
+            'description' => 'Oferta', 'competency_date' => now()->startOfMonth(), 'amount' => 114.50,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('Dízimo do mês');
+        $response->assertSee('572,50', false);
+        $response->assertSee('Oferta do mês');
+        $response->assertSee('114,50', false);
+    }
+
+    public function test_usuario_only_sees_transactions_from_their_linked_person(): void
+    {
+        $alessandro = Person::create(['name' => 'Alessandro']);
+        $graci = Person::create(['name' => 'Graci']);
+
+        $user = User::factory()->create(['person_id' => $alessandro->id]);
+        $user->assignRole('Usuário');
+
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $category = Category::create(['name' => 'Salário', 'type' => 'income']);
+
+        Transaction::create([
+            'type' => 'income', 'person_id' => $alessandro->id, 'account_id' => $account->id,
+            'category_id' => $category->id, 'description' => 'Salário Alessandro',
+            'competency_date' => now()->startOfMonth(), 'amount' => 1000,
+        ]);
+        Transaction::create([
+            'type' => 'income', 'person_id' => $graci->id, 'account_id' => $account->id,
+            'category_id' => $category->id, 'description' => 'Salário Graci',
+            'competency_date' => now()->startOfMonth(), 'amount' => 2000,
+        ]);
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('1.000,00', false);
+        $response->assertDontSee('3.000,00', false);
+    }
+
+    public function test_usuario_without_linked_person_sees_warning_message(): void
+    {
+        $user = User::factory()->create(['person_id' => null]);
+        $user->assignRole('Usuário');
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('ainda não está vinculada a uma pessoa');
+    }
+
+    public function test_usuario_does_not_see_sensitive_account_balance_chart(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('Usuário');
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertDontSee('Saldo por conta');
+        $response->assertDontSee('Saldo total em contas');
+        $response->assertDontSee('Gastos por pessoa');
+    }
+}

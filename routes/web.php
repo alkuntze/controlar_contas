@@ -6,6 +6,7 @@ use App\Livewire\Accounts\Index as AccountsIndex;
 use App\Livewire\Categories\Create as CategoriesCreate;
 use App\Livewire\Categories\Edit as CategoriesEdit;
 use App\Livewire\Categories\Index as CategoriesIndex;
+use App\Livewire\Dashboard;
 use App\Livewire\People\Create as PeopleCreate;
 use App\Livewire\People\Edit as PeopleEdit;
 use App\Livewire\People\Index as PeopleIndex;
@@ -29,7 +30,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn () => redirect()->route('dashboard'));
 
 Route::middleware('auth')->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', Dashboard::class)->name('dashboard');
 
     Route::prefix('people')->name('people.')->group(function () {
         Route::get('/', PeopleIndex::class)->middleware('can:view_any_people')->name('index');

@@ -1,8 +1,10 @@
 import './bootstrap';
 import Swal from 'sweetalert2';
 import 'sweetalert2/dist/sweetalert2.min.css';
+import ApexCharts from 'apexcharts';
 
 window.Swal = Swal;
+window.ApexCharts = ApexCharts;
 
 /**
  * Máscara monetária pt-BR estilo "caixa registradora": o usuário digita

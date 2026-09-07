@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Account;
+use App\Models\RecurringBill;
+use App\Models\Transaction;
+use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Dashboard']]])]
+class Dashboard extends Component
+{
+    public function render()
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $isAdmin = $user->hasRole('Administrador');
+        $personId = $isAdmin ? null : $user->person_id;
+        $scoped = ! $isAdmin;
+        $hasScope = ! $scoped || $personId !== null;
+
+        $monthStart = now()->startOfMonth();
+        $monthEnd = now()->endOfMonth();
+
+        $currentMonthTransactions = Transaction::whereBetween('competency_date', [$monthStart, $monthEnd])
+            ->when($scoped, fn ($q) => $q->where('person_id', $personId))
+            ->with(['category', 'person'])
+            ->get();
+
+        $income = (float) $currentMonthTransactions->where('type', 'income')->sum('amount');
+        $expense = (float) $currentMonthTransactions->where('type', 'expense')->sum('amount');
+
+        $tithe = (float) $currentMonthTransactions
+            ->where('type', 'expense')
+            ->filter(fn (Transaction $t) => $t->category?->name === 'Dízimo')
+            ->sum('amount');
+
+        $offering = (float) $currentMonthTransactions
+            ->where('type', 'expense')
+            ->filter(fn (Transaction $t) => $t->category?->name === 'Oferta')
+            ->sum('amount');
+
+        $dueTransactions = Transaction::whereNull('paid_at')
+            ->whereNotNull('due_date')
+            ->when($scoped, fn ($q) => $q->where('person_id', $personId))
+            ->with(['account', 'category'])
+            ->orderBy('due_date')
+            ->get();
+
+        $data = [
+            'isAdmin' => $isAdmin,
+            'hasScope' => $hasScope,
+            'income' => $income,
+            'expense' => $expense,
+            'balance' => $income - $expense,
+            'tithe' => $tithe,
+            'offering' => $offering,
+            'overdue' => $dueTransactions->filter(fn (Transaction $t) => $t->due_date->isPast() && ! $t->due_date->isToday())->values(),
+            'dueToday' => $dueTransactions->filter(fn (Transaction $t) => $t->due_date->isToday())->values(),
+            'dueFuture' => $dueTransactions->filter(fn (Transaction $t) => $t->due_date->isFuture() && $t->due_date->lte(now()->addDays(30)))->values(),
+            'expensesByCategory' => $currentMonthTransactions
+                ->where('type', 'expense')
+                ->groupBy(fn (Transaction $t) => $t->category?->name ?? 'Sem categoria')
+                ->map(fn ($group) => (float) $group->sum('amount')),
+            'monthlyTrend' => $this->monthlyTrend($scoped, $personId),
+            'pendingRecurringBills' => RecurringBill::where('active', true)
+                ->when($scoped, fn ($q) => $q->where('person_id', $personId))
+                ->whereDoesntHave('transactions', fn ($q) => $q->whereBetween('competency_date', [$monthStart, $monthEnd]))
+                ->with('category')
+                ->orderBy('due_day')
+                ->get(),
+        ];
+
+        // Dados agregados de todo o sistema (saldo por conta, saldo total, comparativo entre pessoas)
+        // são sensíveis e ficam restritos ao Administrador.
+        if ($isAdmin) {
+            $accounts = Account::where('active', true)
+                ->withSum(['transactions as income_sum' => fn ($q) => $q->where('type', 'income')], 'amount')
+                ->withSum(['transactions as expense_sum' => fn ($q) => $q->where('type', 'expense')], 'amount')
+                ->orderBy('name')
+                ->get()
+                ->map(fn ($account) => [
+                    'name' => $account->name,
+                    'balance' => (float) ($account->income_sum ?? 0) - (float) ($account->expense_sum ?? 0),
+                ]);
+
+            $data['accountBalances'] = $accounts;
+            $data['totalBalance'] = $accounts->sum('balance');
+            $data['expensesByPerson'] = $currentMonthTransactions
+                ->where('type', 'expense')
+                ->groupBy(fn (Transaction $t) => $t->person?->name ?? 'Sem pessoa')
+                ->map(fn ($group) => (float) $group->sum('amount'));
+            $data['usersCount'] = User::count();
+            $data['rolesCount'] = Role::count();
+            $data['permissionsCount'] = Permission::count();
+        }
+
+        return view('livewire.dashboard', $data);
+    }
+
+    private function monthlyTrend(bool $scoped, ?int $personId): array
+    {
+        $start = now()->subMonths(5)->startOfMonth();
+        $transactions = Transaction::whereBetween('competency_date', [$start, now()->endOfMonth()])
+            ->when($scoped, fn ($q) => $q->where('person_id', $personId))
+            ->get();
+
+        $months = collect(range(0, 5))->map(fn ($i) => now()->subMonths(5 - $i)->startOfMonth());
+
+        return $months->map(function (Carbon $month) use ($transactions) {
+            $inMonth = $transactions->filter(fn (Transaction $t) => $t->competency_date->isSameMonth($month));
+
+            return [
+                'label' => ucfirst($month->translatedFormat('M/y')),
+                'income' => (float) $inMonth->where('type', 'income')->sum('amount'),
+                'expense' => (float) $inMonth->where('type', 'expense')->sum('amount'),
+            ];
+        })->all();
+    }
+}

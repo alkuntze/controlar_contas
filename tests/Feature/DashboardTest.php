@@ -110,6 +110,26 @@ class DashboardTest extends TestCase
         $response->assertSee('text-red-700', false);
     }
 
+    public function test_expenses_by_person_and_account_balance_charts_format_axis_numbers(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        // "Gastos por pessoa" (bar vertical) precisa formatar o eixo Y.
+        $response->assertSeeInOrder([
+            "series: [{ name: 'Gasto'",
+            "yaxis: { labels: { formatter: (v) => 'R\$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) } }",
+        ], false);
+        // "Saldo por conta" (bar horizontal) precisa formatar o eixo X (que carrega os valores nesse tipo de gráfico).
+        $response->assertSeeInOrder([
+            "series: [{ name: 'Saldo'",
+            "labels: { formatter: (v) => 'R\$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) } },",
+        ], false);
+    }
+
     public function test_usuario_only_sees_transactions_from_their_linked_person(): void
     {
         $alessandro = Person::create(['name' => 'Alessandro']);

@@ -13,7 +13,7 @@
         </div>
         <div class="rounded border border-gray-200 bg-white p-5">
             <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Saídas do mês</p>
-            <p class="mt-2 text-2xl font-semibold text-red-700">-R$ {{ \App\Support\Money::format($expense) }}</p>
+            <p class="mt-2 text-2xl font-semibold text-red-700">R$ -{{ \App\Support\Money::format($expense) }}</p>
         </div>
         <div class="rounded border border-gray-200 bg-white p-5">
             <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Saldo do mês</p>
@@ -21,11 +21,11 @@
         </div>
         <div class="rounded border border-gray-200 bg-white p-5">
             <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Dízimo do mês</p>
-            <p class="mt-2 text-2xl font-semibold text-red-700">-R$ {{ \App\Support\Money::format($tithe) }}</p>
+            <p class="mt-2 text-2xl font-semibold text-red-700">R$ -{{ \App\Support\Money::format($tithe) }}</p>
         </div>
         <div class="rounded border border-gray-200 bg-white p-5">
             <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Oferta do mês</p>
-            <p class="mt-2 text-2xl font-semibold text-red-700">-R$ {{ \App\Support\Money::format($offering) }}</p>
+            <p class="mt-2 text-2xl font-semibold text-red-700">R$ -{{ \App\Support\Money::format($offering) }}</p>
         </div>
         @if ($isAdmin)
             <div class="rounded border border-gray-200 bg-white p-5">

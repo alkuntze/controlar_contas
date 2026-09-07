@@ -85,9 +85,9 @@ class DashboardTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Dízimo do mês');
-        $response->assertSee('-R$ 572,50', false);
+        $response->assertSee('R$ -572,50', false);
         $response->assertSee('Oferta do mês');
-        $response->assertSee('-R$ 114,50', false);
+        $response->assertSee('R$ -114,50', false);
     }
 
     public function test_expense_kpis_are_shown_in_red_and_negative(): void
@@ -106,7 +106,7 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($admin)->get(route('dashboard'));
 
         $response->assertOk();
-        $response->assertSee('-R$ 1.700,00', false);
+        $response->assertSee('R$ -1.700,00', false);
         $response->assertSee('text-red-700', false);
     }
 

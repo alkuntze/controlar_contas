@@ -7,11 +7,51 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Spatie\Permission\Models\Role;
 
 #[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Usuários']]])]
 class Index extends Component
 {
     use WithPagination;
+
+    private const SORTABLE_COLUMNS = ['name', 'email'];
+
+    public string $sortBy = 'name';
+
+    public string $sortDirection = 'asc';
+
+    public string $search = '';
+
+    public string $filterRole = '';
+
+    public function updated(string $property): void
+    {
+        if ($property === 'search' || str_starts_with($property, 'filter')) {
+            $this->resetPage();
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'filterRole']);
+        $this->resetPage();
+    }
+
+    public function sort(string $column): void
+    {
+        if (! in_array($column, self::SORTABLE_COLUMNS, true)) {
+            return;
+        }
+
+        if ($this->sortBy === $column) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortBy = $column;
+            $this->sortDirection = 'asc';
+        }
+
+        $this->resetPage();
+    }
 
     public function delete(User $user): void
     {
@@ -30,8 +70,22 @@ class Index extends Component
 
     public function render()
     {
+        $query = User::query()->with('roles');
+
+        if ($this->search !== '') {
+            $query->where(fn ($q) => $q->where('name', 'like', '%'.$this->search.'%')
+                ->orWhere('email', 'like', '%'.$this->search.'%'));
+        }
+
+        if ($this->filterRole !== '') {
+            $query->whereHas('roles', fn ($q) => $q->where('name', $this->filterRole));
+        }
+
+        $query->orderBy($this->sortBy, $this->sortDirection);
+
         return view('livewire.users.index', [
-            'users' => User::with('roles')->orderBy('name')->paginate(15),
+            'users' => $query->paginate(15),
+            'allRoles' => Role::orderBy('name')->pluck('name'),
         ]);
     }
 }

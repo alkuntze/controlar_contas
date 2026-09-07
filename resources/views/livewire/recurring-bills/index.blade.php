@@ -1,4 +1,51 @@
 <div>
+    <div class="mb-4 rounded border border-gray-200 bg-white p-4">
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Buscar por descrição</label>
+                <input type="text" wire:model.live.debounce.300ms="search" placeholder="Descrição..." class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Categoria</label>
+                <select wire:model.live="filterCategory" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                    <option value="">Todas</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Conta</label>
+                <select wire:model.live="filterAccount" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                    <option value="">Todas</option>
+                    @foreach ($accounts as $account)
+                        <option value="{{ $account->id }}">{{ $account->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Pessoa</label>
+                <select wire:model.live="filterPerson" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                    <option value="">Todas</option>
+                    @foreach ($people as $person)
+                        <option value="{{ $person->id }}">{{ $person->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Ativa</label>
+                <select wire:model.live="filterActive" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                    <option value="">Todas</option>
+                    <option value="1">Sim</option>
+                    <option value="0">Não</option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-3">
+            <button type="button" wire:click="clearFilters" class="text-sm text-gray-600 hover:text-gray-900">Limpar filtros</button>
+        </div>
+    </div>
+
     <div class="mb-4 flex justify-end">
         @can('create_recurring_bills')
             <a href="{{ route('recurring-bills.create') }}" class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">
@@ -11,12 +58,33 @@
         <table class="w-full text-left text-sm">
             <thead class="bg-gray-50 text-xs uppercase text-gray-500">
                 <tr>
-                    <th class="px-4 py-3">Descrição</th>
+                    <th class="px-4 py-3">
+                        <button type="button" wire:click="sort('description')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                            Descrição
+                            @if ($sortBy === 'description')
+                                <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            @endif
+                        </button>
+                    </th>
                     <th class="px-4 py-3">Categoria</th>
                     <th class="px-4 py-3">Conta</th>
                     <th class="px-4 py-3">Pessoa</th>
-                    <th class="px-4 py-3">Dia vencimento</th>
-                    <th class="px-4 py-3">Valor padrão</th>
+                    <th class="px-4 py-3">
+                        <button type="button" wire:click="sort('due_day')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                            Dia vencimento
+                            @if ($sortBy === 'due_day')
+                                <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            @endif
+                        </button>
+                    </th>
+                    <th class="px-4 py-3">
+                        <button type="button" wire:click="sort('default_amount')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                            Valor padrão
+                            @if ($sortBy === 'default_amount')
+                                <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            @endif
+                        </button>
+                    </th>
                     <th class="px-4 py-3">Este mês</th>
                     <th class="px-4 py-3"></th>
                 </tr>

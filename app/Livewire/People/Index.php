@@ -12,6 +12,45 @@ class Index extends Component
 {
     use WithPagination;
 
+    private const SORTABLE_COLUMNS = ['name', 'active'];
+
+    public string $sortBy = 'name';
+
+    public string $sortDirection = 'asc';
+
+    public string $search = '';
+
+    public string $filterActive = '';
+
+    public function updated(string $property): void
+    {
+        if ($property === 'search' || str_starts_with($property, 'filter')) {
+            $this->resetPage();
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'filterActive']);
+        $this->resetPage();
+    }
+
+    public function sort(string $column): void
+    {
+        if (! in_array($column, self::SORTABLE_COLUMNS, true)) {
+            return;
+        }
+
+        if ($this->sortBy === $column) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortBy = $column;
+            $this->sortDirection = 'asc';
+        }
+
+        $this->resetPage();
+    }
+
     public function delete(Person $person): void
     {
         $this->authorize('delete_people');
@@ -23,8 +62,20 @@ class Index extends Component
 
     public function render()
     {
+        $query = Person::query();
+
+        if ($this->search !== '') {
+            $query->where('name', 'like', '%'.$this->search.'%');
+        }
+
+        if ($this->filterActive !== '') {
+            $query->where('active', $this->filterActive === '1');
+        }
+
+        $query->orderBy($this->sortBy, $this->sortDirection);
+
         return view('livewire.people.index', [
-            'people' => Person::orderBy('name')->paginate(15),
+            'people' => $query->paginate(15),
         ]);
     }
 }

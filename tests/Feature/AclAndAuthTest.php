@@ -114,7 +114,9 @@ class AclAndAuthTest extends TestCase
         $this->actingAs($admin)->get(route('accounts.index'))
             ->assertOk()
             ->assertSee('Conta corrente')
-            ->assertDontSee('checking');
+            // A palavra crua só pode aparecer como valor de <option> do filtro
+            // (value="checking"), nunca como texto exibido na tabela (>checking<).
+            ->assertDontSee('>checking<', false);
     }
 
     public function test_validation_errors_are_shown_in_portuguese(): void

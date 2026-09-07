@@ -12,6 +12,43 @@ class Index extends Component
 {
     use WithPagination;
 
+    private const SORTABLE_COLUMNS = ['name'];
+
+    public string $sortBy = 'name';
+
+    public string $sortDirection = 'asc';
+
+    public string $search = '';
+
+    public function updated(string $property): void
+    {
+        if ($property === 'search') {
+            $this->resetPage();
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset(['search']);
+        $this->resetPage();
+    }
+
+    public function sort(string $column): void
+    {
+        if (! in_array($column, self::SORTABLE_COLUMNS, true)) {
+            return;
+        }
+
+        if ($this->sortBy === $column) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortBy = $column;
+            $this->sortDirection = 'asc';
+        }
+
+        $this->resetPage();
+    }
+
     public function delete(Role $role): void
     {
         $this->authorize('delete_roles');
@@ -23,8 +60,16 @@ class Index extends Component
 
     public function render()
     {
+        $query = Role::query()->with('permissions');
+
+        if ($this->search !== '') {
+            $query->where('name', 'like', '%'.$this->search.'%');
+        }
+
+        $query->orderBy($this->sortBy, $this->sortDirection);
+
         return view('livewire.roles.index', [
-            'roles' => Role::with('permissions')->orderBy('name')->paginate(15),
+            'roles' => $query->paginate(15),
         ]);
     }
 }

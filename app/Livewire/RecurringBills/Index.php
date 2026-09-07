@@ -2,6 +2,9 @@
 
 namespace App\Livewire\RecurringBills;
 
+use App\Models\Account;
+use App\Models\Category;
+use App\Models\Person;
 use App\Models\RecurringBill;
 use App\Models\Transaction;
 use Livewire\Attributes\Layout;
@@ -12,6 +15,51 @@ use Livewire\WithPagination;
 class Index extends Component
 {
     use WithPagination;
+
+    private const SORTABLE_COLUMNS = ['description', 'due_day', 'default_amount', 'active'];
+
+    public string $sortBy = 'description';
+
+    public string $sortDirection = 'asc';
+
+    public string $search = '';
+
+    public ?int $filterCategory = null;
+
+    public ?int $filterAccount = null;
+
+    public ?int $filterPerson = null;
+
+    public string $filterActive = '';
+
+    public function updated(string $property): void
+    {
+        if ($property === 'search' || str_starts_with($property, 'filter')) {
+            $this->resetPage();
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'filterCategory', 'filterAccount', 'filterPerson', 'filterActive']);
+        $this->resetPage();
+    }
+
+    public function sort(string $column): void
+    {
+        if (! in_array($column, self::SORTABLE_COLUMNS, true)) {
+            return;
+        }
+
+        if ($this->sortBy === $column) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortBy = $column;
+            $this->sortDirection = 'asc';
+        }
+
+        $this->resetPage();
+    }
 
     public function delete(RecurringBill $recurringBill): void
     {
@@ -24,8 +72,35 @@ class Index extends Component
 
     public function render()
     {
+        $query = RecurringBill::query()->with(['category', 'account', 'person']);
+
+        if ($this->search !== '') {
+            $query->where('description', 'like', '%'.$this->search.'%');
+        }
+
+        if ($this->filterCategory) {
+            $query->where('category_id', $this->filterCategory);
+        }
+
+        if ($this->filterAccount) {
+            $query->where('account_id', $this->filterAccount);
+        }
+
+        if ($this->filterPerson) {
+            $query->where('person_id', $this->filterPerson);
+        }
+
+        if ($this->filterActive !== '') {
+            $query->where('active', $this->filterActive === '1');
+        }
+
+        $query->orderBy($this->sortBy, $this->sortDirection);
+
         return view('livewire.recurring-bills.index', [
-            'recurringBills' => RecurringBill::with(['category', 'account', 'person'])->orderBy('description')->paginate(15),
+            'recurringBills' => $query->paginate(15),
+            'categories' => Category::where('type', 'expense')->orderBy('name')->get(),
+            'accounts' => Account::orderBy('name')->get(),
+            'people' => Person::orderBy('name')->get(),
             'launchedThisMonthIds' => Transaction::whereNotNull('recurring_bill_id')
                 ->whereBetween('competency_date', [now()->startOfMonth(), now()->endOfMonth()])
                 ->pluck('recurring_bill_id')

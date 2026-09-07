@@ -12,6 +12,43 @@ class Index extends Component
 {
     use WithPagination;
 
+    private const SORTABLE_COLUMNS = ['name'];
+
+    public string $sortBy = 'name';
+
+    public string $sortDirection = 'asc';
+
+    public string $search = '';
+
+    public function updated(string $property): void
+    {
+        if ($property === 'search') {
+            $this->resetPage();
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset(['search']);
+        $this->resetPage();
+    }
+
+    public function sort(string $column): void
+    {
+        if (! in_array($column, self::SORTABLE_COLUMNS, true)) {
+            return;
+        }
+
+        if ($this->sortBy === $column) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortBy = $column;
+            $this->sortDirection = 'asc';
+        }
+
+        $this->resetPage();
+    }
+
     public function delete(Permission $permission): void
     {
         $this->authorize('delete_permissions');
@@ -23,8 +60,16 @@ class Index extends Component
 
     public function render()
     {
+        $query = Permission::query();
+
+        if ($this->search !== '') {
+            $query->where('name', 'like', '%'.$this->search.'%');
+        }
+
+        $query->orderBy($this->sortBy, $this->sortDirection);
+
         return view('livewire.permissions.index', [
-            'permissions' => Permission::orderBy('name')->paginate(20),
+            'permissions' => $query->paginate(20),
         ]);
     }
 }

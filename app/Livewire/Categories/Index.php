@@ -12,6 +12,49 @@ class Index extends Component
 {
     use WithPagination;
 
+    private const SORTABLE_COLUMNS = ['name', 'type', 'active'];
+
+    public string $sortBy = 'name';
+
+    public string $sortDirection = 'asc';
+
+    public string $search = '';
+
+    public string $filterType = '';
+
+    public ?int $filterParent = null;
+
+    public string $filterActive = '';
+
+    public function updated(string $property): void
+    {
+        if ($property === 'search' || str_starts_with($property, 'filter')) {
+            $this->resetPage();
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'filterType', 'filterParent', 'filterActive']);
+        $this->resetPage();
+    }
+
+    public function sort(string $column): void
+    {
+        if (! in_array($column, self::SORTABLE_COLUMNS, true)) {
+            return;
+        }
+
+        if ($this->sortBy === $column) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortBy = $column;
+            $this->sortDirection = 'asc';
+        }
+
+        $this->resetPage();
+    }
+
     public function delete(Category $category): void
     {
         $this->authorize('delete_categories');
@@ -23,8 +66,29 @@ class Index extends Component
 
     public function render()
     {
+        $query = Category::query()->with('parent');
+
+        if ($this->search !== '') {
+            $query->where('name', 'like', '%'.$this->search.'%');
+        }
+
+        if ($this->filterType !== '') {
+            $query->where('type', $this->filterType);
+        }
+
+        if ($this->filterParent) {
+            $query->where('parent_id', $this->filterParent);
+        }
+
+        if ($this->filterActive !== '') {
+            $query->where('active', $this->filterActive === '1');
+        }
+
+        $query->orderBy($this->sortBy, $this->sortDirection);
+
         return view('livewire.categories.index', [
-            'categories' => Category::with('parent')->orderBy('name')->paginate(15),
+            'categories' => $query->paginate(15),
+            'parentOptions' => Category::orderBy('name')->get(),
         ]);
     }
 }

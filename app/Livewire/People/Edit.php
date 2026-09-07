@@ -3,6 +3,7 @@
 namespace App\Livewire\People;
 
 use App\Models\Person;
+use App\Support\Audit;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -34,10 +35,14 @@ class Edit extends Component
     {
         $this->validate();
 
+        $original = $this->person->getOriginal();
+
         $this->person->update([
             'name' => $this->name,
             'active' => $this->active,
         ]);
+
+        Audit::updated($this->person, $original);
 
         session()->flash('message', 'Pessoa atualizada com sucesso.');
 

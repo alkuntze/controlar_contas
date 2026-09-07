@@ -3,6 +3,7 @@
 namespace App\Livewire\Accounts;
 
 use App\Models\Account;
+use App\Support\Audit;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -43,12 +44,16 @@ class Edit extends Component
     {
         $this->validate();
 
+        $original = $this->account->getOriginal();
+
         $this->account->update([
             'name' => $this->name,
             'type' => $this->type,
             'institution' => $this->institution ?: null,
             'active' => $this->active,
         ]);
+
+        Audit::updated($this->account, $original);
 
         session()->flash('message', 'Conta atualizada com sucesso.');
 

@@ -3,6 +3,7 @@
 namespace App\Livewire\Accounts;
 
 use App\Models\Account;
+use App\Support\Audit;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -32,12 +33,14 @@ class Create extends Component
     {
         $this->validate();
 
-        Account::create([
+        $account = Account::create([
             'name' => $this->name,
             'type' => $this->type,
             'institution' => $this->institution ?: null,
             'active' => $this->active,
         ]);
+
+        Audit::created($account);
 
         session()->flash('message', 'Conta criada com sucesso.');
 

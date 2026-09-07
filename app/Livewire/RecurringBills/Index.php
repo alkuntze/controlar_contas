@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Person;
 use App\Models\RecurringBill;
 use App\Models\Transaction;
+use App\Support\Audit;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -64,6 +65,8 @@ class Index extends Component
     public function delete(RecurringBill $recurringBill): void
     {
         $this->authorize('delete_recurring_bills');
+
+        Audit::deleted($recurringBill);
 
         $recurringBill->delete();
 

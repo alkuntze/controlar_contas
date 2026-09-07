@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Roles;
 
+use App\Support\Audit;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -52,6 +53,8 @@ class Index extends Component
     public function delete(Role $role): void
     {
         $this->authorize('delete_roles');
+
+        Audit::deleted($role, 'Papel "'.$role->name.'" excluído.');
 
         $role->delete();
 

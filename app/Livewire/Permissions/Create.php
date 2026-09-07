@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Permissions;
 
+use App\Support\Audit;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Spatie\Permission\Models\Permission;
@@ -22,7 +23,9 @@ class Create extends Component
     {
         $this->validate();
 
-        Permission::create(['name' => $this->name]);
+        $permission = Permission::create(['name' => $this->name]);
+
+        Audit::created($permission, 'Permissão "'.$permission->name.'" criada.');
 
         session()->flash('message', 'Permissão criada com sucesso.');
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Support\Audit;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -40,6 +41,8 @@ class Login extends Component
         if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
             RateLimiter::hit($throttleKey, 60);
 
+            Audit::event('login_failed', 'Tentativa de login falhou para o e-mail '.$this->email);
+
             throw ValidationException::withMessages([
                 'email' => 'Credenciais inválidas.',
             ]);
@@ -47,6 +50,8 @@ class Login extends Component
 
         RateLimiter::clear($throttleKey);
         session()->regenerate();
+
+        Audit::event('login', 'Login realizado com sucesso.', Auth::user());
 
         $this->redirect(route('dashboard'), navigate: false);
     }

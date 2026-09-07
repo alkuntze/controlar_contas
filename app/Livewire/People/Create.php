@@ -3,6 +3,7 @@
 namespace App\Livewire\People;
 
 use App\Models\Person;
+use App\Support\Audit;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -25,10 +26,12 @@ class Create extends Component
     {
         $this->validate();
 
-        Person::create([
+        $person = Person::create([
             'name' => $this->name,
             'active' => $this->active,
         ]);
+
+        Audit::created($person);
 
         session()->flash('message', 'Pessoa criada com sucesso.');
 

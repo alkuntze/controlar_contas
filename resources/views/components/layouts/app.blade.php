@@ -45,6 +45,9 @@
                 @canany(['view_any_permissions'])
                     <a href="{{ route('permissions.index') }}" @class(['rounded px-3 py-2', $navLink('permissions.*')])>Permissões</a>
                 @endcanany
+                @canany(['view_any_audit_logs'])
+                    <a href="{{ route('audit-logs.index') }}" @class(['rounded px-3 py-2', $navLink('audit-logs.*')])>Auditoria</a>
+                @endcanany
             </nav>
         </aside>
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Roles;
 
+use App\Support\Audit;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Spatie\Permission\Models\Permission;
@@ -29,6 +30,8 @@ class Create extends Component
 
         $role = Role::create(['name' => $this->name]);
         $role->syncPermissions($this->selectedPermissions);
+
+        Audit::created($role, 'Papel "'.$role->name.'" criado com permissões: '.implode(', ', $this->selectedPermissions ?: ['—']));
 
         session()->flash('message', 'Papel criado com sucesso.');
 

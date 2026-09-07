@@ -3,6 +3,7 @@
 namespace App\Livewire\People;
 
 use App\Models\Person;
+use App\Support\Audit;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -54,6 +55,8 @@ class Index extends Component
     public function delete(Person $person): void
     {
         $this->authorize('delete_people');
+
+        Audit::deleted($person);
 
         $person->delete();
 

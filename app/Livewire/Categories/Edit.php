@@ -3,6 +3,7 @@
 namespace App\Livewire\Categories;
 
 use App\Models\Category;
+use App\Support\Audit;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -43,12 +44,16 @@ class Edit extends Component
     {
         $this->validate();
 
+        $original = $this->category->getOriginal();
+
         $this->category->update([
             'name' => $this->name,
             'type' => $this->type,
             'parent_id' => $this->parent_id,
             'active' => $this->active,
         ]);
+
+        Audit::updated($this->category, $original);
 
         session()->flash('message', 'Categoria atualizada com sucesso.');
 

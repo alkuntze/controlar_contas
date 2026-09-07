@@ -4,6 +4,7 @@ namespace App\Livewire\Users;
 
 use App\Models\Person;
 use App\Models\User;
+use App\Support\Audit;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -46,6 +47,8 @@ class Create extends Component
         ]);
 
         $user->syncRoles($this->selectedRoles);
+
+        Audit::created($user, 'Usuário "'.$user->name.'" criado com papéis: '.implode(', ', $this->selectedRoles ?: ['—']));
 
         session()->flash('message', 'Usuário criado com sucesso.');
 

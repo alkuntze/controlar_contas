@@ -3,6 +3,7 @@
 use App\Livewire\Accounts\Create as AccountsCreate;
 use App\Livewire\Accounts\Edit as AccountsEdit;
 use App\Livewire\Accounts\Index as AccountsIndex;
+use App\Livewire\AuditLogs\Index as AuditLogsIndex;
 use App\Livewire\Categories\Create as CategoriesCreate;
 use App\Livewire\Categories\Edit as CategoriesEdit;
 use App\Livewire\Categories\Index as CategoriesIndex;
@@ -79,4 +80,6 @@ Route::middleware('auth')->group(function () {
         Route::get('create', PermissionsCreate::class)->middleware('can:create_permissions')->name('create');
         Route::get('{permission}/edit', PermissionsEdit::class)->middleware('can:update_permissions')->name('edit');
     });
+
+    Route::get('audit-logs', AuditLogsIndex::class)->middleware('can:view_any_audit_logs')->name('audit-logs.index');
 });

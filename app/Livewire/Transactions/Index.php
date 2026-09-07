@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
 use App\Models\Transaction;
+use App\Support\Audit;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -88,6 +89,8 @@ class Index extends Component
     {
         $this->authorize('delete_transactions');
 
+        Audit::deleted($transaction);
+
         $transaction->delete();
 
         $this->dispatch('toast', message: 'Lançamento excluído com sucesso.', icon: 'success');
@@ -117,11 +120,14 @@ class Index extends Component
         ]);
 
         $transaction = Transaction::findOrFail($this->payingId);
+        $original = $transaction->getOriginal();
 
         $transaction->update([
             'amount' => Money::parse($this->payAmount),
             'paid_at' => $this->payPaidAt,
         ]);
+
+        Audit::updated($transaction, $original, 'Pagamento registrado para "'.$transaction->description.'".');
 
         $this->closePay();
 

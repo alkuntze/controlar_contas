@@ -8,6 +8,7 @@ use App\Models\Person;
 use App\Models\RecurringBill;
 use App\Models\TitheSetting;
 use App\Models\Transaction;
+use App\Support\Audit;
 use App\Support\Money;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -173,7 +174,7 @@ class Create extends Component
             return;
         }
 
-        Transaction::create([
+        $transaction = Transaction::create([
             ...$this->only([
                 'type', 'person_id', 'account_id', 'category_id', 'recurring_bill_id', 'description',
                 'competency_date', 'due_date', 'paid_at',
@@ -182,27 +183,33 @@ class Create extends Component
             'amount' => Money::parse($this->amount),
         ]);
 
+        Audit::created($transaction);
+
         if ($this->type === 'income') {
             $shared = $this->only(['person_id', 'account_id', 'competency_date', 'due_date', 'paid_at']);
 
             if ($this->wantsTithe && $this->titheAmount() > 0) {
-                Transaction::create([
+                $tithe = Transaction::create([
                     ...$shared,
                     'type' => 'expense',
                     'category_id' => $this->titheOrOfferingCategoryId('Dízimo'),
                     'description' => 'Dízimo referente a '.$this->description,
                     'amount' => $this->titheAmount(),
                 ]);
+
+                Audit::created($tithe, 'Dízimo gerado automaticamente a partir do lançamento "'.$this->description.'".');
             }
 
             if ($this->wantsOffering && $this->offeringAmount() > 0) {
-                Transaction::create([
+                $offering = Transaction::create([
                     ...$shared,
                     'type' => 'expense',
                     'category_id' => $this->titheOrOfferingCategoryId('Oferta'),
                     'description' => 'Oferta referente a '.$this->description,
                     'amount' => $this->offeringAmount(),
                 ]);
+
+                Audit::created($offering, 'Oferta gerada automaticamente a partir do lançamento "'.$this->description.'".');
             }
         }
 

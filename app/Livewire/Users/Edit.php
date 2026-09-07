@@ -4,6 +4,7 @@ namespace App\Livewire\Users;
 
 use App\Models\Person;
 use App\Models\User;
+use App\Support\Audit;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -50,6 +51,9 @@ class Edit extends Component
     {
         $this->validate();
 
+        $original = $this->user->getOriginal();
+        $originalRoles = $this->user->roles->pluck('name')->all();
+
         $this->user->update([
             ...array_filter([
                 'name' => $this->name,
@@ -60,6 +64,16 @@ class Edit extends Component
         ]);
 
         $this->user->syncRoles($this->selectedRoles);
+
+        Audit::updated($this->user, $original);
+
+        if ($originalRoles !== $this->selectedRoles) {
+            Audit::event(
+                'roles_changed',
+                'Papéis do usuário "'.$this->user->name.'" alterados: ['.implode(', ', $originalRoles ?: ['—']).'] → ['.implode(', ', $this->selectedRoles ?: ['—']).']',
+                $this->user,
+            );
+        }
 
         session()->flash('message', 'Usuário atualizado com sucesso.');
 

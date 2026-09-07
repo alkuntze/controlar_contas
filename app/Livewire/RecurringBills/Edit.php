@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
 use App\Models\RecurringBill;
+use App\Support\Audit;
 use App\Support\Money;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -74,6 +75,8 @@ class Edit extends Component
     {
         $this->validate();
 
+        $original = $this->recurringBill->getOriginal();
+
         $this->recurringBill->update([
             ...$this->only([
                 'description', 'category_id', 'account_id', 'person_id',
@@ -82,6 +85,8 @@ class Edit extends Component
             ]),
             'default_amount' => Money::parse($this->default_amount),
         ]);
+
+        Audit::updated($this->recurringBill, $original);
 
         session()->flash('message', 'Conta recorrente atualizada com sucesso.');
 

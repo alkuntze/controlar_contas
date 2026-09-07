@@ -4,6 +4,7 @@ use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
+use App\Support\Audit;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->post('logout', function () {
+    Audit::event('logout', 'Logout realizado.', Auth::user());
+
     Auth::logout();
 
     request()->session()->invalidate();

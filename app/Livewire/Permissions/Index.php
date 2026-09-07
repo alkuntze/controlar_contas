@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Permissions;
 
+use App\Support\Audit;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -52,6 +53,8 @@ class Index extends Component
     public function delete(Permission $permission): void
     {
         $this->authorize('delete_permissions');
+
+        Audit::deleted($permission, 'Permissão "'.$permission->name.'" excluída.');
 
         $permission->delete();
 

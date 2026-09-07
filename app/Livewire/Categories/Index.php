@@ -3,6 +3,7 @@
 namespace App\Livewire\Categories;
 
 use App\Models\Category;
+use App\Support\Audit;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -58,6 +59,8 @@ class Index extends Component
     public function delete(Category $category): void
     {
         $this->authorize('delete_categories');
+
+        Audit::deleted($category);
 
         $category->delete();
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Permissions;
 
+use App\Support\Audit;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -31,7 +32,11 @@ class Edit extends Component
     {
         $this->validate();
 
+        $original = $this->permission->getOriginal();
+
         $this->permission->update(['name' => $this->name]);
+
+        Audit::updated($this->permission, $original);
 
         session()->flash('message', 'Permissão atualizada com sucesso.');
 

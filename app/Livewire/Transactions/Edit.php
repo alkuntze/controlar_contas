@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
 use App\Models\Transaction;
+use App\Support\Audit;
 use App\Support\Money;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -79,6 +80,8 @@ class Edit extends Component
     {
         $this->validate();
 
+        $original = $this->transaction->getOriginal();
+
         $this->transaction->update([
             ...$this->only([
                 'type', 'person_id', 'account_id', 'category_id', 'description',
@@ -87,6 +90,8 @@ class Edit extends Component
             ]),
             'amount' => Money::parse($this->amount),
         ]);
+
+        Audit::updated($this->transaction, $original);
 
         session()->flash('message', 'Lançamento atualizado com sucesso.');
 

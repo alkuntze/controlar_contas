@@ -12,7 +12,7 @@ class RolesAndPermissionsSeeder extends Seeder
     /**
      * Resources managed only by the Administrador role.
      */
-    private const ADMIN_ONLY_RESOURCES = ['users', 'roles', 'permissions'];
+    private const ADMIN_ONLY_RESOURCES = ['users', 'roles', 'permissions', 'audit_logs'];
 
     /**
      * Resources every authenticated user (Usuário) can manage.

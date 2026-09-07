@@ -3,6 +3,7 @@
 namespace App\Livewire\Categories;
 
 use App\Models\Category;
+use App\Support\Audit;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -32,12 +33,14 @@ class Create extends Component
     {
         $this->validate();
 
-        Category::create([
+        $category = Category::create([
             'name' => $this->name,
             'type' => $this->type,
             'parent_id' => $this->parent_id,
             'active' => $this->active,
         ]);
+
+        Audit::created($category);
 
         session()->flash('message', 'Categoria criada com sucesso.');
 

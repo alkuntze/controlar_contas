@@ -3,6 +3,7 @@
 namespace App\Livewire\Users;
 
 use App\Models\User;
+use App\Support\Audit;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -62,6 +63,8 @@ class Index extends Component
 
             return;
         }
+
+        Audit::deleted($user, 'Usuário "'.$user->name.'" excluído.');
 
         $user->delete();
 

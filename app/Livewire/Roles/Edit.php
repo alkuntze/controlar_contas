@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Roles;
 
+use App\Support\Audit;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -37,8 +38,21 @@ class Edit extends Component
     {
         $this->validate();
 
+        $original = $this->role->getOriginal();
+        $originalPermissions = $this->role->permissions->pluck('name')->all();
+
         $this->role->update(['name' => $this->name]);
         $this->role->syncPermissions($this->selectedPermissions);
+
+        Audit::updated($this->role, $original);
+
+        if ($originalPermissions !== $this->selectedPermissions) {
+            Audit::event(
+                'permissions_changed',
+                'Permissões do papel "'.$this->role->name.'" alteradas: ['.implode(', ', $originalPermissions ?: ['—']).'] → ['.implode(', ', $this->selectedPermissions ?: ['—']).']',
+                $this->role,
+            );
+        }
 
         session()->flash('message', 'Papel atualizado com sucesso.');
 

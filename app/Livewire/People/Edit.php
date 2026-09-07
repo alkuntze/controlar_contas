@@ -6,7 +6,7 @@ use App\Models\Person;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Pessoas', 'url' => '/people'], ['label' => 'Editar']]])]
 class Edit extends Component
 {
     public Person $person;

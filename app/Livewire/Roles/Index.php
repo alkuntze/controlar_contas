@@ -7,7 +7,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Role;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Papéis']]])]
 class Index extends Component
 {
     use WithPagination;
@@ -18,7 +18,7 @@ class Index extends Component
 
         $role->delete();
 
-        session()->flash('message', 'Papel excluído com sucesso.');
+        $this->dispatch('toast', message: 'Papel excluído com sucesso.', icon: 'success');
     }
 
     public function render()

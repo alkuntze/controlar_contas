@@ -6,10 +6,11 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
 use App\Models\RecurringBill;
+use App\Support\Money;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Contas Recorrentes', 'url' => '/recurring-bills'], ['label' => 'Nova conta recorrente']]])]
 class Create extends Component
 {
     public string $description = '';
@@ -41,7 +42,7 @@ class Create extends Component
             'category_id' => ['required', 'exists:categories,id'],
             'account_id' => ['nullable', 'exists:accounts,id'],
             'person_id' => ['nullable', 'exists:people,id'],
-            'default_amount' => ['nullable', 'numeric', 'min:0'],
+            'default_amount' => ['nullable', 'regex:/^\d{1,3}(\.\d{3})*,\d{2}$/'],
             'due_day' => ['required', 'integer', 'between:1,31'],
             'installment_total' => ['nullable', 'integer', 'min:1'],
             'installment_start' => ['nullable', 'integer', 'min:1'],
@@ -55,11 +56,14 @@ class Create extends Component
     {
         $this->validate();
 
-        RecurringBill::create($this->only([
-            'description', 'category_id', 'account_id', 'person_id',
-            'default_amount', 'due_day', 'installment_total', 'installment_start',
-            'start_date', 'end_date', 'active',
-        ]));
+        RecurringBill::create([
+            ...$this->only([
+                'description', 'category_id', 'account_id', 'person_id',
+                'due_day', 'installment_total', 'installment_start',
+                'start_date', 'end_date', 'active',
+            ]),
+            'default_amount' => Money::parse($this->default_amount),
+        ]);
 
         session()->flash('message', 'Conta recorrente criada com sucesso.');
 

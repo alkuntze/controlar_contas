@@ -6,11 +6,12 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
 use App\Models\Transaction;
+use App\Support\Money;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Lançamentos', 'url' => '/transactions'], ['label' => 'Novo lançamento']]])]
 class Create extends Component
 {
     public string $type = 'expense';
@@ -55,7 +56,7 @@ class Create extends Component
             'paid_at' => ['nullable', 'date'],
             'installment_number' => ['nullable', 'integer', 'min:1'],
             'installment_total' => ['nullable', 'integer', 'min:1'],
-            'amount' => ['required', 'numeric', 'min:0.01'],
+            'amount' => ['required', 'regex:/^\d{1,3}(\.\d{3})*,\d{2}$/'],
             'notes' => ['nullable', 'string'],
         ];
     }
@@ -64,11 +65,14 @@ class Create extends Component
     {
         $this->validate();
 
-        Transaction::create($this->only([
-            'type', 'person_id', 'account_id', 'category_id', 'description',
-            'competency_date', 'due_date', 'paid_at',
-            'installment_number', 'installment_total', 'amount', 'notes',
-        ]));
+        Transaction::create([
+            ...$this->only([
+                'type', 'person_id', 'account_id', 'category_id', 'description',
+                'competency_date', 'due_date', 'paid_at',
+                'installment_number', 'installment_total', 'notes',
+            ]),
+            'amount' => Money::parse($this->amount),
+        ]);
 
         session()->flash('message', 'Lançamento criado com sucesso.');
 

@@ -1,14 +1,16 @@
 <div class="max-w-lg">
     <form wire:submit="save" class="flex flex-col gap-4">
+        <p class="-mt-1 text-xs text-gray-500">Campos marcados com <span class="text-red-600">*</span> são obrigatórios.</p>
+
         <div>
-            <label class="block text-sm font-medium text-gray-700">Nome</label>
-            <input type="text" wire:model="name" class="mt-1 w-full rounded border-gray-300 shadow-sm">
+            <label class="block text-sm font-medium text-gray-700">Nome <span class="text-red-600">*</span></label>
+            <input type="text" wire:model="name" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
             @error('name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Tipo</label>
-            <select wire:model="type" class="mt-1 w-full rounded border-gray-300 shadow-sm">
+            <label class="block text-sm font-medium text-gray-700">Tipo <span class="text-red-600">*</span></label>
+            <select wire:model="type" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
                 @foreach ($types as $value => $label)
                     <option value="{{ $value }}">{{ $label }}</option>
                 @endforeach
@@ -18,7 +20,7 @@
 
         <div>
             <label class="block text-sm font-medium text-gray-700">Instituição</label>
-            <input type="text" wire:model="institution" class="mt-1 w-full rounded border-gray-300 shadow-sm">
+            <input type="text" wire:model="institution" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
             @error('institution') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 

@@ -2,15 +2,17 @@
     <h2 class="mb-6 text-xl font-semibold text-gray-800">Entrar</h2>
 
     <form wire:submit="login" class="flex flex-col gap-4">
+        <p class="-mt-1 text-xs text-gray-500">Campos marcados com <span class="text-red-600">*</span> são obrigatórios.</p>
+
         <div>
-            <label class="block text-sm font-medium text-gray-700">E-mail</label>
-            <input type="email" wire:model="email" class="mt-1 w-full rounded border-gray-300 shadow-sm" autofocus>
+            <label class="block text-sm font-medium text-gray-700">E-mail <span class="text-red-600">*</span></label>
+            <input type="email" wire:model="email" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500" autofocus>
             @error('email') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Senha</label>
-            <input type="password" wire:model="password" class="mt-1 w-full rounded border-gray-300 shadow-sm">
+            <label class="block text-sm font-medium text-gray-700">Senha <span class="text-red-600">*</span></label>
+            <input type="password" wire:model="password" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
             @error('password') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 

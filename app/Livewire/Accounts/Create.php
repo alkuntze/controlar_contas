@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Contas', 'url' => '/accounts'], ['label' => 'Nova conta']]])]
 class Create extends Component
 {
     public string $name = '';
@@ -18,19 +18,11 @@ class Create extends Component
 
     public bool $active = true;
 
-    public array $types = [
-        'checking' => 'Conta corrente',
-        'savings' => 'Poupança',
-        'cash' => 'Dinheiro',
-        'meal_voucher' => 'Vale-alimentação',
-        'credit_card' => 'Cartão de crédito',
-    ];
-
     protected function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'type' => ['required', Rule::in(array_keys($this->types))],
+            'type' => ['required', Rule::in(array_keys(Account::TYPES))],
             'institution' => ['nullable', 'string', 'max:255'],
             'active' => ['boolean'],
         ];
@@ -54,6 +46,8 @@ class Create extends Component
 
     public function render()
     {
-        return view('livewire.accounts.create');
+        return view('livewire.accounts.create', [
+            'types' => Account::TYPES,
+        ]);
     }
 }

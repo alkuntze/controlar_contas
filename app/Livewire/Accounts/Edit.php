@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Contas', 'url' => '/accounts'], ['label' => 'Editar']]])]
 class Edit extends Component
 {
     public Account $account;
@@ -19,14 +19,6 @@ class Edit extends Component
     public string $institution = '';
 
     public bool $active = true;
-
-    public array $types = [
-        'checking' => 'Conta corrente',
-        'savings' => 'Poupança',
-        'cash' => 'Dinheiro',
-        'meal_voucher' => 'Vale-alimentação',
-        'credit_card' => 'Cartão de crédito',
-    ];
 
     public function mount(Account $account): void
     {
@@ -41,7 +33,7 @@ class Edit extends Component
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'type' => ['required', Rule::in(array_keys($this->types))],
+            'type' => ['required', Rule::in(array_keys(Account::TYPES))],
             'institution' => ['nullable', 'string', 'max:255'],
             'active' => ['boolean'],
         ];
@@ -65,6 +57,8 @@ class Edit extends Component
 
     public function render()
     {
-        return view('livewire.accounts.edit');
+        return view('livewire.accounts.edit', [
+            'types' => Account::TYPES,
+        ]);
     }
 }

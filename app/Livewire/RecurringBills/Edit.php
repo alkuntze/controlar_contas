@@ -6,10 +6,11 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
 use App\Models\RecurringBill;
+use App\Support\Money;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Contas Recorrentes', 'url' => '/recurring-bills'], ['label' => 'Editar']]])]
 class Edit extends Component
 {
     public RecurringBill $recurringBill;
@@ -43,7 +44,7 @@ class Edit extends Component
         $this->category_id = $recurringBill->category_id;
         $this->account_id = $recurringBill->account_id;
         $this->person_id = $recurringBill->person_id;
-        $this->default_amount = $recurringBill->default_amount;
+        $this->default_amount = Money::format($recurringBill->default_amount);
         $this->due_day = $recurringBill->due_day;
         $this->installment_total = $recurringBill->installment_total;
         $this->installment_start = $recurringBill->installment_start;
@@ -59,7 +60,7 @@ class Edit extends Component
             'category_id' => ['required', 'exists:categories,id'],
             'account_id' => ['nullable', 'exists:accounts,id'],
             'person_id' => ['nullable', 'exists:people,id'],
-            'default_amount' => ['nullable', 'numeric', 'min:0'],
+            'default_amount' => ['nullable', 'regex:/^\d{1,3}(\.\d{3})*,\d{2}$/'],
             'due_day' => ['required', 'integer', 'between:1,31'],
             'installment_total' => ['nullable', 'integer', 'min:1'],
             'installment_start' => ['nullable', 'integer', 'min:1'],
@@ -73,11 +74,14 @@ class Edit extends Component
     {
         $this->validate();
 
-        $this->recurringBill->update($this->only([
-            'description', 'category_id', 'account_id', 'person_id',
-            'default_amount', 'due_day', 'installment_total', 'installment_start',
-            'start_date', 'end_date', 'active',
-        ]));
+        $this->recurringBill->update([
+            ...$this->only([
+                'description', 'category_id', 'account_id', 'person_id',
+                'due_day', 'installment_total', 'installment_start',
+                'start_date', 'end_date', 'active',
+            ]),
+            'default_amount' => Money::parse($this->default_amount),
+        ]);
 
         session()->flash('message', 'Conta recorrente atualizada com sucesso.');
 

@@ -38,7 +38,7 @@
                                 <a href="{{ route('transactions.edit', $transaction) }}" class="text-gray-600 hover:text-gray-900">Editar</a>
                             @endcan
                             @can('delete_transactions')
-                                <button wire:click="delete({{ $transaction->id }})" wire:confirm="Excluir este lançamento?" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
+                                <button type="button" x-on:click="confirmAction('Excluir este lançamento?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $transaction->id }}))" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
                             @endcan
                         </td>
                     </tr>

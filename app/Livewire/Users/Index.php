@@ -8,7 +8,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Usuários']]])]
 class Index extends Component
 {
     use WithPagination;
@@ -18,14 +18,14 @@ class Index extends Component
         $this->authorize('delete_users');
 
         if ($user->is(Auth::user())) {
-            session()->flash('message', 'Você não pode excluir o próprio usuário.');
+            $this->dispatch('toast', message: 'Você não pode excluir o próprio usuário.', icon: 'warning');
 
             return;
         }
 
         $user->delete();
 
-        session()->flash('message', 'Usuário excluído com sucesso.');
+        $this->dispatch('toast', message: 'Usuário excluído com sucesso.', icon: 'success');
     }
 
     public function render()

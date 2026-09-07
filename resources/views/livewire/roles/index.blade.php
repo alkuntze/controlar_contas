@@ -26,7 +26,7 @@
                                 <a href="{{ route('roles.edit', $role) }}" class="text-gray-600 hover:text-gray-900">Editar</a>
                             @endcan
                             @can('delete_roles')
-                                <button wire:click="delete({{ $role->id }})" wire:confirm="Excluir este papel?" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
+                                <button type="button" x-on:click="confirmAction('Excluir este papel?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $role->id }}))" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
                             @endcan
                         </td>
                     </tr>

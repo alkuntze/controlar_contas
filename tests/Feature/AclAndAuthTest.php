@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\Livewire\Accounts\Create as AccountsCreate;
+use App\Livewire\Accounts\Index as AccountsIndex;
 use App\Livewire\Auth\Login;
+use App\Livewire\Transactions\Create as TransactionsCreate;
+use App\Models\Account;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -84,5 +87,96 @@ class AclAndAuthTest extends TestCase
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get(route('dashboard'))->assertRedirect(route('login'));
+    }
+
+    public function test_pages_render_breadcrumbs(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $this->actingAs($admin)->get(route('accounts.index'))
+            ->assertOk()
+            ->assertSee('Contas');
+
+        $this->actingAs($admin)->get(route('accounts.create'))
+            ->assertOk()
+            ->assertSeeInOrder(['Contas', 'Nova conta']);
+    }
+
+    public function test_account_listing_shows_translated_type_label(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        $this->actingAs($admin)->get(route('accounts.index'))
+            ->assertOk()
+            ->assertSee('Conta corrente')
+            ->assertDontSee('checking');
+    }
+
+    public function test_validation_errors_are_shown_in_portuguese(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('Usuário');
+
+        $errors = Livewire::actingAs($user)
+            ->test(AccountsCreate::class)
+            ->set('name', '')
+            ->call('save')
+            ->assertHasErrors(['name' => 'required'])
+            ->errors();
+
+        $this->assertSame('O campo nome é obrigatório.', $errors->first('name'));
+    }
+
+    public function test_active_sidebar_item_is_highlighted(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $response = $this->actingAs($admin)->get(route('accounts.index'));
+
+        $response->assertOk();
+        $response->assertSee('bg-gray-800 font-semibold text-white', false);
+    }
+
+    public function test_account_deletion_uses_sweetalert_confirmation_and_dispatches_toast(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        Livewire::actingAs($admin)
+            ->test(AccountsIndex::class)
+            ->assertSeeHtml('confirmAction(')
+            ->assertDontSeeHtml('wire:confirm')
+            ->call('delete', $account->id)
+            ->assertDispatched('toast', message: 'Conta excluída com sucesso.', icon: 'success');
+
+        $this->assertSoftDeleted($account);
+    }
+
+    public function test_transaction_amount_mask_is_parsed_to_decimal_on_save(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('Administrador');
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        Livewire::actingAs($user)
+            ->test(TransactionsCreate::class)
+            ->set('type', 'income')
+            ->set('description', 'Salário Digisystem')
+            ->set('account_id', $account->id)
+            ->set('amount', '5.725,01')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('transactions.index'));
+
+        $this->assertDatabaseHas('transactions', [
+            'description' => 'Salário Digisystem',
+            'amount' => 5725.01,
+        ]);
     }
 }

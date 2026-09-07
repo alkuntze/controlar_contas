@@ -7,7 +7,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Lançamentos']]])]
 class Index extends Component
 {
     use WithPagination;
@@ -18,7 +18,7 @@ class Index extends Component
 
         $transaction->delete();
 
-        session()->flash('message', 'Lançamento excluído com sucesso.');
+        $this->dispatch('toast', message: 'Lançamento excluído com sucesso.', icon: 'success');
     }
 
     public function render()

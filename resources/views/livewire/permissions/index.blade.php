@@ -24,7 +24,7 @@
                                 <a href="{{ route('permissions.edit', $permission) }}" class="text-gray-600 hover:text-gray-900">Editar</a>
                             @endcan
                             @can('delete_permissions')
-                                <button wire:click="delete({{ $permission->id }})" wire:confirm="Excluir esta permissão?" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
+                                <button type="button" x-on:click="confirmAction('Excluir esta permissão?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $permission->id }}))" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
                             @endcan
                         </td>
                     </tr>

@@ -7,7 +7,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Permission;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Permissões']]])]
 class Index extends Component
 {
     use WithPagination;
@@ -18,7 +18,7 @@ class Index extends Component
 
         $permission->delete();
 
-        session()->flash('message', 'Permissão excluída com sucesso.');
+        $this->dispatch('toast', message: 'Permissão excluída com sucesso.', icon: 'success');
     }
 
     public function render()

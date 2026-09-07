@@ -22,7 +22,7 @@
                 @forelse ($accounts as $account)
                     <tr>
                         <td class="px-4 py-3">{{ $account->name }}</td>
-                        <td class="px-4 py-3">{{ $account->type }}</td>
+                        <td class="px-4 py-3">{{ $account->typeLabel() }}</td>
                         <td class="px-4 py-3">{{ $account->institution }}</td>
                         <td class="px-4 py-3">{{ $account->active ? 'Sim' : 'Não' }}</td>
                         <td class="px-4 py-3 text-right">
@@ -30,7 +30,7 @@
                                 <a href="{{ route('accounts.edit', $account) }}" class="text-gray-600 hover:text-gray-900">Editar</a>
                             @endcan
                             @can('delete_accounts')
-                                <button wire:click="delete({{ $account->id }})" wire:confirm="Excluir esta conta?" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
+                                <button type="button" x-on:click="confirmAction('Excluir esta conta?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $account->id }}))" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
                             @endcan
                         </td>
                     </tr>

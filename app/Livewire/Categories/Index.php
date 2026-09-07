@@ -7,7 +7,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Categorias']]])]
 class Index extends Component
 {
     use WithPagination;
@@ -18,7 +18,7 @@ class Index extends Component
 
         $category->delete();
 
-        session()->flash('message', 'Categoria excluída com sucesso.');
+        $this->dispatch('toast', message: 'Categoria excluída com sucesso.', icon: 'success');
     }
 
     public function render()

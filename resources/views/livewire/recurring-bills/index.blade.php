@@ -34,7 +34,7 @@
                                 <a href="{{ route('recurring-bills.edit', $bill) }}" class="text-gray-600 hover:text-gray-900">Editar</a>
                             @endcan
                             @can('delete_recurring_bills')
-                                <button wire:click="delete({{ $bill->id }})" wire:confirm="Excluir esta conta recorrente?" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
+                                <button type="button" x-on:click="confirmAction('Excluir esta conta recorrente?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $bill->id }}))" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
                             @endcan
                         </td>
                     </tr>

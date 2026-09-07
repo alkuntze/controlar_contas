@@ -124,7 +124,10 @@
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">
                             @can('update_transactions')
-                                <a href="{{ route('transactions.edit', $transaction) }}" class="text-gray-600 hover:text-gray-900">Editar</a>
+                                @if (! $transaction->paid_at)
+                                    <button type="button" wire:click="openPay({{ $transaction->id }})" class="text-green-700 hover:text-green-900">Pagar</button>
+                                @endif
+                                <a href="{{ route('transactions.edit', $transaction) }}" class="ml-3 text-gray-600 hover:text-gray-900">Editar</a>
                             @endcan
                             @can('delete_transactions')
                                 <button type="button" x-on:click="confirmAction('Excluir este lançamento?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $transaction->id }}))" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
@@ -141,4 +144,37 @@
     </div>
 
     <div class="mt-4">{{ $transactions->links() }}</div>
+
+    @if ($payingTransaction)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closePay()">
+            <div class="w-full max-w-sm rounded bg-white p-6 shadow-lg">
+                <h2 class="text-lg font-semibold text-gray-900">Registrar pagamento</h2>
+                <p class="mt-1 text-sm text-gray-500">{{ $payingTransaction->description }}</p>
+
+                <form wire:submit="confirmPay" class="mt-4 flex flex-col gap-4">
+                    <div>
+                        <label for="payAmount" class="block text-sm font-medium text-gray-700">Valor pago <span class="text-red-600">*</span></label>
+                        <div class="mt-1 flex items-center rounded border border-gray-300 shadow-sm focus-within:border-gray-500 focus-within:ring-1 focus-within:ring-gray-500">
+                            <span class="pl-3 text-sm text-gray-500">R$</span>
+                            <input type="text" id="payAmount" inputmode="numeric" placeholder="0,00" value="{{ $payAmount }}"
+                                x-on:input="$event.target.value = moneyMask($event.target.value); $wire.payAmount = $event.target.value"
+                                class="w-full border-0 bg-transparent px-2 py-2 focus:ring-0">
+                        </div>
+                        @error('payAmount') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="payPaidAt" class="block text-sm font-medium text-gray-700">Data de pagamento <span class="text-red-600">*</span></label>
+                        <input type="date" id="payPaidAt" wire:model="payPaidAt" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                        @error('payPaidAt') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="mt-2 flex justify-end gap-3">
+                        <button type="button" wire:click="closePay" class="rounded px-4 py-2 text-sm text-gray-600 hover:text-gray-900">Cancelar</button>
+                        <button type="submit" class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">Confirmar pagamento</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 </div>

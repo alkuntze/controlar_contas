@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
 use App\Models\Transaction;
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
@@ -42,6 +43,12 @@ class Index extends Component
     public ?int $filterAccount = null;
 
     public ?int $filterCategory = null;
+
+    public ?int $payingId = null;
+
+    public string $payAmount = '';
+
+    public string $payPaidAt = '';
 
     public function mount(): void
     {
@@ -86,6 +93,41 @@ class Index extends Component
         $this->dispatch('toast', message: 'Lançamento excluído com sucesso.', icon: 'success');
     }
 
+    public function openPay(Transaction $transaction): void
+    {
+        $this->authorize('update_transactions');
+
+        $this->payingId = $transaction->id;
+        $this->payAmount = Money::format($transaction->amount);
+        $this->payPaidAt = now()->format('Y-m-d');
+    }
+
+    public function closePay(): void
+    {
+        $this->reset(['payingId', 'payAmount', 'payPaidAt']);
+    }
+
+    public function confirmPay(): void
+    {
+        $this->authorize('update_transactions');
+
+        $this->validate([
+            'payAmount' => ['required', 'regex:/^\d{1,3}(\.\d{3})*,\d{2}$/'],
+            'payPaidAt' => ['required', 'date'],
+        ]);
+
+        $transaction = Transaction::findOrFail($this->payingId);
+
+        $transaction->update([
+            'amount' => Money::parse($this->payAmount),
+            'paid_at' => $this->payPaidAt,
+        ]);
+
+        $this->closePay();
+
+        $this->dispatch('toast', message: 'Pagamento registrado com sucesso.', icon: 'success');
+    }
+
     public function render()
     {
         $query = Transaction::query()->with(['person', 'account', 'category']);
@@ -99,6 +141,7 @@ class Index extends Component
             'people' => Person::orderBy('name')->get(),
             'accounts' => Account::orderBy('name')->get(),
             'categories' => Category::orderBy('name')->get(),
+            'payingTransaction' => $this->payingId ? Transaction::find($this->payingId) : null,
         ]);
     }
 

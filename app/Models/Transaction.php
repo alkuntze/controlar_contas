@@ -11,6 +11,24 @@ class Transaction extends Model
 {
     use HasFactory;
 
+    public const STATUS_PAID = 'paid';
+
+    public const STATUS_OVERDUE = 'overdue';
+
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_LABELS = [
+        self::STATUS_PAID => 'Pago',
+        self::STATUS_OVERDUE => 'Atrasado',
+        self::STATUS_PENDING => 'Pendente',
+    ];
+
+    public const STATUS_BADGE_CLASSES = [
+        self::STATUS_PAID => 'bg-green-100 text-green-800',
+        self::STATUS_OVERDUE => 'bg-red-100 text-red-800',
+        self::STATUS_PENDING => 'bg-gray-100 text-gray-700',
+    ];
+
     protected $fillable = [
         'type',
         'person_id',
@@ -66,5 +84,28 @@ class Transaction extends Model
     public function generatedTransactions(): HasMany
     {
         return $this->hasMany(Transaction::class, 'source_transaction_id');
+    }
+
+    public function status(): string
+    {
+        if ($this->paid_at !== null) {
+            return self::STATUS_PAID;
+        }
+
+        if ($this->due_date !== null && $this->due_date->isPast() && ! $this->due_date->isToday()) {
+            return self::STATUS_OVERDUE;
+        }
+
+        return self::STATUS_PENDING;
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUS_LABELS[$this->status()];
+    }
+
+    public function statusBadgeClass(): string
+    {
+        return self::STATUS_BADGE_CLASSES[$this->status()];
     }
 }

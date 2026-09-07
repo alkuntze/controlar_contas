@@ -7,6 +7,7 @@ use App\Livewire\Accounts\Index as AccountsIndex;
 use App\Livewire\Auth\Login;
 use App\Livewire\Transactions\Create as TransactionsCreate;
 use App\Models\Account;
+use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -178,5 +179,29 @@ class AclAndAuthTest extends TestCase
             'description' => 'Salário Digisystem',
             'amount' => 5725.01,
         ]);
+    }
+
+    public function test_transactions_listing_shows_status_badges_and_new_columns(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id, 'description' => 'Dízimo VR',
+            'competency_date' => now(), 'due_date' => now()->subDay(), 'amount' => 81.90,
+            'installment_number' => 2, 'installment_total' => 5,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('transactions.index'));
+
+        $response->assertOk();
+        $response->assertSee('Vencimento');
+        $response->assertSee('Pagamento');
+        $response->assertSee('Parcela');
+        $response->assertSee('Status');
+        $response->assertSee('2/5');
+        $response->assertSee('Atrasado');
+        $response->assertSee('bg-red-100 text-red-800', false);
     }
 }

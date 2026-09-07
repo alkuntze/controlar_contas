@@ -67,6 +67,63 @@
             @error('amount') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 
+        @if ($type === 'income')
+            <div class="rounded border border-gray-200 bg-gray-50 p-4">
+                <p class="mb-3 text-sm font-medium text-gray-700">Dízimo e Oferta</p>
+
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="wantsTithe" wire:model.live="wantsTithe" class="rounded border-gray-300">
+                    <label for="wantsTithe" class="text-sm text-gray-700">Dizimar (10% da entrada, sobre a conta e pessoa selecionadas)</label>
+                </div>
+                @if ($wantsTithe)
+                    <p class="mt-1 ml-6 text-sm text-gray-600">
+                        Valor do dízimo: <strong>R$ {{ \App\Support\Money::format($this->titheAmount()) }}</strong>
+                        <span class="text-xs text-gray-500">({{ rtrim(rtrim(number_format($this->effectiveTithePercent(), 2, ',', '.'), '0'), ',') }}%)</span>
+                    </p>
+                @endif
+
+                <div class="mt-3 flex items-center gap-2">
+                    <input type="checkbox" id="wantsOffering" wire:model.live="wantsOffering" class="rounded border-gray-300">
+                    <label for="wantsOffering" class="text-sm text-gray-700">Ofertar</label>
+                </div>
+                @if ($wantsOffering)
+                    <div class="mt-2 ml-6 space-y-2">
+                        <div class="flex gap-4 text-sm text-gray-700">
+                            <label for="offeringModePercent" class="flex items-center gap-1">
+                                <input type="radio" id="offeringModePercent" wire:model.live="offeringMode" value="percent"> Porcentagem
+                            </label>
+                            <label for="offeringModeValue" class="flex items-center gap-1">
+                                <input type="radio" id="offeringModeValue" wire:model.live="offeringMode" value="value"> Valor fixo
+                            </label>
+                        </div>
+
+                        @if ($offeringMode === 'percent')
+                            <div class="max-w-40">
+                                <label for="offeringPercent" class="sr-only">Porcentagem da oferta</label>
+                                <input type="number" id="offeringPercent" step="0.01" min="0.01" max="100" wire:model.live="offeringPercent"
+                                    placeholder="{{ rtrim(rtrim(number_format($this->effectiveOfferingPercent(), 2, ',', '.'), '0'), ',') }}"
+                                    class="w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                                @error('offeringPercent') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                            </div>
+                        @else
+                            <div class="flex max-w-50 items-center rounded border border-gray-300 shadow-sm focus-within:border-gray-500 focus-within:ring-1 focus-within:ring-gray-500">
+                                <span class="pl-3 text-sm text-gray-500">R$</span>
+                                <label for="offeringValue" class="sr-only">Valor da oferta</label>
+                                <input type="text" id="offeringValue" inputmode="numeric" placeholder="0,00" value="{{ $offeringValue }}"
+                                    x-on:input="$event.target.value = moneyMask($event.target.value); $wire.offeringValue = $event.target.value"
+                                    class="w-full border-0 bg-transparent px-2 py-2 text-sm focus:ring-0">
+                            </div>
+                            @error('offeringValue') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        @endif
+
+                        <p class="text-sm text-gray-600">
+                            Valor da oferta: <strong>R$ {{ \App\Support\Money::format($this->offeringAmount()) }}</strong>
+                        </p>
+                    </div>
+                @endif
+            </div>
+        @endif
+
         <div class="grid grid-cols-3 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700">Competência <span class="text-red-600">*</span></label>

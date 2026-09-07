@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
 use App\Models\RecurringBill;
+use App\Models\TitheSetting;
 use App\Models\Transaction;
 use App\Support\Money;
 use Illuminate\Support\Carbon;
@@ -42,6 +43,16 @@ class Create extends Component
 
     public ?string $notes = null;
 
+    public bool $wantsTithe = false;
+
+    public bool $wantsOffering = false;
+
+    public string $offeringMode = 'percent';
+
+    public string $offeringPercent = '';
+
+    public string $offeringValue = '';
+
     public function mount(): void
     {
         $this->competency_date = now()->startOfMonth()->format('Y-m-d');
@@ -68,6 +79,13 @@ class Create extends Component
         $this->amount = Money::format($bill->default_amount);
     }
 
+    public function updatedType(string $value): void
+    {
+        if ($value !== 'income') {
+            $this->reset(['wantsTithe', 'wantsOffering', 'offeringMode', 'offeringPercent', 'offeringValue']);
+        }
+    }
+
     protected function rules(): array
     {
         return [
@@ -83,7 +101,61 @@ class Create extends Component
             'installment_total' => ['nullable', 'integer', 'min:1'],
             'amount' => ['required', 'regex:/^\d{1,3}(\.\d{3})*,\d{2}$/'],
             'notes' => ['nullable', 'string'],
+            'offeringMode' => [Rule::requiredIf(fn () => $this->type === 'income' && $this->wantsOffering), Rule::in(['percent', 'value'])],
+            'offeringPercent' => ['nullable', 'numeric', 'min:0.01', 'max:100'],
+            'offeringValue' => [Rule::requiredIf(fn () => $this->type === 'income' && $this->wantsOffering && $this->offeringMode === 'value'), 'nullable', 'regex:/^\d{1,3}(\.\d{3})*,\d{2}$/'],
         ];
+    }
+
+    private function titheSettingFor(): ?TitheSetting
+    {
+        $query = TitheSetting::query()->where('active', true)->orderByDesc('effective_from');
+
+        if ($this->person_id) {
+            $setting = (clone $query)->where('person_id', $this->person_id)->first();
+
+            if ($setting) {
+                return $setting;
+            }
+        }
+
+        return $query->whereNull('person_id')->first();
+    }
+
+    public function effectiveTithePercent(): float
+    {
+        return (float) ($this->titheSettingFor()?->tithe_percent ?? 10);
+    }
+
+    public function effectiveOfferingPercent(): float
+    {
+        return (float) ($this->titheSettingFor()?->offering_percent ?? 2);
+    }
+
+    private function entryAmount(): float
+    {
+        return (float) (Money::parse($this->amount) ?? 0);
+    }
+
+    public function titheAmount(): float
+    {
+        return round($this->entryAmount() * $this->effectiveTithePercent() / 100, 2);
+    }
+
+    public function offeringAmount(): float
+    {
+        if ($this->offeringMode === 'value') {
+            return (float) (Money::parse($this->offeringValue) ?? 0);
+        }
+
+        $percent = is_numeric($this->offeringPercent) ? (float) $this->offeringPercent : $this->effectiveOfferingPercent();
+
+        return round($this->entryAmount() * $percent / 100, 2);
+    }
+
+    private function titheOrOfferingCategoryId(string $name): ?int
+    {
+        return Category::where('name', $name)->where('type', 'expense')->value('id');
     }
 
     public function save(): void
@@ -109,6 +181,30 @@ class Create extends Component
             ]),
             'amount' => Money::parse($this->amount),
         ]);
+
+        if ($this->type === 'income') {
+            $shared = $this->only(['person_id', 'account_id', 'competency_date', 'due_date', 'paid_at']);
+
+            if ($this->wantsTithe && $this->titheAmount() > 0) {
+                Transaction::create([
+                    ...$shared,
+                    'type' => 'expense',
+                    'category_id' => $this->titheOrOfferingCategoryId('Dízimo'),
+                    'description' => 'Dízimo referente a '.$this->description,
+                    'amount' => $this->titheAmount(),
+                ]);
+            }
+
+            if ($this->wantsOffering && $this->offeringAmount() > 0) {
+                Transaction::create([
+                    ...$shared,
+                    'type' => 'expense',
+                    'category_id' => $this->titheOrOfferingCategoryId('Oferta'),
+                    'description' => 'Oferta referente a '.$this->description,
+                    'amount' => $this->offeringAmount(),
+                ]);
+            }
+        }
 
         session()->flash('message', 'Lançamento criado com sucesso.');
 

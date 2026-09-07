@@ -169,7 +169,14 @@
             @forelse ($pendingRecurringBills as $bill)
                 <li class="flex items-center justify-between border-b border-gray-100 pb-2">
                     <span>{{ $bill->description }} <span class="text-gray-400">— {{ $bill->category->name }}</span></span>
-                    <span class="font-medium text-gray-700">dia {{ $bill->due_day }}</span>
+                    <span class="flex items-center gap-3">
+                        <span class="font-medium text-gray-700">dia {{ $bill->due_day }}</span>
+                        @can('create_transactions')
+                            <a href="{{ route('transactions.create', ['recurring_bill_id' => $bill->id]) }}" class="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 hover:bg-blue-200">
+                                Lançar
+                            </a>
+                        @endcan
+                    </span>
                 </li>
             @empty
                 <li class="text-gray-500">Todas as contas recorrentes já têm lançamento este mês.</li>

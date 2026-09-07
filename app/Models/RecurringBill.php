@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 class RecurringBill extends Model
 {
@@ -54,5 +55,25 @@ class RecurringBill extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * Data de vencimento correspondente ao due_day desta conta recorrente
+     * dentro do mês/ano informado (por padrão, o mês atual), com o dia
+     * ajustado para o último dia do mês quando o mês não tiver o due_day
+     * (ex.: due_day 31 em fevereiro).
+     */
+    public function dueDateFor(?Carbon $month = null): Carbon
+    {
+        $month ??= now();
+
+        return $month->copy()->startOfMonth()->addDays(min($this->due_day, $month->daysInMonth) - 1);
+    }
+
+    public function hasTransactionFor(Carbon $month): bool
+    {
+        return $this->transactions()
+            ->whereBetween('competency_date', [$month->copy()->startOfMonth(), $month->copy()->endOfMonth()])
+            ->exists();
     }
 }

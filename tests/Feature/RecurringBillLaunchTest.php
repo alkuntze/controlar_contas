@@ -1,0 +1,123 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\Transactions\Create as TransactionsCreate;
+use App\Models\Account;
+use App\Models\Category;
+use App\Models\Person;
+use App\Models\RecurringBill;
+use App\Models\Transaction;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class RecurringBillLaunchTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolesAndPermissionsSeeder::class);
+    }
+
+    private function makeBill(): RecurringBill
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $category = Category::create(['name' => 'Aluguel', 'type' => 'expense']);
+        $person = Person::create(['name' => 'Alessandro']);
+
+        return RecurringBill::create([
+            'category_id' => $category->id,
+            'account_id' => $account->id,
+            'person_id' => $person->id,
+            'description' => 'Aluguel',
+            'default_amount' => 1700,
+            'due_day' => 15,
+            'start_date' => now()->subYear(),
+            'active' => true,
+        ]);
+    }
+
+    public function test_recurring_bills_listing_shows_launch_button_when_not_yet_launched(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+        $this->makeBill();
+
+        $response = $this->actingAs($admin)->get(route('recurring-bills.index'));
+
+        $response->assertOk();
+        $response->assertSee('Lançar este mês');
+    }
+
+    public function test_transaction_create_form_is_prefilled_from_recurring_bill(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+        $bill = $this->makeBill();
+
+        Livewire::actingAs($admin)
+            ->withQueryParams(['recurring_bill_id' => $bill->id])
+            ->test(TransactionsCreate::class)
+            ->assertSet('recurring_bill_id', $bill->id)
+            ->assertSet('description', 'Aluguel')
+            ->assertSet('account_id', $bill->account_id)
+            ->assertSet('category_id', $bill->category_id)
+            ->assertSet('person_id', $bill->person_id)
+            ->assertSet('amount', '1.700,00');
+    }
+
+    public function test_launching_a_bill_creates_transaction_linked_to_it(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+        $bill = $this->makeBill();
+
+        Livewire::actingAs($admin)
+            ->withQueryParams(['recurring_bill_id' => $bill->id])
+            ->test(TransactionsCreate::class)
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('transactions.index'));
+
+        $this->assertDatabaseHas('transactions', [
+            'recurring_bill_id' => $bill->id,
+            'description' => 'Aluguel',
+            'amount' => 1700,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('recurring-bills.index'));
+        $response->assertSee('Lançado');
+        $response->assertDontSee('Lançar este mês');
+    }
+
+    public function test_cannot_launch_the_same_bill_twice_in_the_same_month(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+        $bill = $this->makeBill();
+
+        Transaction::create([
+            'type' => 'expense',
+            'account_id' => $bill->account_id,
+            'category_id' => $bill->category_id,
+            'recurring_bill_id' => $bill->id,
+            'description' => 'Aluguel',
+            'competency_date' => now()->startOfMonth(),
+            'amount' => 1700,
+        ]);
+
+        Livewire::actingAs($admin)
+            ->withQueryParams(['recurring_bill_id' => $bill->id])
+            ->test(TransactionsCreate::class)
+            ->call('save')
+            ->assertHasErrors(['competency_date']);
+
+        $this->assertSame(1, Transaction::where('recurring_bill_id', $bill->id)->count());
+    }
+}

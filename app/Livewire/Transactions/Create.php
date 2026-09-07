@@ -5,8 +5,10 @@ namespace App\Livewire\Transactions;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
+use App\Models\RecurringBill;
 use App\Models\Transaction;
 use App\Support\Money;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -21,6 +23,8 @@ class Create extends Component
     public ?int $account_id = null;
 
     public ?int $category_id = null;
+
+    public ?int $recurring_bill_id = null;
 
     public string $description = '';
 
@@ -41,6 +45,27 @@ class Create extends Component
     public function mount(): void
     {
         $this->competency_date = now()->startOfMonth()->format('Y-m-d');
+
+        $recurringBillId = request()->integer('recurring_bill_id');
+
+        if (! $recurringBillId) {
+            return;
+        }
+
+        $bill = RecurringBill::find($recurringBillId);
+
+        if (! $bill) {
+            return;
+        }
+
+        $this->recurring_bill_id = $bill->id;
+        $this->type = 'expense';
+        $this->person_id = $bill->person_id;
+        $this->account_id = $bill->account_id;
+        $this->category_id = $bill->category_id;
+        $this->description = $bill->description;
+        $this->due_date = $bill->dueDateFor(now())->format('Y-m-d');
+        $this->amount = Money::format($bill->default_amount);
     }
 
     protected function rules(): array
@@ -65,9 +90,20 @@ class Create extends Component
     {
         $this->validate();
 
+        if ($this->recurring_bill_id && Transaction::where('recurring_bill_id', $this->recurring_bill_id)
+            ->whereBetween('competency_date', [
+                Carbon::parse($this->competency_date)->startOfMonth(),
+                Carbon::parse($this->competency_date)->endOfMonth(),
+            ])
+            ->exists()) {
+            $this->addError('competency_date', 'Esta conta recorrente já tem um lançamento neste mês.');
+
+            return;
+        }
+
         Transaction::create([
             ...$this->only([
-                'type', 'person_id', 'account_id', 'category_id', 'description',
+                'type', 'person_id', 'account_id', 'category_id', 'recurring_bill_id', 'description',
                 'competency_date', 'due_date', 'paid_at',
                 'installment_number', 'installment_total', 'notes',
             ]),

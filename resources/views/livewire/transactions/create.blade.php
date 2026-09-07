@@ -2,6 +2,12 @@
     <form wire:submit="save" class="flex flex-col gap-4">
         <p class="-mt-1 text-xs text-gray-500">Campos marcados com <span class="text-red-600">*</span> são obrigatórios.</p>
 
+        @if ($recurring_bill_id)
+            <div class="rounded border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+                Lançamento gerado a partir da conta recorrente <strong>{{ $description }}</strong>. Confira o valor e as datas antes de salvar.
+            </div>
+        @endif
+
         <div>
             <label class="block text-sm font-medium text-gray-700">Tipo <span class="text-red-600">*</span></label>
             <select wire:model.live="type" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">

@@ -7,7 +7,7 @@
         @endcan
     </div>
 
-    <div class="overflow-hidden rounded border border-gray-200 bg-white">
+    <div class="overflow-x-auto rounded border border-gray-200 bg-white">
         <table class="w-full text-left text-sm">
             <thead class="bg-gray-50 text-xs uppercase text-gray-500">
                 <tr>
@@ -17,6 +17,7 @@
                     <th class="px-4 py-3">Pessoa</th>
                     <th class="px-4 py-3">Dia vencimento</th>
                     <th class="px-4 py-3">Valor padrão</th>
+                    <th class="px-4 py-3">Este mês</th>
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
@@ -29,6 +30,19 @@
                         <td class="px-4 py-3">{{ $bill->person?->name }}</td>
                         <td class="px-4 py-3">{{ $bill->due_day }}</td>
                         <td class="px-4 py-3">{{ $bill->default_amount !== null ? number_format($bill->default_amount, 2, ',', '.') : '-' }}</td>
+                        <td class="whitespace-nowrap px-4 py-3">
+                            @if (in_array($bill->id, $launchedThisMonthIds))
+                                <span class="inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Lançado</span>
+                            @elseif ($bill->active)
+                                @can('create_transactions')
+                                    <a href="{{ route('transactions.create', ['recurring_bill_id' => $bill->id]) }}" class="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 hover:bg-blue-200">
+                                        Lançar este mês
+                                    </a>
+                                @endcan
+                            @else
+                                <span class="text-xs text-gray-400">Inativa</span>
+                            @endif
+                        </td>
                         <td class="px-4 py-3 text-right">
                             @can('update_recurring_bills')
                                 <a href="{{ route('recurring-bills.edit', $bill) }}" class="text-gray-600 hover:text-gray-900">Editar</a>
@@ -40,7 +54,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="px-4 py-6 text-center text-gray-500">Nenhuma conta recorrente cadastrada.</td>
+                        <td colspan="8" class="px-4 py-6 text-center text-gray-500">Nenhuma conta recorrente cadastrada.</td>
                     </tr>
                 @endforelse
             </tbody>

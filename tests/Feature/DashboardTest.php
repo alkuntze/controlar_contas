@@ -85,9 +85,29 @@ class DashboardTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Dízimo do mês');
-        $response->assertSee('572,50', false);
+        $response->assertSee('-R$ 572,50', false);
         $response->assertSee('Oferta do mês');
-        $response->assertSee('114,50', false);
+        $response->assertSee('-R$ 114,50', false);
+    }
+
+    public function test_expense_kpis_are_shown_in_red_and_negative(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $category = Category::create(['name' => 'Aluguel', 'type' => 'expense']);
+
+        Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
+            'description' => 'Aluguel', 'competency_date' => now()->startOfMonth(), 'amount' => 1700,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('-R$ 1.700,00', false);
+        $response->assertSee('text-red-700', false);
     }
 
     public function test_usuario_only_sees_transactions_from_their_linked_person(): void

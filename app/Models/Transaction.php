@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -107,5 +108,19 @@ class Transaction extends Model
     public function statusBadgeClass(): string
     {
         return self::STATUS_BADGE_CLASSES[$this->status()];
+    }
+
+    /**
+     * "-1.234,56" para saídas, "1.234,56" para entradas — o valor em si é
+     * sempre armazenado positivo; o sinal é só de apresentação.
+     */
+    public function formattedAmount(): string
+    {
+        return ($this->type === 'expense' ? '-' : '').Money::format($this->amount);
+    }
+
+    public function amountColorClass(): string
+    {
+        return $this->type === 'expense' ? 'text-red-700' : 'text-green-700';
     }
 }

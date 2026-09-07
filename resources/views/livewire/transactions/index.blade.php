@@ -58,8 +58,8 @@
                         <td class="whitespace-nowrap px-4 py-3">
                             {{ $transaction->installment_number && $transaction->installment_total ? $transaction->installment_number . '/' . $transaction->installment_total : '—' }}
                         </td>
-                        <td class="whitespace-nowrap px-4 py-3 {{ $transaction->type === 'income' ? 'text-green-700' : 'text-red-700' }}">
-                            {{ number_format($transaction->amount, 2, ',', '.') }}
+                        <td class="whitespace-nowrap px-4 py-3 {{ $transaction->amountColorClass() }}">
+                            {{ $transaction->formattedAmount() }}
                         </td>
                         <td class="whitespace-nowrap px-4 py-3">
                             <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium {{ $transaction->statusBadgeClass() }}">

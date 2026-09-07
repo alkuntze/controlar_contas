@@ -55,6 +55,19 @@ class RecurringBillLaunchTest extends TestCase
         $response->assertSee('Lançar este mês');
     }
 
+    public function test_recurring_bills_listing_shows_default_amount_in_red_and_negative(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+        $this->makeBill();
+
+        $response = $this->actingAs($admin)->get(route('recurring-bills.index'));
+
+        $response->assertOk();
+        $response->assertSee('-1.700,00', false);
+        $response->assertSee('text-red-700', false);
+    }
+
     public function test_transaction_create_form_is_prefilled_from_recurring_bill(): void
     {
         $admin = User::factory()->create();

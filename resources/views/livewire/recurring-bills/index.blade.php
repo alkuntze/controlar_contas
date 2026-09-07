@@ -29,7 +29,9 @@
                         <td class="px-4 py-3">{{ $bill->account?->name }}</td>
                         <td class="px-4 py-3">{{ $bill->person?->name }}</td>
                         <td class="px-4 py-3">{{ $bill->due_day }}</td>
-                        <td class="px-4 py-3">{{ $bill->default_amount !== null ? number_format($bill->default_amount, 2, ',', '.') : '-' }}</td>
+                        <td class="whitespace-nowrap px-4 py-3 {{ $bill->default_amount !== null ? 'text-red-700' : '' }}">
+                            {{ $bill->default_amount !== null ? '-'.\App\Support\Money::format($bill->default_amount) : '—' }}
+                        </td>
                         <td class="whitespace-nowrap px-4 py-3">
                             @if (in_array($bill->id, $launchedThisMonthIds))
                                 <span class="inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Lançado</span>

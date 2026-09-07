@@ -11,17 +11,36 @@
         <table class="w-full text-left text-sm">
             <thead class="bg-gray-50 text-xs uppercase text-gray-500">
                 <tr>
-                    <th class="px-4 py-3">Competência</th>
-                    <th class="px-4 py-3">Vencimento</th>
-                    <th class="px-4 py-3">Pagamento</th>
-                    <th class="px-4 py-3">Tipo</th>
-                    <th class="px-4 py-3">Descrição</th>
-                    <th class="px-4 py-3">Pessoa</th>
-                    <th class="px-4 py-3">Conta</th>
-                    <th class="px-4 py-3">Categoria</th>
+                    @foreach ([
+                        'competency_date' => 'Competência',
+                        'due_date' => 'Vencimento',
+                        'paid_at' => 'Pagamento',
+                        'type' => 'Tipo',
+                        'description' => 'Descrição',
+                        'person' => 'Pessoa',
+                        'account' => 'Conta',
+                        'category' => 'Categoria',
+                    ] as $column => $label)
+                        <th class="px-4 py-3">
+                            <button type="button" wire:click="sort('{{ $column }}')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                                {{ $label }}
+                                @if ($sortBy === $column)
+                                    <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                                @endif
+                            </button>
+                        </th>
+                    @endforeach
                     <th class="px-4 py-3">Parcela</th>
-                    <th class="px-4 py-3">Valor</th>
-                    <th class="px-4 py-3">Status</th>
+                    @foreach (['amount' => 'Valor', 'status' => 'Status'] as $column => $label)
+                        <th class="px-4 py-3">
+                            <button type="button" wire:click="sort('{{ $column }}')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                                {{ $label }}
+                                @if ($sortBy === $column)
+                                    <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                                @endif
+                            </button>
+                        </th>
+                    @endforeach
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>

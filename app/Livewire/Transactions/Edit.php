@@ -43,6 +43,10 @@ class Edit extends Component
 
     public function mount(Transaction $transaction): void
     {
+        if ($transaction->paid_at && ! auth()->user()->hasRole('Administrador')) {
+            abort(403, 'Lançamentos pagos só podem ser editados por um Administrador.');
+        }
+
         $this->transaction = $transaction;
         $this->type = $transaction->type;
         $this->person_id = $transaction->person_id;

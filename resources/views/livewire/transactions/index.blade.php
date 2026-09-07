@@ -127,7 +127,9 @@
                                 @if (! $transaction->paid_at)
                                     <button type="button" wire:click="openPay({{ $transaction->id }})" class="text-green-700 hover:text-green-900">Pagar</button>
                                 @endif
-                                <a href="{{ route('transactions.edit', $transaction) }}" class="ml-3 text-gray-600 hover:text-gray-900">Editar</a>
+                                @if (! $transaction->paid_at || auth()->user()->hasRole('Administrador'))
+                                    <a href="{{ route('transactions.edit', $transaction) }}" class="ml-3 text-gray-600 hover:text-gray-900">Editar</a>
+                                @endif
                             @endcan
                             @can('delete_transactions')
                                 <button type="button" x-on:click="confirmAction('Excluir este lançamento?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $transaction->id }}))" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>

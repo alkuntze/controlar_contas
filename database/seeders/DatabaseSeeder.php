@@ -15,11 +15,19 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RolesAndPermissionsSeeder::class);
 
-        $admin = User::factory()->create([
-            'name' => 'Administrador',
-            'email' => 'admin@controlarcontas.test',
-        ]);
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@controlarcontas.test'],
+            ['name' => 'Administrador', 'password' => bcrypt('password')],
+        );
 
         $admin->assignRole('Administrador');
+
+        $this->call([
+            PeopleSeeder::class,
+            AccountsSeeder::class,
+            CategoriesSeeder::class,
+            RecurringBillsSeeder::class,
+            TitheSettingsSeeder::class,
+        ]);
     }
 }

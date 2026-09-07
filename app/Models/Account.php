@@ -11,6 +11,14 @@ class Account extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const TYPES = [
+        'checking' => 'Conta corrente',
+        'savings' => 'Poupança',
+        'cash' => 'Dinheiro',
+        'meal_voucher' => 'Vale-alimentação',
+        'credit_card' => 'Cartão de crédito',
+    ];
+
     protected $fillable = [
         'name',
         'type',
@@ -33,5 +41,10 @@ class Account extends Model
     public function recurringBills(): HasMany
     {
         return $this->hasMany(RecurringBill::class);
+    }
+
+    public function typeLabel(): string
+    {
+        return self::TYPES[$this->type] ?? $this->type;
     }
 }

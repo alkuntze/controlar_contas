@@ -1,21 +1,35 @@
 <div class="max-w-lg">
     <form wire:submit="save" class="flex flex-col gap-4">
+        <p class="-mt-1 text-xs text-gray-500">Campos marcados com <span class="text-red-600">*</span> são obrigatórios.</p>
+
         <div>
-            <label class="block text-sm font-medium text-gray-700">Nome</label>
-            <input type="text" wire:model="name" class="mt-1 w-full rounded border-gray-300 shadow-sm">
+            <label class="block text-sm font-medium text-gray-700">Nome <span class="text-red-600">*</span></label>
+            <input type="text" wire:model="name" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
             @error('name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">E-mail</label>
-            <input type="email" wire:model="email" class="mt-1 w-full rounded border-gray-300 shadow-sm">
+            <label class="block text-sm font-medium text-gray-700">E-mail <span class="text-red-600">*</span></label>
+            <input type="email" wire:model="email" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
             @error('email') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block text-sm font-medium text-gray-700">Nova senha (deixe em branco para manter a atual)</label>
-            <input type="password" wire:model="password" class="mt-1 w-full rounded border-gray-300 shadow-sm">
+            <input type="password" wire:model="password" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
             @error('password') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Pessoa vinculada</label>
+            <select wire:model="person_id" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                <option value="">— Nenhuma —</option>
+                @foreach ($people as $person)
+                    <option value="{{ $person->id }}">{{ $person->name }}</option>
+                @endforeach
+            </select>
+            <p class="mt-1 text-xs text-gray-500">Define quais dados financeiros este usuário verá no Dashboard quando não tiver o papel Administrador.</p>
+            @error('person_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <div>

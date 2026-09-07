@@ -2,13 +2,14 @@
 
 namespace App\Livewire\Users;
 
+use App\Models\Person;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Spatie\Permission\Models\Role;
 
-#[Layout('components.layouts.app')]
+#[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Usuários', 'url' => '/users'], ['label' => 'Novo usuário']]])]
 class Create extends Component
 {
     public string $name = '';
@@ -16,6 +17,8 @@ class Create extends Component
     public string $email = '';
 
     public string $password = '';
+
+    public ?int $person_id = null;
 
     public array $selectedRoles = [];
 
@@ -25,6 +28,7 @@ class Create extends Component
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
+            'person_id' => ['nullable', 'exists:people,id'],
             'selectedRoles' => ['array'],
             'selectedRoles.*' => ['exists:roles,name'],
         ];
@@ -38,6 +42,7 @@ class Create extends Component
             'name' => $this->name,
             'email' => $this->email,
             'password' => Hash::make($this->password),
+            'person_id' => $this->person_id,
         ]);
 
         $user->syncRoles($this->selectedRoles);
@@ -51,6 +56,7 @@ class Create extends Component
     {
         return view('livewire.users.create', [
             'allRoles' => Role::orderBy('name')->pluck('name'),
+            'people' => Person::orderBy('name')->get(),
         ]);
     }
 }

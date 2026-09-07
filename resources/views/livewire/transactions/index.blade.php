@@ -1,4 +1,60 @@
 <div>
+    <div class="mb-4 rounded border border-gray-200 bg-white p-4">
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Competência</label>
+                <input type="month" wire:model="filterCompetency" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Tipo</label>
+                <select wire:model="filterType" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                    <option value="">Todos</option>
+                    <option value="income">Entrada</option>
+                    <option value="expense">Saída</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Status</label>
+                <select wire:model="filterStatus" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                    <option value="">Todos</option>
+                    <option value="paid">Pago</option>
+                    <option value="overdue">Atrasado</option>
+                    <option value="pending">Pendente</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Pessoa</label>
+                <select wire:model="filterPerson" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                    <option value="">Todas</option>
+                    @foreach ($people as $person)
+                        <option value="{{ $person->id }}">{{ $person->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Conta</label>
+                <select wire:model="filterAccount" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                    <option value="">Todas</option>
+                    @foreach ($accounts as $account)
+                        <option value="{{ $account->id }}">{{ $account->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Categoria</label>
+                <select wire:model="filterCategory" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                    <option value="">Todas</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="mt-3">
+            <button type="button" wire:click="clearFilters" class="text-sm text-gray-600 hover:text-gray-900">Limpar filtros</button>
+        </div>
+    </div>
+
     <div class="mb-4 flex justify-end">
         @can('create_transactions')
             <a href="{{ route('transactions.create') }}" class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">

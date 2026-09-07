@@ -2,8 +2,12 @@
 
 namespace App\Livewire\Transactions;
 
+use App\Models\Account;
+use App\Models\Category;
+use App\Models\Person;
 use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -26,6 +30,36 @@ class Index extends Component
     public ?string $sortBy = null;
 
     public string $sortDirection = 'asc';
+
+    public string $filterCompetency = '';
+
+    public string $filterType = '';
+
+    public string $filterStatus = '';
+
+    public ?int $filterPerson = null;
+
+    public ?int $filterAccount = null;
+
+    public ?int $filterCategory = null;
+
+    public function mount(): void
+    {
+        $this->filterCompetency = now()->format('Y-m');
+    }
+
+    public function updated(string $property): void
+    {
+        if (str_starts_with($property, 'filter')) {
+            $this->resetPage();
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset(['filterCompetency', 'filterType', 'filterStatus', 'filterPerson', 'filterAccount', 'filterCategory']);
+        $this->resetPage();
+    }
 
     public function sort(string $column): void
     {
@@ -56,11 +90,50 @@ class Index extends Component
     {
         $query = Transaction::query()->with(['person', 'account', 'category']);
 
+        $this->applyFilters($query);
+
         $this->sortBy ? $this->applyColumnSort($query, $this->sortBy, $this->sortDirection) : $this->applyDefaultSort($query);
 
         return view('livewire.transactions.index', [
             'transactions' => $query->paginate(20),
+            'people' => Person::orderBy('name')->get(),
+            'accounts' => Account::orderBy('name')->get(),
+            'categories' => Category::orderBy('name')->get(),
         ]);
+    }
+
+    private function applyFilters(Builder $query): void
+    {
+        if ($this->filterCompetency) {
+            $month = Carbon::createFromFormat('Y-m', $this->filterCompetency);
+            $query->whereBetween('competency_date', [$month->copy()->startOfMonth(), $month->copy()->endOfMonth()]);
+        }
+
+        if ($this->filterType) {
+            $query->where('type', $this->filterType);
+        }
+
+        if ($this->filterPerson) {
+            $query->where('person_id', $this->filterPerson);
+        }
+
+        if ($this->filterAccount) {
+            $query->where('account_id', $this->filterAccount);
+        }
+
+        if ($this->filterCategory) {
+            $query->where('category_id', $this->filterCategory);
+        }
+
+        match ($this->filterStatus) {
+            Transaction::STATUS_PAID => $query->whereNotNull('paid_at'),
+            Transaction::STATUS_OVERDUE => $query->whereNull('paid_at')
+                ->whereNotNull('due_date')
+                ->whereDate('due_date', '<', now()->toDateString()),
+            Transaction::STATUS_PENDING => $query->whereNull('paid_at')
+                ->where(fn (Builder $q) => $q->whereNull('due_date')->orWhereDate('due_date', '>=', now()->toDateString())),
+            default => null,
+        };
     }
 
     /**

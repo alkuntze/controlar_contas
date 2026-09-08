@@ -110,9 +110,9 @@
                         @foreach ($group['transactions'] as $transaction)
                             @include('livewire.transactions._row', ['transaction' => $transaction])
                         @endforeach
-                        <tr class="bg-gray-50 font-semibold">
-                            <td colspan="9" class="px-4 py-2 text-right">Total {{ $group['category']?->name ?? 'Sem categoria' }}</td>
-                            <td class="whitespace-nowrap px-4 py-2 {{ $group['total'] < 0 ? 'text-red-700' : 'text-green-700' }}">
+                        <tr class="bg-gray-200 font-semibold">
+                            <td colspan="9" class="px-4 py-2 text-right text-gray-900">Total {{ $group['category']?->name ?? 'Sem categoria' }}</td>
+                            <td class="whitespace-nowrap px-4 py-2 {{ $group['total'] < 0 ? 'text-red-800' : 'text-green-800' }}">
                                 {{ ($group['total'] < 0 ? '-' : '').\App\Support\Money::format(abs($group['total'])) }}
                             </td>
                             <td colspan="2"></td>

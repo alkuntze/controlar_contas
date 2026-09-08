@@ -152,6 +152,50 @@ class TransactionTitheOfferingTest extends TestCase
         ]);
     }
 
+    public function test_offering_fixed_value_cannot_exceed_the_entry_amount(): void
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        Livewire::actingAs($this->admin())
+            ->test(Create::class)
+            ->set('type', 'income')
+            ->set('description', 'Salário')
+            ->set('account_id', $account->id)
+            ->set('amount', '1.000,00')
+            ->set('wantsOffering', true)
+            ->set('offeringMode', 'value')
+            ->set('offeringValue', '1.000,01')
+            ->call('save')
+            ->assertHasErrors(['offeringValue']);
+
+        $this->assertDatabaseMissing('transactions', [
+            'category_id' => Category::where('name', 'Oferta')->value('id'),
+        ]);
+    }
+
+    public function test_offering_fixed_value_equal_to_the_entry_amount_is_allowed(): void
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        Livewire::actingAs($this->admin())
+            ->test(Create::class)
+            ->set('type', 'income')
+            ->set('description', 'Salário')
+            ->set('account_id', $account->id)
+            ->set('amount', '1.000,00')
+            ->set('wantsOffering', true)
+            ->set('offeringMode', 'value')
+            ->set('offeringValue', '1.000,00')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('transactions', [
+            'type' => 'expense',
+            'category_id' => Category::where('name', 'Oferta')->value('id'),
+            'amount' => 1000,
+        ]);
+    }
+
     public function test_tithe_setting_specific_to_person_overrides_global_default(): void
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);

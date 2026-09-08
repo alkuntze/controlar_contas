@@ -104,7 +104,16 @@ class Create extends Component
             'notes' => ['nullable', 'string'],
             'offeringMode' => [Rule::requiredIf(fn () => $this->type === 'income' && $this->wantsOffering), Rule::in(['percent', 'value'])],
             'offeringPercent' => ['nullable', 'numeric', 'min:0.01', 'max:100'],
-            'offeringValue' => [Rule::requiredIf(fn () => $this->type === 'income' && $this->wantsOffering && $this->offeringMode === 'value'), 'nullable', 'regex:/^\d{1,3}(\.\d{3})*,\d{2}$/'],
+            'offeringValue' => [
+                Rule::requiredIf(fn () => $this->type === 'income' && $this->wantsOffering && $this->offeringMode === 'value'),
+                'nullable',
+                'regex:/^\d{1,3}(\.\d{3})*,\d{2}$/',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($this->offeringMode === 'value' && $value && (Money::parse($value) ?? 0) > $this->entryAmount()) {
+                        $fail('O valor da oferta não pode ser maior que o valor da entrada.');
+                    }
+                },
+            ],
         ];
     }
 

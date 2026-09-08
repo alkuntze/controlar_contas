@@ -97,24 +97,26 @@
                             </label>
                         </div>
 
-                        @if ($offeringMode === 'percent')
-                            <div class="max-w-40">
-                                <label for="offeringPercent" class="sr-only">Porcentagem da oferta</label>
-                                <input type="number" id="offeringPercent" step="0.01" min="0.01" max="100" wire:model.live="offeringPercent"
-                                    placeholder="{{ rtrim(rtrim(number_format($this->effectiveOfferingPercent(), 2, ',', '.'), '0'), ',') }}"
-                                    class="w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
-                                @error('offeringPercent') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                            </div>
-                        @else
+                        {{-- Os dois campos ficam sempre no DOM (nunca inseridos/removidos via @if) e só
+                             alternam de visibilidade por CSS — evita que o Livewire precise recriar o
+                             <input> ao trocar de modo, o que quebrava o binding do x-on:input abaixo. --}}
+                        <div class="max-w-40 {{ $offeringMode !== 'percent' ? 'hidden' : '' }}">
+                            <label for="offeringPercent" class="sr-only">Porcentagem da oferta</label>
+                            <input type="number" id="offeringPercent" step="0.01" min="0.01" max="100" wire:model.live="offeringPercent"
+                                placeholder="{{ rtrim(rtrim(number_format($this->effectiveOfferingPercent(), 2, ',', '.'), '0'), ',') }}"
+                                class="w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                            @error('offeringPercent') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="{{ $offeringMode !== 'value' ? 'hidden' : '' }}">
                             <div class="flex max-w-50 items-center rounded border border-gray-300 shadow-sm focus-within:border-gray-500 focus-within:ring-1 focus-within:ring-gray-500">
                                 <span class="pl-3 text-sm text-gray-500">R$</span>
                                 <label for="offeringValue" class="sr-only">Valor da oferta</label>
-                                <input type="text" id="offeringValue" inputmode="numeric" placeholder="0,00" value="{{ $offeringValue }}"
-                                    x-on:input="$event.target.value = moneyMask($event.target.value); $wire.offeringValue = $event.target.value"
+                                <input type="text" id="offeringValue" inputmode="numeric" placeholder="0,00"
+                                    x-on:input="$event.target.value = moneyMask($event.target.value)" wire:model.live.debounce.300ms="offeringValue"
                                     class="w-full border-0 bg-transparent px-2 py-2 text-sm focus:ring-0">
                             </div>
                             @error('offeringValue') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                        @endif
+                        </div>
 
                         <p class="text-sm text-gray-600">
                             Valor da oferta: <strong>R$ {{ \App\Support\Money::format($this->offeringAmount()) }}</strong>

@@ -50,8 +50,12 @@
                 </select>
             </div>
         </div>
-        <div class="mt-3">
+        <div class="mt-3 flex items-center justify-between">
             <button type="button" wire:click="clearFilters" class="text-sm text-gray-600 hover:text-gray-900">Limpar filtros</button>
+            <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input type="checkbox" wire:model.live="groupByCategory" class="rounded border-gray-300">
+                Agrupar por categoria
+            </label>
         </div>
     </div>
 
@@ -100,52 +104,42 @@
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100">
-                @forelse ($transactions as $transaction)
-                    <tr>
-                        <td class="whitespace-nowrap px-4 py-3">{{ $transaction->competency_date->format('m/Y') }}</td>
-                        <td class="whitespace-nowrap px-4 py-3">{{ $transaction->due_date?->format('d/m/Y') ?? '—' }}</td>
-                        <td class="whitespace-nowrap px-4 py-3">{{ $transaction->paid_at?->format('d/m/Y') ?? '—' }}</td>
-                        <td class="px-4 py-3">{{ $transaction->type === 'income' ? 'Entrada' : 'Saída' }}</td>
-                        <td class="px-4 py-3">{{ $transaction->description }}</td>
-                        <td class="px-4 py-3">{{ $transaction->person?->name }}</td>
-                        <td class="px-4 py-3">{{ $transaction->account->name }}</td>
-                        <td class="px-4 py-3">{{ $transaction->category?->name }}</td>
-                        <td class="whitespace-nowrap px-4 py-3">
-                            {{ $transaction->installment_number && $transaction->installment_total ? $transaction->installment_number . '/' . $transaction->installment_total : '—' }}
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 {{ $transaction->amountColorClass() }}">
-                            {{ $transaction->formattedAmount() }}
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3">
-                            <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium {{ $transaction->statusBadgeClass() }}">
-                                {{ $transaction->statusLabel() }}
-                            </span>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right">
-                            @can('update_transactions')
-                                @if (! $transaction->paid_at)
-                                    <button type="button" wire:click="openPay({{ $transaction->id }})" class="text-green-700 hover:text-green-900">Pagar</button>
-                                @endif
-                                @if (! $transaction->paid_at || auth()->user()->hasRole('Administrador'))
-                                    <a href="{{ route('transactions.edit', $transaction) }}" class="ml-3 text-gray-600 hover:text-gray-900">Editar</a>
-                                @endif
-                            @endcan
-                            @can('delete_transactions')
-                                <button type="button" x-on:click="confirmAction('Excluir este lançamento?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $transaction->id }}))" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
-                            @endcan
-                        </td>
-                    </tr>
+            @if ($groupByCategory)
+                @forelse ($groupedTransactions as $group)
+                    <tbody class="divide-y divide-gray-100">
+                        @foreach ($group['transactions'] as $transaction)
+                            @include('livewire.transactions._row', ['transaction' => $transaction])
+                        @endforeach
+                        <tr class="bg-gray-50 font-semibold">
+                            <td colspan="9" class="px-4 py-2 text-right">Total {{ $group['category']?->name ?? 'Sem categoria' }}</td>
+                            <td class="whitespace-nowrap px-4 py-2 {{ $group['total'] < 0 ? 'text-red-700' : 'text-green-700' }}">
+                                {{ ($group['total'] < 0 ? '-' : '').\App\Support\Money::format(abs($group['total'])) }}
+                            </td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tbody>
                 @empty
-                    <tr>
-                        <td colspan="12" class="px-4 py-6 text-center text-gray-500">Nenhum lançamento cadastrado.</td>
-                    </tr>
+                    <tbody>
+                        <tr>
+                            <td colspan="12" class="px-4 py-6 text-center text-gray-500">Nenhum lançamento cadastrado.</td>
+                        </tr>
+                    </tbody>
                 @endforelse
-            </tbody>
+            @else
+                <tbody class="divide-y divide-gray-100">
+                    @forelse ($transactions as $transaction)
+                        @include('livewire.transactions._row', ['transaction' => $transaction])
+                    @empty
+                        <tr>
+                            <td colspan="12" class="px-4 py-6 text-center text-gray-500">Nenhum lançamento cadastrado.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            @endif
         </table>
     </div>
 
-    <div class="mt-4">{{ $transactions->links() }}</div>
+    <div class="mt-4">{{ $groupByCategory ? '' : $transactions->links() }}</div>
 
     @if ($payingTransaction)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closePay()">

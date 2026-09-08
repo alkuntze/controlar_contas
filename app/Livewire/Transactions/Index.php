@@ -45,6 +45,8 @@ class Index extends Component
 
     public ?int $filterCategory = null;
 
+    public bool $groupByCategory = false;
+
     public ?int $payingId = null;
 
     public string $payAmount = '';
@@ -143,12 +145,30 @@ class Index extends Component
         $this->sortBy ? $this->applyColumnSort($query, $this->sortBy, $this->sortDirection) : $this->applyDefaultSort($query);
 
         return view('livewire.transactions.index', [
-            'transactions' => $query->paginate(20),
+            'transactions' => $this->groupByCategory ? null : $query->paginate(20),
+            'groupedTransactions' => $this->groupByCategory ? $this->groupTransactions($query) : null,
             'people' => Person::orderBy('name')->get(),
             'accounts' => Account::orderBy('name')->get(),
             'categories' => Category::orderBy('name')->get(),
             'payingTransaction' => $this->payingId ? Transaction::find($this->payingId) : null,
         ]);
+    }
+
+    /**
+     * Agrupamento é feito em memória (não paginado) para que cada categoria
+     * apareça completa, com seu totalizador logo abaixo dos lançamentos.
+     */
+    private function groupTransactions(Builder $query)
+    {
+        return $query->get()
+            ->groupBy(fn (Transaction $transaction) => $transaction->category_id ?? 0)
+            ->map(fn ($transactions) => [
+                'category' => $transactions->first()->category,
+                'transactions' => $transactions,
+                'total' => $transactions->sum(fn (Transaction $t) => $t->type === 'expense' ? -$t->amount : $t->amount),
+            ])
+            ->sortBy(fn (array $group) => $group['category']?->name ?? 'zzzzz')
+            ->values();
     }
 
     private function applyFilters(Builder $query): void

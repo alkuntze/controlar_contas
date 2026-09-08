@@ -69,7 +69,7 @@
 
     <div class="overflow-x-auto rounded border border-gray-200 bg-white">
         <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+            <thead class="bg-gray-800 text-xs font-semibold uppercase tracking-wide text-gray-100">
                 <tr>
                     @foreach ([
                         'competency_date' => 'Competência',
@@ -82,7 +82,7 @@
                         'category' => 'Categoria',
                     ] as $column => $label)
                         <th class="px-4 py-3">
-                            <button type="button" wire:click="sort('{{ $column }}')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                            <button type="button" wire:click="sort('{{ $column }}')" class="flex items-center gap-1 whitespace-nowrap hover:text-white">
                                 {{ $label }}
                                 @if ($sortBy === $column)
                                     <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
@@ -92,8 +92,8 @@
                     @endforeach
                     <th class="px-4 py-3">Parcela</th>
                     @foreach (['amount' => 'Valor', 'status' => 'Status'] as $column => $label)
-                        <th class="px-4 py-3">
-                            <button type="button" wire:click="sort('{{ $column }}')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                        <th class="px-4 py-3 {{ $column === 'amount' ? 'text-right' : '' }}">
+                            <button type="button" wire:click="sort('{{ $column }}')" class="flex items-center gap-1 whitespace-nowrap hover:text-white {{ $column === 'amount' ? 'ml-auto' : '' }}">
                                 {{ $label }}
                                 @if ($sortBy === $column)
                                     <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
@@ -112,7 +112,7 @@
                         @endforeach
                         <tr class="bg-gray-200 font-semibold">
                             <td colspan="9" class="px-4 py-2 text-right text-gray-900">Total {{ $group['category']?->name ?? 'Sem categoria' }}</td>
-                            <td class="whitespace-nowrap px-4 py-2 {{ $group['total'] < 0 ? 'text-red-800' : 'text-green-800' }}">
+                            <td class="whitespace-nowrap px-4 py-2 text-right {{ $group['total'] < 0 ? 'text-red-800' : 'text-green-800' }}">
                                 {{ ($group['total'] < 0 ? '-' : '').\App\Support\Money::format(abs($group['total'])) }}
                             </td>
                             <td colspan="2"></td>

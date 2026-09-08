@@ -10,7 +10,7 @@
     <td class="whitespace-nowrap px-4 py-3">
         {{ $transaction->installment_number && $transaction->installment_total ? $transaction->installment_number . '/' . $transaction->installment_total : '—' }}
     </td>
-    <td class="whitespace-nowrap px-4 py-3 {{ $transaction->amountColorClass() }}">
+    <td class="whitespace-nowrap px-4 py-3 text-right {{ $transaction->amountColorClass() }}">
         {{ $transaction->formattedAmount() }}
     </td>
     <td class="whitespace-nowrap px-4 py-3">

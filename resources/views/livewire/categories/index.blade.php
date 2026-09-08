@@ -46,11 +46,11 @@
 
     <div class="overflow-x-auto rounded border border-gray-200 bg-white">
         <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+            <thead class="bg-gray-800 text-xs font-semibold uppercase tracking-wide text-gray-100">
                 <tr>
                     @foreach (['name' => 'Nome', 'type' => 'Tipo'] as $column => $label)
                         <th class="px-4 py-3">
-                            <button type="button" wire:click="sort('{{ $column }}')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                            <button type="button" wire:click="sort('{{ $column }}')" class="flex items-center gap-1 whitespace-nowrap hover:text-white">
                                 {{ $label }}
                                 @if ($sortBy === $column)
                                     <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
@@ -60,7 +60,7 @@
                     @endforeach
                     <th class="px-4 py-3">Categoria pai</th>
                     <th class="px-4 py-3">
-                        <button type="button" wire:click="sort('active')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                        <button type="button" wire:click="sort('active')" class="flex items-center gap-1 whitespace-nowrap hover:text-white">
                             Ativa
                             @if ($sortBy === 'active')
                                 <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>

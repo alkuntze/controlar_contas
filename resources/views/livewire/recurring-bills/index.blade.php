@@ -56,10 +56,10 @@
 
     <div class="overflow-x-auto rounded border border-gray-200 bg-white">
         <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+            <thead class="bg-gray-800 text-xs font-semibold uppercase tracking-wide text-gray-100">
                 <tr>
                     <th class="px-4 py-3">
-                        <button type="button" wire:click="sort('description')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                        <button type="button" wire:click="sort('description')" class="flex items-center gap-1 whitespace-nowrap hover:text-white">
                             Descrição
                             @if ($sortBy === 'description')
                                 <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
@@ -70,15 +70,15 @@
                     <th class="px-4 py-3">Conta</th>
                     <th class="px-4 py-3">Pessoa</th>
                     <th class="px-4 py-3">
-                        <button type="button" wire:click="sort('due_day')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                        <button type="button" wire:click="sort('due_day')" class="flex items-center gap-1 whitespace-nowrap hover:text-white">
                             Dia vencimento
                             @if ($sortBy === 'due_day')
                                 <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
                             @endif
                         </button>
                     </th>
-                    <th class="px-4 py-3">
-                        <button type="button" wire:click="sort('default_amount')" class="flex items-center gap-1 whitespace-nowrap hover:text-gray-700">
+                    <th class="px-4 py-3 text-right">
+                        <button type="button" wire:click="sort('default_amount')" class="ml-auto flex items-center gap-1 whitespace-nowrap hover:text-white">
                             Valor padrão
                             @if ($sortBy === 'default_amount')
                                 <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
@@ -97,7 +97,7 @@
                         <td class="px-4 py-3">{{ $bill->account?->name }}</td>
                         <td class="px-4 py-3">{{ $bill->person?->name }}</td>
                         <td class="px-4 py-3">{{ $bill->due_day }}</td>
-                        <td class="whitespace-nowrap px-4 py-3 {{ $bill->default_amount !== null ? 'text-red-700' : '' }}">
+                        <td class="whitespace-nowrap px-4 py-3 text-right {{ $bill->default_amount !== null ? 'text-red-700' : '' }}">
                             {{ $bill->default_amount !== null ? '-'.\App\Support\Money::format($bill->default_amount) : '—' }}
                         </td>
                         <td class="whitespace-nowrap px-4 py-3">

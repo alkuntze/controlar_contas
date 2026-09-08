@@ -35,7 +35,7 @@
 
     <div class="overflow-x-auto rounded border border-gray-200 bg-white">
         <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+            <thead class="bg-gray-800 text-xs font-semibold uppercase tracking-wide text-gray-100">
                 <tr>
                     <th class="px-4 py-3">Data/Hora</th>
                     <th class="px-4 py-3">Usuário</th>

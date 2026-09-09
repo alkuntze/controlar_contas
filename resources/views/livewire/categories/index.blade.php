@@ -67,7 +67,7 @@
                             @endif
                         </button>
                     </th>
-                    <th class="px-4 py-3"></th>
+                    <th class="px-4 py-3 text-center">Ação</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -77,13 +77,15 @@
                         <td class="px-4 py-3">{{ $category->type === 'income' ? 'Entrada' : 'Saída' }}</td>
                         <td class="px-4 py-3">{{ $category->parent?->name }}</td>
                         <td class="px-4 py-3">{{ $category->active ? 'Sim' : 'Não' }}</td>
-                        <td class="px-4 py-3 text-right">
-                            @can('update_categories')
-                                <a href="{{ route('categories.edit', $category) }}" class="text-gray-600 hover:text-gray-900">Editar</a>
-                            @endcan
-                            @can('delete_categories')
-                                <button type="button" x-on:click="confirmAction('Excluir esta categoria?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $category->id }}))" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
-                            @endcan
+                        <td class="px-4 py-3">
+                            <div class="flex items-center justify-center gap-2">
+                                @can('update_categories')
+                                    <a href="{{ route('categories.edit', $category) }}" class="rounded bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200">Editar</a>
+                                @endcan
+                                @can('delete_categories')
+                                    <button type="button" x-on:click="confirmAction('Excluir esta categoria?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $category->id }}))" class="rounded bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-200">Excluir</button>
+                                @endcan
+                            </div>
                         </td>
                     </tr>
                 @empty

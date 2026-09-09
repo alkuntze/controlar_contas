@@ -101,7 +101,7 @@
                             </button>
                         </th>
                     @endforeach
-                    <th class="px-4 py-3"></th>
+                    <th class="px-4 py-3 text-center">Ação</th>
                 </tr>
             </thead>
             @if ($groupByCategory)

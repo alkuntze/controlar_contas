@@ -18,17 +18,19 @@
             {{ $transaction->statusLabel() }}
         </span>
     </td>
-    <td class="whitespace-nowrap px-4 py-3 text-right">
-        @can('update_transactions')
-            @if (! $transaction->paid_at)
-                <button type="button" wire:click="openPay({{ $transaction->id }})" class="text-green-700 hover:text-green-900">Pagar</button>
-            @endif
-            @if (! $transaction->paid_at || auth()->user()->hasRole('Administrador'))
-                <a href="{{ route('transactions.edit', $transaction) }}" class="ml-3 text-gray-600 hover:text-gray-900">Editar</a>
-            @endif
-        @endcan
-        @can('delete_transactions')
-            <button type="button" x-on:click="confirmAction('Excluir este lançamento?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $transaction->id }}))" class="ml-3 text-red-600 hover:text-red-800">Excluir</button>
-        @endcan
+    <td class="whitespace-nowrap px-4 py-3">
+        <div class="flex items-center justify-center gap-2">
+            @can('update_transactions')
+                @if (! $transaction->paid_at)
+                    <button type="button" wire:click="openPay({{ $transaction->id }})" class="rounded bg-green-100 px-2.5 py-1 text-xs font-medium text-green-800 hover:bg-green-200">Pagar</button>
+                @endif
+                @if (! $transaction->paid_at || auth()->user()->hasRole('Administrador'))
+                    <a href="{{ route('transactions.edit', $transaction) }}" class="rounded bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200">Editar</a>
+                @endif
+            @endcan
+            @can('delete_transactions')
+                <button type="button" x-on:click="confirmAction('Excluir este lançamento?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $transaction->id }}))" class="rounded bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-200">Excluir</button>
+            @endcan
+        </div>
     </td>
 </tr>

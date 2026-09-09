@@ -43,7 +43,7 @@
                     <th class="px-4 py-3">Descrição</th>
                     <th class="px-4 py-3">Registro</th>
                     <th class="px-4 py-3">IP</th>
-                    <th class="px-4 py-3"></th>
+                    <th class="px-4 py-3 text-center">Ação</th>
                 </tr>
             </thead>
             @forelse ($logs as $log)
@@ -59,9 +59,11 @@
                         <td class="px-4 py-3">{{ $log->description }}</td>
                         <td class="whitespace-nowrap px-4 py-3 text-gray-500">{{ $log->auditableLabel() ?? '—' }}</td>
                         <td class="whitespace-nowrap px-4 py-3 text-gray-500">{{ $log->ip_address ?? '—' }}</td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right">
+                        <td class="whitespace-nowrap px-4 py-3">
                             @if ($log->changes)
-                                <button type="button" x-on:click="open = !open" class="text-gray-600 hover:text-gray-900" x-text="open ? 'Ocultar' : 'Detalhes'"></button>
+                                <div class="flex items-center justify-center">
+                                    <button type="button" x-on:click="open = !open" class="rounded bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200" x-text="open ? 'Ocultar' : 'Detalhes'"></button>
+                                </div>
                             @endif
                         </td>
                     </tr>

@@ -15,8 +15,6 @@ class Edit extends Component
 
     public string $name = '';
 
-    public string $type = 'expense';
-
     public ?int $parent_id = null;
 
     public bool $active = true;
@@ -29,7 +27,6 @@ class Edit extends Component
 
         $this->category = $category;
         $this->name = $category->name;
-        $this->type = $category->type;
         $this->parent_id = $category->parent_id;
         $this->active = $category->active;
         $this->modal = $modal;
@@ -39,7 +36,6 @@ class Edit extends Component
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'type' => ['required', Rule::in(['income', 'expense'])],
             'parent_id' => ['nullable', 'exists:categories,id', Rule::notIn([$this->category->id])],
             'active' => ['boolean'],
         ];
@@ -53,7 +49,6 @@ class Edit extends Component
 
         $this->category->update([
             'name' => $this->name,
-            'type' => $this->type,
             'parent_id' => $this->parent_id,
             'active' => $this->active,
         ]);

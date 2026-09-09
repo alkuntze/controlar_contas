@@ -79,17 +79,17 @@ class ListingsSortAndFilterTest extends TestCase
 
     public function test_categories_listing_is_reactive_sortable_and_filterable(): void
     {
-        Category::create(['name' => 'Salário', 'type' => 'income']);
-        Category::create(['name' => 'Aluguel', 'type' => 'expense']);
+        $parent = Category::create(['name' => 'Salário']);
+        Category::create(['name' => 'Aluguel']);
+        Category::create(['name' => 'PLR', 'parent_id' => $parent->id]);
 
         $response = $this->actingAs($this->admin())->get(route('categories.index'));
         $response->assertOk();
-        $response->assertSee('wire:model.live="filterType"', false);
         $response->assertSee('wire:model.live="filterParent"', false);
 
         $component = Livewire::actingAs($this->admin())->test(CategoriesIndex::class)
-            ->set('filterType', 'income');
-        $this->assertSame(['Salário'], $component->viewData('categories')->pluck('name')->all());
+            ->set('filterParent', $parent->id);
+        $this->assertSame(['PLR'], $component->viewData('categories')->pluck('name')->all());
     }
 
     public function test_recurring_bills_listing_has_filters_and_sorting(): void

@@ -91,7 +91,7 @@ class Create extends Component
     public function render()
     {
         return view('livewire.recurring-bills.create', [
-            'categories' => Category::where('type', 'expense')->orderBy('name')->get(),
+            'categories' => Category::orderBy('name')->get(),
             'accounts' => Account::orderBy('name')->get(),
             'people' => Person::orderBy('name')->get(),
         ]);

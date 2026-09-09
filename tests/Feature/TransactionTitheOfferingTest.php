@@ -24,8 +24,8 @@ class TransactionTitheOfferingTest extends TestCase
 
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        Category::create(['name' => 'Dízimo', 'type' => 'expense']);
-        Category::create(['name' => 'Oferta', 'type' => 'expense']);
+        Category::create(['name' => 'Dízimo']);
+        Category::create(['name' => 'Oferta']);
 
         TitheSetting::create([
             'person_id' => null,

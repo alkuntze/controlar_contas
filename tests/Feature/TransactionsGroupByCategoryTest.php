@@ -42,8 +42,8 @@ class TransactionsGroupByCategoryTest extends TestCase
     public function test_grouping_organizes_transactions_by_category_with_subtotals(): void
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $food = Category::create(['name' => 'Alimentação', 'type' => 'expense']);
-        $utilities = Category::create(['name' => 'Utilidades', 'type' => 'expense']);
+        $food = Category::create(['name' => 'Alimentação']);
+        $utilities = Category::create(['name' => 'Utilidades']);
 
         Transaction::create([
             'type' => 'expense', 'account_id' => $account->id, 'category_id' => $food->id,
@@ -83,7 +83,7 @@ class TransactionsGroupByCategoryTest extends TestCase
     public function test_grouped_view_shows_no_pagination_and_all_matching_rows(): void
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Diversos', 'type' => 'expense']);
+        $category = Category::create(['name' => 'Diversos']);
 
         for ($i = 1; $i <= 25; $i++) {
             Transaction::create([
@@ -104,7 +104,7 @@ class TransactionsGroupByCategoryTest extends TestCase
     public function test_grouped_totals_are_rendered_in_the_page(): void
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Alimentação', 'type' => 'expense']);
+        $category = Category::create(['name' => 'Alimentação']);
 
         Transaction::create([
             'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,

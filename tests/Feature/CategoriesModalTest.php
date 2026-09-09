@@ -34,7 +34,7 @@ class CategoriesModalTest extends TestCase
     public function test_direct_urls_to_create_and_edit_still_work(): void
     {
         $admin = $this->admin();
-        $category = Category::create(['name' => 'Mercado', 'type' => 'expense', 'active' => true]);
+        $category = Category::create(['name' => 'Mercado', 'active' => true]);
 
         $this->actingAs($admin)->get(route('categories.create'))->assertOk();
         $this->actingAs($admin)->get(route('categories.edit', $category))->assertOk();
@@ -47,7 +47,6 @@ class CategoriesModalTest extends TestCase
         Livewire::actingAs($this->admin())
             ->test(Create::class, ['modal' => true])
             ->set('name', 'Farmácia')
-            ->set('type', 'expense')
             ->call('save')
             ->assertHasNoErrors()
             ->assertDispatched('close-categories-modal')
@@ -58,7 +57,7 @@ class CategoriesModalTest extends TestCase
 
     public function test_editing_a_category_through_the_modal_closes_it_without_redirecting(): void
     {
-        $category = Category::create(['name' => 'Mercado', 'type' => 'expense', 'active' => true]);
+        $category = Category::create(['name' => 'Mercado', 'active' => true]);
 
         Livewire::actingAs($this->admin())->test(Index::class)->call('openEdit', $category->id)->assertSet('editingCategoryId', $category->id);
 

@@ -72,7 +72,7 @@ class TransactionsFilterTest extends TestCase
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
         $otherAccount = Account::create(['name' => 'NUBANK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Aluguel', 'type' => 'expense']);
+        $category = Category::create(['name' => 'Aluguel']);
         $person = Person::create(['name' => 'Alessandro']);
 
         $target = Transaction::create([

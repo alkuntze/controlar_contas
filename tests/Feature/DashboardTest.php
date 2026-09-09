@@ -28,7 +28,7 @@ class DashboardTest extends TestCase
         $user->assignRole('Administrador');
 
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Salário', 'type' => 'income']);
+        $category = Category::create(['name' => 'Salário']);
 
         Transaction::create([
             'type' => 'income',
@@ -69,8 +69,8 @@ class DashboardTest extends TestCase
         $admin->assignRole('Administrador');
 
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $tithe = Category::create(['name' => 'Dízimo', 'type' => 'expense']);
-        $offering = Category::create(['name' => 'Oferta', 'type' => 'expense']);
+        $tithe = Category::create(['name' => 'Dízimo']);
+        $offering = Category::create(['name' => 'Oferta']);
 
         Transaction::create([
             'type' => 'expense', 'account_id' => $account->id, 'category_id' => $tithe->id,
@@ -96,7 +96,7 @@ class DashboardTest extends TestCase
         $admin->assignRole('Administrador');
 
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Aluguel', 'type' => 'expense']);
+        $category = Category::create(['name' => 'Aluguel']);
 
         Transaction::create([
             'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
@@ -139,7 +139,7 @@ class DashboardTest extends TestCase
         $user->assignRole('Usuário');
 
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Salário', 'type' => 'income']);
+        $category = Category::create(['name' => 'Salário']);
 
         Transaction::create([
             'type' => 'income', 'person_id' => $alessandro->id, 'account_id' => $account->id,

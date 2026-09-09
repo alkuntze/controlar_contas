@@ -14,15 +14,13 @@ class Index extends Component
 {
     use WithPagination;
 
-    private const SORTABLE_COLUMNS = ['name', 'type', 'active'];
+    private const SORTABLE_COLUMNS = ['name', 'active'];
 
     public string $sortBy = 'name';
 
     public string $sortDirection = 'asc';
 
     public string $search = '';
-
-    public string $filterType = '';
 
     public ?int $filterParent = null;
 
@@ -61,7 +59,7 @@ class Index extends Component
 
     public function clearFilters(): void
     {
-        $this->reset(['search', 'filterType', 'filterParent', 'filterActive']);
+        $this->reset(['search', 'filterParent', 'filterActive']);
         $this->resetPage();
     }
 
@@ -98,10 +96,6 @@ class Index extends Component
 
         if ($this->search !== '') {
             $query->where('name', 'like', '%'.$this->search.'%');
-        }
-
-        if ($this->filterType !== '') {
-            $query->where('type', $this->filterType);
         }
 
         if ($this->filterParent) {

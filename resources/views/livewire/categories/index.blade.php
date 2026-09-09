@@ -1,17 +1,9 @@
 <div>
     <div class="mb-4 rounded border border-gray-200 bg-white p-4">
-        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <div>
                 <label class="block text-xs font-medium text-gray-500">Buscar por nome</label>
                 <input type="text" wire:model.live.debounce.300ms="search" placeholder="Nome..." class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
-            </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-500">Tipo</label>
-                <select wire:model.live="filterType" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
-                    <option value="">Todos</option>
-                    <option value="income">Entrada</option>
-                    <option value="expense">Saída</option>
-                </select>
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-500">Categoria pai</label>
@@ -48,16 +40,14 @@
         <table class="w-full text-left text-sm">
             <thead class="bg-gray-800 text-xs font-semibold uppercase tracking-wide text-gray-100">
                 <tr>
-                    @foreach (['name' => 'Nome', 'type' => 'Tipo'] as $column => $label)
-                        <th class="px-4 py-3">
-                            <button type="button" wire:click="sort('{{ $column }}')" class="flex items-center gap-1 whitespace-nowrap hover:text-white">
-                                {{ $label }}
-                                @if ($sortBy === $column)
-                                    <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
-                                @endif
-                            </button>
-                        </th>
-                    @endforeach
+                    <th class="px-4 py-3">
+                        <button type="button" wire:click="sort('name')" class="flex items-center gap-1 whitespace-nowrap hover:text-white">
+                            Nome
+                            @if ($sortBy === 'name')
+                                <span>{{ $sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            @endif
+                        </button>
+                    </th>
                     <th class="px-4 py-3">Categoria pai</th>
                     <th class="px-4 py-3">
                         <button type="button" wire:click="sort('active')" class="flex items-center gap-1 whitespace-nowrap hover:text-white">
@@ -74,7 +64,6 @@
                 @forelse ($categories as $category)
                     <tr>
                         <td class="px-4 py-3">{{ $category->name }}</td>
-                        <td class="px-4 py-3">{{ $category->type === 'income' ? 'Entrada' : 'Saída' }}</td>
                         <td class="px-4 py-3">{{ $category->parent?->name }}</td>
                         <td class="px-4 py-3">{{ $category->active ? 'Sim' : 'Não' }}</td>
                         <td class="px-4 py-3">
@@ -90,7 +79,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-4 py-6 text-center text-gray-500">Nenhuma categoria cadastrada.</td>
+                        <td colspan="4" class="px-4 py-6 text-center text-gray-500">Nenhuma categoria cadastrada.</td>
                     </tr>
                 @endforelse
             </tbody>

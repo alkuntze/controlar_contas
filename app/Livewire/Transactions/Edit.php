@@ -119,7 +119,7 @@ class Edit extends Component
         return view('livewire.transactions.edit', [
             'people' => Person::orderBy('name')->get(),
             'accounts' => Account::orderBy('name')->get(),
-            'categories' => Category::where('type', $this->type)->orderBy('name')->get(),
+            'categories' => Category::orderBy('name')->get(),
         ]);
     }
 }

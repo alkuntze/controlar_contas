@@ -179,7 +179,7 @@ class Create extends Component
 
     private function titheOrOfferingCategoryId(string $name): ?int
     {
-        return Category::where('name', $name)->where('type', 'expense')->value('id');
+        return Category::where('name', $name)->value('id');
     }
 
     public function save(): void
@@ -253,7 +253,7 @@ class Create extends Component
         return view('livewire.transactions.create', [
             'people' => Person::orderBy('name')->get(),
             'accounts' => Account::orderBy('name')->get(),
-            'categories' => Category::where('type', $this->type)->orderBy('name')->get(),
+            'categories' => Category::orderBy('name')->get(),
         ]);
     }
 }

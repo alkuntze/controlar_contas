@@ -37,12 +37,8 @@ class CategoriesSeeder extends Seeder
             'Casa de Bom Retiro',
         ];
 
-        foreach ($income as $name) {
-            Category::firstOrCreate(['name' => $name, 'type' => 'income'], ['active' => true]);
-        }
-
-        foreach ($expense as $name) {
-            Category::firstOrCreate(['name' => $name, 'type' => 'expense'], ['active' => true]);
+        foreach ([...$income, ...$expense] as $name) {
+            Category::firstOrCreate(['name' => $name], ['active' => true]);
         }
     }
 }

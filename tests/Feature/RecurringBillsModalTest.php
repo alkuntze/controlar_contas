@@ -34,7 +34,7 @@ class RecurringBillsModalTest extends TestCase
 
     private function bill(): RecurringBill
     {
-        $category = Category::create(['name' => 'Água', 'type' => 'expense']);
+        $category = Category::create(['name' => 'Água']);
 
         return RecurringBill::create([
             'description' => 'Água', 'category_id' => $category->id,
@@ -53,7 +53,7 @@ class RecurringBillsModalTest extends TestCase
 
     public function test_creating_a_recurring_bill_through_the_modal_closes_it_and_refreshes_the_list(): void
     {
-        $category = Category::create(['name' => 'Luz', 'type' => 'expense']);
+        $category = Category::create(['name' => 'Luz']);
 
         Livewire::actingAs($this->admin())->test(Index::class)->call('openCreate')->assertSet('showCreateModal', true);
 

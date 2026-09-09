@@ -4,7 +4,6 @@ namespace App\Livewire\Categories;
 
 use App\Models\Category;
 use App\Support\Audit;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -14,8 +13,6 @@ class Create extends Component
     public bool $modal = false;
 
     public string $name = '';
-
-    public string $type = 'expense';
 
     public ?int $parent_id = null;
 
@@ -31,7 +28,6 @@ class Create extends Component
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'type' => ['required', Rule::in(['income', 'expense'])],
             'parent_id' => ['nullable', 'exists:categories,id'],
             'active' => ['boolean'],
         ];
@@ -43,7 +39,6 @@ class Create extends Component
 
         $category = Category::create([
             'name' => $this->name,
-            'type' => $this->type,
             'parent_id' => $this->parent_id,
             'active' => $this->active,
         ]);

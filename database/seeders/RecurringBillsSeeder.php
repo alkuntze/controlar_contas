@@ -48,7 +48,7 @@ class RecurringBillsSeeder extends Seeder
             RecurringBill::firstOrCreate(
                 [
                     'description' => $bill['description'],
-                    'category_id' => Category::where('name', $bill['category'])->where('type', 'expense')->value('id'),
+                    'category_id' => Category::where('name', $bill['category'])->value('id'),
                 ],
                 [
                     'account_id' => $bill['account'] ? Account::where('name', $bill['account'])->value('id') : null,

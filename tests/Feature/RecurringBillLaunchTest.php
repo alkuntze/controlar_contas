@@ -28,7 +28,7 @@ class RecurringBillLaunchTest extends TestCase
     private function makeBill(): RecurringBill
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Aluguel', 'type' => 'expense']);
+        $category = Category::create(['name' => 'Aluguel']);
         $person = Person::create(['name' => 'Alessandro']);
 
         return RecurringBill::create([

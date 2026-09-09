@@ -9,15 +9,6 @@
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Tipo <span class="text-red-600">*</span></label>
-            <select wire:model="type" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
-                <option value="income">Entrada</option>
-                <option value="expense">Saída</option>
-            </select>
-            @error('type') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
             <label class="block text-sm font-medium text-gray-700">Categoria pai</label>
             <select wire:model="parent_id" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
                 <option value="">— Nenhuma —</option>

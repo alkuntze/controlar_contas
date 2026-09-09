@@ -126,7 +126,7 @@ class Index extends Component
 
         return view('livewire.recurring-bills.index', [
             'recurringBills' => $query->paginate(15),
-            'categories' => Category::where('type', 'expense')->orderBy('name')->get(),
+            'categories' => Category::orderBy('name')->get(),
             'accounts' => Account::orderBy('name')->get(),
             'people' => Person::orderBy('name')->get(),
             'launchedThisMonthIds' => Transaction::whereNotNull('recurring_bill_id')

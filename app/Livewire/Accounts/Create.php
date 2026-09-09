@@ -11,6 +11,8 @@ use Livewire\Component;
 #[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Contas', 'url' => '/accounts'], ['label' => 'Nova conta']]])]
 class Create extends Component
 {
+    public bool $modal = false;
+
     public string $name = '';
 
     public string $type = 'checking';
@@ -18,6 +20,12 @@ class Create extends Component
     public string $institution = '';
 
     public bool $active = true;
+
+    public function mount(bool $modal = false): void
+    {
+        $this->modal = $modal;
+        $this->authorize('create_accounts');
+    }
 
     protected function rules(): array
     {
@@ -41,6 +49,13 @@ class Create extends Component
         ]);
 
         Audit::created($account);
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Conta criada com sucesso.', icon: 'success');
+            $this->dispatch('close-accounts-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Conta criada com sucesso.');
 

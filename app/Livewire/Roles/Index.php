@@ -4,6 +4,7 @@ namespace App\Livewire\Roles;
 
 use App\Support\Audit;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Role;
@@ -20,6 +21,30 @@ class Index extends Component
     public string $sortDirection = 'asc';
 
     public string $search = '';
+
+    public bool $showCreateModal = false;
+
+    public ?int $editingRoleId = null;
+
+    public function openCreate(): void
+    {
+        $this->authorize('create_roles');
+
+        $this->showCreateModal = true;
+    }
+
+    public function openEdit(Role $role): void
+    {
+        $this->authorize('update_roles');
+
+        $this->editingRoleId = $role->id;
+    }
+
+    #[On('close-roles-modal')]
+    public function closeModal(): void
+    {
+        $this->reset(['showCreateModal', 'editingRoleId']);
+    }
 
     public function updated(string $property): void
     {
@@ -73,6 +98,7 @@ class Index extends Component
 
         return view('livewire.roles.index', [
             'roles' => $query->paginate(15),
+            'editingRole' => $this->editingRoleId ? Role::find($this->editingRoleId) : null,
         ]);
     }
 }

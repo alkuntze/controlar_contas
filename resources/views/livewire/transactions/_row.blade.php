@@ -25,7 +25,7 @@
                     <button type="button" wire:click="openPay({{ $transaction->id }})" class="rounded bg-green-100 px-2.5 py-1 text-xs font-medium text-green-800 hover:bg-green-200">Pagar</button>
                 @endif
                 @if (! $transaction->paid_at || auth()->user()->hasRole('Administrador'))
-                    <a href="{{ route('transactions.edit', $transaction) }}" class="rounded bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200">Editar</a>
+                    <button type="button" wire:click="openEdit({{ $transaction->id }})" class="rounded bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200">Editar</button>
                 @endif
             @endcan
             @can('delete_transactions')

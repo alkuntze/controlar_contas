@@ -4,6 +4,7 @@ namespace App\Livewire\Permissions;
 
 use App\Support\Audit;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Permission;
@@ -20,6 +21,30 @@ class Index extends Component
     public string $sortDirection = 'asc';
 
     public string $search = '';
+
+    public bool $showCreateModal = false;
+
+    public ?int $editingPermissionId = null;
+
+    public function openCreate(): void
+    {
+        $this->authorize('create_permissions');
+
+        $this->showCreateModal = true;
+    }
+
+    public function openEdit(Permission $permission): void
+    {
+        $this->authorize('update_permissions');
+
+        $this->editingPermissionId = $permission->id;
+    }
+
+    #[On('close-permissions-modal')]
+    public function closeModal(): void
+    {
+        $this->reset(['showCreateModal', 'editingPermissionId']);
+    }
 
     public function updated(string $property): void
     {
@@ -73,6 +98,7 @@ class Index extends Component
 
         return view('livewire.permissions.index', [
             'permissions' => $query->paginate(20),
+            'editingPermission' => $this->editingPermissionId ? Permission::find($this->editingPermissionId) : null,
         ]);
     }
 }

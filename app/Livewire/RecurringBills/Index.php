@@ -9,6 +9,7 @@ use App\Models\RecurringBill;
 use App\Models\Transaction;
 use App\Support\Audit;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -32,6 +33,30 @@ class Index extends Component
     public ?int $filterPerson = null;
 
     public string $filterActive = '';
+
+    public bool $showCreateModal = false;
+
+    public ?int $editingRecurringBillId = null;
+
+    public function openCreate(): void
+    {
+        $this->authorize('create_recurring_bills');
+
+        $this->showCreateModal = true;
+    }
+
+    public function openEdit(RecurringBill $recurringBill): void
+    {
+        $this->authorize('update_recurring_bills');
+
+        $this->editingRecurringBillId = $recurringBill->id;
+    }
+
+    #[On('close-recurring-bills-modal')]
+    public function closeModal(): void
+    {
+        $this->reset(['showCreateModal', 'editingRecurringBillId']);
+    }
 
     public function updated(string $property): void
     {
@@ -108,6 +133,7 @@ class Index extends Component
                 ->whereBetween('competency_date', [now()->startOfMonth(), now()->endOfMonth()])
                 ->pluck('recurring_bill_id')
                 ->all(),
+            'editingRecurringBill' => $this->editingRecurringBillId ? RecurringBill::find($this->editingRecurringBillId) : null,
         ]);
     }
 }

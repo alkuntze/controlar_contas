@@ -11,6 +11,7 @@ use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -52,6 +53,34 @@ class Index extends Component
     public string $payAmount = '';
 
     public string $payPaidAt = '';
+
+    public bool $showCreateModal = false;
+
+    public ?int $editingTransactionId = null;
+
+    public function openCreate(): void
+    {
+        $this->authorize('create_transactions');
+
+        $this->showCreateModal = true;
+    }
+
+    public function openEdit(Transaction $transaction): void
+    {
+        $this->authorize('update_transactions');
+
+        if ($transaction->paid_at && ! auth()->user()->hasRole('Administrador')) {
+            abort(403, 'Lançamentos pagos só podem ser editados por um Administrador.');
+        }
+
+        $this->editingTransactionId = $transaction->id;
+    }
+
+    #[On('close-transactions-modal')]
+    public function closeModal(): void
+    {
+        $this->reset(['showCreateModal', 'editingTransactionId']);
+    }
 
     public function mount(): void
     {
@@ -151,6 +180,7 @@ class Index extends Component
             'accounts' => Account::orderBy('name')->get(),
             'categories' => Category::orderBy('name')->get(),
             'payingTransaction' => $this->payingId ? Transaction::find($this->payingId) : null,
+            'editingTransaction' => $this->editingTransactionId ? Transaction::find($this->editingTransactionId) : null,
         ]);
     }
 

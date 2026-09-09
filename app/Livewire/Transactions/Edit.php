@@ -41,13 +41,18 @@ class Edit extends Component
 
     public ?string $notes = null;
 
-    public function mount(Transaction $transaction): void
+    public bool $modal = false;
+
+    public function mount(Transaction $transaction, bool $modal = false): void
     {
+        $this->authorize('update_transactions');
+
         if ($transaction->paid_at && ! auth()->user()->hasRole('Administrador')) {
             abort(403, 'Lançamentos pagos só podem ser editados por um Administrador.');
         }
 
         $this->transaction = $transaction;
+        $this->modal = $modal;
         $this->type = $transaction->type;
         $this->person_id = $transaction->person_id;
         $this->account_id = $transaction->account_id;
@@ -96,6 +101,13 @@ class Edit extends Component
         ]);
 
         Audit::updated($this->transaction, $original);
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Lançamento atualizado com sucesso.', icon: 'success');
+            $this->dispatch('close-transactions-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Lançamento atualizado com sucesso.');
 

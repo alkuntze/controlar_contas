@@ -18,6 +18,8 @@ use Livewire\Component;
 #[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Lançamentos', 'url' => '/transactions'], ['label' => 'Novo lançamento']]])]
 class Create extends Component
 {
+    public bool $modal = false;
+
     public string $type = 'expense';
 
     public ?int $person_id = null;
@@ -54,8 +56,11 @@ class Create extends Component
 
     public string $offeringValue = '';
 
-    public function mount(): void
+    public function mount(bool $modal = false): void
     {
+        $this->authorize('create_transactions');
+
+        $this->modal = $modal;
         $this->competency_date = now()->startOfMonth()->format('Y-m-d');
 
         $recurringBillId = request()->integer('recurring_bill_id');
@@ -229,6 +234,13 @@ class Create extends Component
 
                 Audit::created($offering, 'Oferta gerada automaticamente a partir do lançamento "'.$this->description.'".');
             }
+        }
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Lançamento criado com sucesso.', icon: 'success');
+            $this->dispatch('close-transactions-modal');
+
+            return;
         }
 
         session()->flash('message', 'Lançamento criado com sucesso.');

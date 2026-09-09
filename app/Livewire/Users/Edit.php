@@ -26,13 +26,18 @@ class Edit extends Component
 
     public array $selectedRoles = [];
 
-    public function mount(User $user): void
+    public bool $modal = false;
+
+    public function mount(User $user, bool $modal = false): void
     {
+        $this->authorize('update_users');
+
         $this->user = $user;
         $this->name = $user->name;
         $this->email = $user->email;
         $this->person_id = $user->person_id;
         $this->selectedRoles = $user->roles->pluck('name')->all();
+        $this->modal = $modal;
     }
 
     protected function rules(): array
@@ -73,6 +78,13 @@ class Edit extends Component
                 'Papéis do usuário "'.$this->user->name.'" alterados: ['.implode(', ', $originalRoles ?: ['—']).'] → ['.implode(', ', $this->selectedRoles ?: ['—']).']',
                 $this->user,
             );
+        }
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Usuário atualizado com sucesso.', icon: 'success');
+            $this->dispatch('close-users-modal');
+
+            return;
         }
 
         session()->flash('message', 'Usuário atualizado com sucesso.');

@@ -10,7 +10,15 @@ use Spatie\Permission\Models\Permission;
 #[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Permissões', 'url' => '/permissions'], ['label' => 'Nova permissão']]])]
 class Create extends Component
 {
+    public bool $modal = false;
+
     public string $name = '';
+
+    public function mount(bool $modal = false): void
+    {
+        $this->modal = $modal;
+        $this->authorize('create_permissions');
+    }
 
     protected function rules(): array
     {
@@ -26,6 +34,13 @@ class Create extends Component
         $permission = Permission::create(['name' => $this->name]);
 
         Audit::created($permission, 'Permissão "'.$permission->name.'" criada.');
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Permissão criada com sucesso.', icon: 'success');
+            $this->dispatch('close-permissions-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Permissão criada com sucesso.');
 

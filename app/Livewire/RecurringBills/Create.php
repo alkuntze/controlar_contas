@@ -14,6 +14,8 @@ use Livewire\Component;
 #[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Contas Recorrentes', 'url' => '/recurring-bills'], ['label' => 'Nova conta recorrente']]])]
 class Create extends Component
 {
+    public bool $modal = false;
+
     public string $description = '';
 
     public ?int $category_id = null;
@@ -35,6 +37,12 @@ class Create extends Component
     public ?string $end_date = null;
 
     public bool $active = true;
+
+    public function mount(bool $modal = false): void
+    {
+        $this->modal = $modal;
+        $this->authorize('create_recurring_bills');
+    }
 
     protected function rules(): array
     {
@@ -67,6 +75,13 @@ class Create extends Component
         ]);
 
         Audit::created($recurringBill);
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Conta recorrente criada com sucesso.', icon: 'success');
+            $this->dispatch('close-recurring-bills-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Conta recorrente criada com sucesso.');
 

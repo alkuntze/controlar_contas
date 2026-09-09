@@ -18,11 +18,16 @@ class Edit extends Component
 
     public array $selectedPermissions = [];
 
-    public function mount(Role $role): void
+    public bool $modal = false;
+
+    public function mount(Role $role, bool $modal = false): void
     {
+        $this->authorize('update_roles');
+
         $this->role = $role;
         $this->name = $role->name;
         $this->selectedPermissions = $role->permissions->pluck('name')->all();
+        $this->modal = $modal;
     }
 
     protected function rules(): array
@@ -52,6 +57,13 @@ class Edit extends Component
                 'Permissões do papel "'.$this->role->name.'" alteradas: ['.implode(', ', $originalPermissions ?: ['—']).'] → ['.implode(', ', $this->selectedPermissions ?: ['—']).']',
                 $this->role,
             );
+        }
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Papel atualizado com sucesso.', icon: 'success');
+            $this->dispatch('close-roles-modal');
+
+            return;
         }
 
         session()->flash('message', 'Papel atualizado com sucesso.');

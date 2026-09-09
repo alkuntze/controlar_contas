@@ -95,7 +95,11 @@
 
         <div class="flex gap-3">
             <button type="submit" class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">Salvar</button>
-            <a href="{{ route('transactions.index') }}" class="rounded px-4 py-2 text-sm text-gray-600 hover:text-gray-900">Cancelar</a>
+            @if ($modal)
+                <button type="button" wire:click="$dispatch('close-transactions-modal')" class="rounded px-4 py-2 text-sm text-gray-600 hover:text-gray-900">Cancelar</button>
+            @else
+                <a href="{{ route('transactions.index') }}" class="rounded px-4 py-2 text-sm text-gray-600 hover:text-gray-900">Cancelar</a>
+            @endif
         </div>
     </form>
 </div>

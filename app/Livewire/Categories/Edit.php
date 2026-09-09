@@ -21,13 +21,18 @@ class Edit extends Component
 
     public bool $active = true;
 
-    public function mount(Category $category): void
+    public bool $modal = false;
+
+    public function mount(Category $category, bool $modal = false): void
     {
+        $this->authorize('update_categories');
+
         $this->category = $category;
         $this->name = $category->name;
         $this->type = $category->type;
         $this->parent_id = $category->parent_id;
         $this->active = $category->active;
+        $this->modal = $modal;
     }
 
     protected function rules(): array
@@ -54,6 +59,13 @@ class Edit extends Component
         ]);
 
         Audit::updated($this->category, $original);
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Categoria atualizada com sucesso.', icon: 'success');
+            $this->dispatch('close-categories-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Categoria atualizada com sucesso.');
 

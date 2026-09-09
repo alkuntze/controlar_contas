@@ -15,10 +15,15 @@ class Edit extends Component
 
     public string $name = '';
 
-    public function mount(Permission $permission): void
+    public bool $modal = false;
+
+    public function mount(Permission $permission, bool $modal = false): void
     {
+        $this->authorize('update_permissions');
+
         $this->permission = $permission;
         $this->name = $permission->name;
+        $this->modal = $modal;
     }
 
     protected function rules(): array
@@ -37,6 +42,13 @@ class Edit extends Component
         $this->permission->update(['name' => $this->name]);
 
         Audit::updated($this->permission, $original);
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Permissão atualizada com sucesso.', icon: 'success');
+            $this->dispatch('close-permissions-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Permissão atualizada com sucesso.');
 

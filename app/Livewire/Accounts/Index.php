@@ -5,6 +5,7 @@ namespace App\Livewire\Accounts;
 use App\Models\Account;
 use App\Support\Audit;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -24,6 +25,30 @@ class Index extends Component
     public string $filterType = '';
 
     public string $filterActive = '';
+
+    public bool $showCreateModal = false;
+
+    public ?int $editingAccountId = null;
+
+    public function openCreate(): void
+    {
+        $this->authorize('create_accounts');
+
+        $this->showCreateModal = true;
+    }
+
+    public function openEdit(Account $account): void
+    {
+        $this->authorize('update_accounts');
+
+        $this->editingAccountId = $account->id;
+    }
+
+    #[On('close-accounts-modal')]
+    public function closeModal(): void
+    {
+        $this->reset(['showCreateModal', 'editingAccountId']);
+    }
 
     public function updated(string $property): void
     {
@@ -87,6 +112,7 @@ class Index extends Component
         return view('livewire.accounts.index', [
             'accounts' => $query->paginate(15),
             'types' => Account::TYPES,
+            'editingAccount' => $this->editingAccountId ? Account::find($this->editingAccountId) : null,
         ]);
     }
 }

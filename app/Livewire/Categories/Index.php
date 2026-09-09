@@ -5,6 +5,7 @@ namespace App\Livewire\Categories;
 use App\Models\Category;
 use App\Support\Audit;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -26,6 +27,30 @@ class Index extends Component
     public ?int $filterParent = null;
 
     public string $filterActive = '';
+
+    public bool $showCreateModal = false;
+
+    public ?int $editingCategoryId = null;
+
+    public function openCreate(): void
+    {
+        $this->authorize('create_categories');
+
+        $this->showCreateModal = true;
+    }
+
+    public function openEdit(Category $category): void
+    {
+        $this->authorize('update_categories');
+
+        $this->editingCategoryId = $category->id;
+    }
+
+    #[On('close-categories-modal')]
+    public function closeModal(): void
+    {
+        $this->reset(['showCreateModal', 'editingCategoryId']);
+    }
 
     public function updated(string $property): void
     {
@@ -92,6 +117,7 @@ class Index extends Component
         return view('livewire.categories.index', [
             'categories' => $query->paginate(15),
             'parentOptions' => Category::orderBy('name')->get(),
+            'editingCategory' => $this->editingCategoryId ? Category::find($this->editingCategoryId) : null,
         ]);
     }
 }

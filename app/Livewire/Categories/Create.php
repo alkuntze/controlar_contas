@@ -11,6 +11,8 @@ use Livewire\Component;
 #[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Categorias', 'url' => '/categories'], ['label' => 'Nova categoria']]])]
 class Create extends Component
 {
+    public bool $modal = false;
+
     public string $name = '';
 
     public string $type = 'expense';
@@ -18,6 +20,12 @@ class Create extends Component
     public ?int $parent_id = null;
 
     public bool $active = true;
+
+    public function mount(bool $modal = false): void
+    {
+        $this->modal = $modal;
+        $this->authorize('create_categories');
+    }
 
     protected function rules(): array
     {
@@ -41,6 +49,13 @@ class Create extends Component
         ]);
 
         Audit::created($category);
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Categoria criada com sucesso.', icon: 'success');
+            $this->dispatch('close-categories-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Categoria criada com sucesso.');
 

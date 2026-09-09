@@ -62,18 +62,18 @@ class TransactionEditRestrictionTest extends TestCase
         $this->actingAs($user)->get(route('transactions.edit', $transaction))->assertOk();
     }
 
-    public function test_edit_link_is_hidden_for_usuario_on_paid_transactions_but_shown_for_administrador(): void
+    public function test_edit_button_is_hidden_for_usuario_on_paid_transactions_but_shown_for_administrador(): void
     {
         $transaction = $this->paidTransaction();
 
         $user = User::factory()->create();
         $user->assignRole('Usuário');
         $this->actingAs($user)->get(route('transactions.index'))
-            ->assertDontSee('href="'.route('transactions.edit', $transaction).'"', false);
+            ->assertDontSee('wire:click="openEdit('.$transaction->id.')"', false);
 
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
         $this->actingAs($admin)->get(route('transactions.index'))
-            ->assertSee('href="'.route('transactions.edit', $transaction).'"', false);
+            ->assertSee('wire:click="openEdit('.$transaction->id.')"', false);
     }
 }

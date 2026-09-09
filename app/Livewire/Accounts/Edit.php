@@ -21,13 +21,18 @@ class Edit extends Component
 
     public bool $active = true;
 
-    public function mount(Account $account): void
+    public bool $modal = false;
+
+    public function mount(Account $account, bool $modal = false): void
     {
+        $this->authorize('update_accounts');
+
         $this->account = $account;
         $this->name = $account->name;
         $this->type = $account->type;
         $this->institution = (string) $account->institution;
         $this->active = $account->active;
+        $this->modal = $modal;
     }
 
     protected function rules(): array
@@ -54,6 +59,13 @@ class Edit extends Component
         ]);
 
         Audit::updated($this->account, $original);
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Conta atualizada com sucesso.', icon: 'success');
+            $this->dispatch('close-accounts-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Conta atualizada com sucesso.');
 

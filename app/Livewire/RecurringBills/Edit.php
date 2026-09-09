@@ -38,8 +38,12 @@ class Edit extends Component
 
     public bool $active = true;
 
-    public function mount(RecurringBill $recurringBill): void
+    public bool $modal = false;
+
+    public function mount(RecurringBill $recurringBill, bool $modal = false): void
     {
+        $this->authorize('update_recurring_bills');
+
         $this->recurringBill = $recurringBill;
         $this->description = $recurringBill->description;
         $this->category_id = $recurringBill->category_id;
@@ -52,6 +56,7 @@ class Edit extends Component
         $this->start_date = optional($recurringBill->start_date)->format('Y-m-d');
         $this->end_date = optional($recurringBill->end_date)->format('Y-m-d');
         $this->active = $recurringBill->active;
+        $this->modal = $modal;
     }
 
     protected function rules(): array
@@ -87,6 +92,13 @@ class Edit extends Component
         ]);
 
         Audit::updated($this->recurringBill, $original);
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Conta recorrente atualizada com sucesso.', icon: 'success');
+            $this->dispatch('close-recurring-bills-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Conta recorrente atualizada com sucesso.');
 

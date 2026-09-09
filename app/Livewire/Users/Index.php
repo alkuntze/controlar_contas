@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Role;
@@ -24,6 +25,30 @@ class Index extends Component
     public string $search = '';
 
     public string $filterRole = '';
+
+    public bool $showCreateModal = false;
+
+    public ?int $editingUserId = null;
+
+    public function openCreate(): void
+    {
+        $this->authorize('create_users');
+
+        $this->showCreateModal = true;
+    }
+
+    public function openEdit(User $user): void
+    {
+        $this->authorize('update_users');
+
+        $this->editingUserId = $user->id;
+    }
+
+    #[On('close-users-modal')]
+    public function closeModal(): void
+    {
+        $this->reset(['showCreateModal', 'editingUserId']);
+    }
 
     public function updated(string $property): void
     {
@@ -89,6 +114,7 @@ class Index extends Component
         return view('livewire.users.index', [
             'users' => $query->paginate(15),
             'allRoles' => Role::orderBy('name')->pluck('name'),
+            'editingUser' => $this->editingUserId ? User::find($this->editingUserId) : null,
         ]);
     }
 }

@@ -11,9 +11,17 @@ use Spatie\Permission\Models\Role;
 #[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Papéis', 'url' => '/roles'], ['label' => 'Novo papel']]])]
 class Create extends Component
 {
+    public bool $modal = false;
+
     public string $name = '';
 
     public array $selectedPermissions = [];
+
+    public function mount(bool $modal = false): void
+    {
+        $this->modal = $modal;
+        $this->authorize('create_roles');
+    }
 
     protected function rules(): array
     {
@@ -32,6 +40,13 @@ class Create extends Component
         $role->syncPermissions($this->selectedPermissions);
 
         Audit::created($role, 'Papel "'.$role->name.'" criado com permissões: '.implode(', ', $this->selectedPermissions ?: ['—']));
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Papel criado com sucesso.', icon: 'success');
+            $this->dispatch('close-roles-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Papel criado com sucesso.');
 

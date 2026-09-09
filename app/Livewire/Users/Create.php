@@ -13,6 +13,8 @@ use Spatie\Permission\Models\Role;
 #[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Usuários', 'url' => '/users'], ['label' => 'Novo usuário']]])]
 class Create extends Component
 {
+    public bool $modal = false;
+
     public string $name = '';
 
     public string $email = '';
@@ -22,6 +24,12 @@ class Create extends Component
     public ?int $person_id = null;
 
     public array $selectedRoles = [];
+
+    public function mount(bool $modal = false): void
+    {
+        $this->modal = $modal;
+        $this->authorize('create_users');
+    }
 
     protected function rules(): array
     {
@@ -49,6 +57,13 @@ class Create extends Component
         $user->syncRoles($this->selectedRoles);
 
         Audit::created($user, 'Usuário "'.$user->name.'" criado com papéis: '.implode(', ', $this->selectedRoles ?: ['—']));
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Usuário criado com sucesso.', icon: 'success');
+            $this->dispatch('close-users-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Usuário criado com sucesso.');
 

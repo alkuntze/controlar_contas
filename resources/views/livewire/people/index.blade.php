@@ -71,8 +71,8 @@
 
     <div class="mt-4">{{ $people->links() }}</div>
 
-    <div x-data="{ open: @entangle('showCreateModal') }" x-show="open" x-transition.opacity.duration.250ms style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closeModal()">
-        <div x-show="open" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" class="w-full max-w-lg rounded bg-white p-6 shadow-lg">
+    <div x-data="{ open: @entangle('showCreateModal') }" x-show="open" x-transition.opacity.duration.350ms style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closeModal()">
+        <div x-show="open" x-transition:enter="transition ease-out duration-350" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition ease-in duration-250" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" class="w-full max-w-lg rounded bg-white p-6 shadow-lg">
             <h2 class="mb-4 text-lg font-semibold text-gray-900">Nova pessoa</h2>
             @if ($showCreateModal)
                 <livewire:people.create :modal="true" wire:key="create-person-modal" />
@@ -80,8 +80,8 @@
         </div>
     </div>
 
-    <div x-data="{ open: @entangle('editingPersonId') }" x-show="open" x-transition.opacity.duration.250ms style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closeModal()">
-        <div x-show="open" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" class="w-full max-w-lg rounded bg-white p-6 shadow-lg">
+    <div x-data="{ open: @entangle('editingPersonId') }" x-show="open" x-transition.opacity.duration.350ms style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closeModal()">
+        <div x-show="open" x-transition:enter="transition ease-out duration-350" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition ease-in duration-250" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" class="w-full max-w-lg rounded bg-white p-6 shadow-lg">
             <h2 class="mb-4 text-lg font-semibold text-gray-900">Editar pessoa</h2>
             @if ($editingPerson)
                 <livewire:people.edit :person="$editingPerson" :modal="true" wire:key="edit-person-modal-{{ $editingPerson->id }}" />

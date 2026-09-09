@@ -112,7 +112,7 @@
                                 <span class="pl-3 text-sm text-gray-500">R$</span>
                                 <label for="offeringValue" class="sr-only">Valor da oferta</label>
                                 <input type="text" id="offeringValue" inputmode="numeric" placeholder="0,00"
-                                    x-on:input="$event.target.value = moneyMask($event.target.value)" wire:model.live.debounce.300ms="offeringValue"
+                                    x-on:input="$event.target.value = moneyMask($event.target.value)" wire:model.live.debounce.150ms="offeringValue"
                                     class="w-full border-0 bg-transparent px-2 py-2 text-sm focus:ring-0">
                             </div>
                             @error('offeringValue') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror

@@ -173,6 +173,21 @@ class TransactionTitheOfferingTest extends TestCase
         ]);
     }
 
+    public function test_offering_fixed_value_shows_error_immediately_without_saving(): void
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        Livewire::actingAs($this->admin())
+            ->test(Create::class)
+            ->set('type', 'income')
+            ->set('account_id', $account->id)
+            ->set('amount', '1.000,00')
+            ->set('wantsOffering', true)
+            ->set('offeringMode', 'value')
+            ->set('offeringValue', '1.000,01')
+            ->assertHasErrors(['offeringValue']);
+    }
+
     public function test_offering_fixed_value_equal_to_the_entry_amount_is_allowed(): void
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);

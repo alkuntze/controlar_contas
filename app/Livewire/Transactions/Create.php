@@ -87,6 +87,15 @@ class Create extends Component
         }
     }
 
+    /**
+     * Valida o valor fixo da oferta assim que ele muda (não só ao salvar), para
+     * avisar imediatamente se ultrapassar o valor da entrada.
+     */
+    public function updatedOfferingValue(): void
+    {
+        $this->validateOnly('offeringValue');
+    }
+
     protected function rules(): array
     {
         return [

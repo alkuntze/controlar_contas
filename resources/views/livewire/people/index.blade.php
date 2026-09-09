@@ -72,8 +72,8 @@
     <div class="mt-4">{{ $people->links() }}</div>
 
     @if ($showCreateModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closeModal()">
-            <div class="w-full max-w-lg rounded bg-white p-6 shadow-lg">
+        <div wire:key="create-person-backdrop" x-transition.opacity.duration.150ms class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closeModal()">
+            <div x-transition:enter="transition ease-out duration-150" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" class="w-full max-w-lg rounded bg-white p-6 shadow-lg">
                 <h2 class="mb-4 text-lg font-semibold text-gray-900">Nova pessoa</h2>
                 <livewire:people.create :modal="true" wire:key="create-person-modal" />
             </div>
@@ -81,8 +81,8 @@
     @endif
 
     @if ($editingPerson)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closeModal()">
-            <div class="w-full max-w-lg rounded bg-white p-6 shadow-lg">
+        <div wire:key="edit-person-backdrop" x-transition.opacity.duration.150ms class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closeModal()">
+            <div x-transition:enter="transition ease-out duration-150" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" class="w-full max-w-lg rounded bg-white p-6 shadow-lg">
                 <h2 class="mb-4 text-lg font-semibold text-gray-900">Editar pessoa</h2>
                 <livewire:people.edit :person="$editingPerson" :modal="true" wire:key="edit-person-modal-{{ $editingPerson->id }}" />
             </div>

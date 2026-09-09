@@ -5,6 +5,7 @@ namespace App\Livewire\People;
 use App\Models\Person;
 use App\Support\Audit;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -22,6 +23,30 @@ class Index extends Component
     public string $search = '';
 
     public string $filterActive = '';
+
+    public bool $showCreateModal = false;
+
+    public ?int $editingPersonId = null;
+
+    public function openCreate(): void
+    {
+        $this->authorize('create_people');
+
+        $this->showCreateModal = true;
+    }
+
+    public function openEdit(Person $person): void
+    {
+        $this->authorize('update_people');
+
+        $this->editingPersonId = $person->id;
+    }
+
+    #[On('close-people-modal')]
+    public function closeModal(): void
+    {
+        $this->reset(['showCreateModal', 'editingPersonId']);
+    }
 
     public function updated(string $property): void
     {
@@ -79,6 +104,7 @@ class Index extends Component
 
         return view('livewire.people.index', [
             'people' => $query->paginate(15),
+            'editingPerson' => $this->editingPersonId ? Person::find($this->editingPersonId) : null,
         ]);
     }
 }

@@ -21,9 +21,9 @@
 
     <div class="mb-4 flex justify-end">
         @can('create_people')
-            <a href="{{ route('people.create') }}" class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">
+            <button type="button" wire:click="openCreate" class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">
                 Nova pessoa
-            </a>
+            </button>
         @endcan
     </div>
 
@@ -52,7 +52,7 @@
                         <td class="px-4 py-3">
                             <div class="flex items-center justify-center gap-2">
                                 @can('update_people')
-                                    <a href="{{ route('people.edit', $person) }}" class="rounded bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200">Editar</a>
+                                    <button type="button" wire:click="openEdit({{ $person->id }})" class="rounded bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200">Editar</button>
                                 @endcan
                                 @can('delete_people')
                                     <button type="button" x-on:click="confirmAction('Excluir esta pessoa?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $person->id }}))" class="rounded bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-200">Excluir</button>
@@ -70,4 +70,22 @@
     </div>
 
     <div class="mt-4">{{ $people->links() }}</div>
+
+    @if ($showCreateModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closeModal()">
+            <div class="w-full max-w-lg rounded bg-white p-6 shadow-lg">
+                <h2 class="mb-4 text-lg font-semibold text-gray-900">Nova pessoa</h2>
+                <livewire:people.create :modal="true" wire:key="create-person-modal" />
+            </div>
+        </div>
+    @endif
+
+    @if ($editingPerson)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closeModal()">
+            <div class="w-full max-w-lg rounded bg-white p-6 shadow-lg">
+                <h2 class="mb-4 text-lg font-semibold text-gray-900">Editar pessoa</h2>
+                <livewire:people.edit :person="$editingPerson" :modal="true" wire:key="edit-person-modal-{{ $editingPerson->id }}" />
+            </div>
+        </div>
+    @endif
 </div>

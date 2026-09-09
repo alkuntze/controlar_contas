@@ -16,11 +16,20 @@ class Edit extends Component
 
     public bool $active = true;
 
-    public function mount(Person $person): void
+    /**
+     * Quando true, o componente foi aberto dentro do modal da listagem (não
+     * como página cheia): ao salvar/cancelar, avisa o pai em vez de navegar.
+     */
+    public bool $modal = false;
+
+    public function mount(Person $person, bool $modal = false): void
     {
+        $this->authorize('update_people');
+
         $this->person = $person;
         $this->name = $person->name;
         $this->active = $person->active;
+        $this->modal = $modal;
     }
 
     protected function rules(): array
@@ -43,6 +52,13 @@ class Edit extends Component
         ]);
 
         Audit::updated($this->person, $original);
+
+        if ($this->modal) {
+            $this->dispatch('toast', message: 'Pessoa atualizada com sucesso.', icon: 'success');
+            $this->dispatch('close-people-modal');
+
+            return;
+        }
 
         session()->flash('message', 'Pessoa atualizada com sucesso.');
 

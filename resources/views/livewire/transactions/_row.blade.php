@@ -21,7 +21,7 @@
     <td class="whitespace-nowrap px-4 py-3">
         <div class="flex items-center justify-center gap-2">
             @can('update_transactions')
-                @if (! $transaction->paid_at)
+                @if (! $transaction->paid_at && $transaction->type === 'expense')
                     <button type="button" wire:click="openPay({{ $transaction->id }})" class="rounded bg-green-100 px-2.5 py-1 text-xs font-medium text-green-800 hover:bg-green-200">Pagar</button>
                 @endif
                 @if (! $transaction->paid_at || auth()->user()->hasRole('Administrador'))

@@ -103,6 +103,10 @@ class Transaction extends Model
 
     public function statusLabel(): string
     {
+        if ($this->type === 'income' && $this->status() === self::STATUS_PAID) {
+            return 'Recebido';
+        }
+
         return self::STATUS_LABELS[$this->status()];
     }
 

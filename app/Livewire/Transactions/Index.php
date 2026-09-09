@@ -131,6 +131,10 @@ class Index extends Component
     {
         $this->authorize('update_transactions');
 
+        if ($transaction->type !== 'expense') {
+            abort(403, 'Somente lançamentos de saída podem ser marcados como pagos.');
+        }
+
         $this->payingId = $transaction->id;
         $this->payAmount = Money::format($transaction->amount);
         $this->payPaidAt = now()->format('Y-m-d');

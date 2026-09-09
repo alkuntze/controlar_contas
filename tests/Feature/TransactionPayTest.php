@@ -91,6 +91,35 @@ class TransactionPayTest extends TestCase
         ]);
     }
 
+    public function test_pay_button_never_shows_for_income_transactions(): void
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        $income = Transaction::create([
+            'type' => 'income', 'account_id' => $account->id, 'description' => 'Salário',
+            'competency_date' => now(), 'amount' => 1000,
+        ]);
+
+        $response = $this->actingAs($this->admin())->get(route('transactions.index'));
+
+        $response->assertOk();
+        $response->assertDontSee('wire:click="openPay('.$income->id.')"', false);
+    }
+
+    public function test_opening_pay_for_an_income_transaction_is_forbidden(): void
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $income = Transaction::create([
+            'type' => 'income', 'account_id' => $account->id, 'description' => 'Salário',
+            'competency_date' => now(), 'amount' => 1000,
+        ]);
+
+        Livewire::actingAs($this->admin())
+            ->test(Index::class)
+            ->call('openPay', $income->id)
+            ->assertForbidden();
+    }
+
     public function test_usuario_without_update_permission_cannot_confirm_payment(): void
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);

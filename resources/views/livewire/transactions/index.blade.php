@@ -141,9 +141,9 @@
 
     <div class="mt-4">{{ $groupByCategory ? '' : $transactions->links() }}</div>
 
-    @if ($payingTransaction)
-        <div wire:key="pay-modal-backdrop" x-transition.opacity.duration.150ms class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closePay()">
-            <div x-transition:enter="transition ease-out duration-150" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" class="w-full max-w-sm rounded bg-white p-6 shadow-lg">
+    <div x-data="{ open: @entangle('payingId') }" x-show="open" x-transition.opacity.duration.150ms style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closePay()">
+        <div x-show="open" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" class="w-full max-w-sm rounded bg-white p-6 shadow-lg">
+            @if ($payingTransaction)
                 <h2 class="text-lg font-semibold text-gray-900">Registrar pagamento</h2>
                 <p class="mt-1 text-sm text-gray-500">{{ $payingTransaction->description }}</p>
 
@@ -170,7 +170,7 @@
                         <button type="submit" class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">Confirmar pagamento</button>
                     </div>
                 </form>
-            </div>
+            @endif
         </div>
-    @endif
+    </div>
 </div>

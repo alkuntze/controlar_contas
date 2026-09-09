@@ -10,3 +10,12 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+@layer base {
+    /* Navegadores não dão cursor de mão em <button> por padrão (diferente de <a>).
+       Aplicado globalmente para que todo botão do sistema, atual ou futuro, tenha
+       o mesmo cursor de clique dos links. */
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}

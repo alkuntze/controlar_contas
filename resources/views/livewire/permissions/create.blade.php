@@ -9,11 +9,11 @@
         </div>
 
         <div class="flex gap-3">
-            <button type="submit" class="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">Salvar</button>
+            <button type="submit" class="flex items-center gap-1.5 rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"><x-icon name="check" class="h-4 w-4" />Salvar</button>
             @if ($modal)
-                <button type="button" wire:click="$dispatch('close-permissions-modal')" class="rounded px-4 py-2 text-sm text-gray-600 hover:text-gray-900">Cancelar</button>
+                <button type="button" wire:click="$dispatch('close-permissions-modal')" class="flex items-center gap-1.5 rounded px-4 py-2 text-sm text-gray-600 hover:text-gray-900"><x-icon name="x-mark" class="h-4 w-4" />Cancelar</button>
             @else
-                <a href="{{ route('permissions.index') }}" class="rounded px-4 py-2 text-sm text-gray-600 hover:text-gray-900">Cancelar</a>
+                <a href="{{ route('permissions.index') }}" class="flex items-center gap-1.5 rounded px-4 py-2 text-sm text-gray-600 hover:text-gray-900"><x-icon name="x-mark" class="h-4 w-4" />Cancelar</a>
             @endif
         </div>
     </form>

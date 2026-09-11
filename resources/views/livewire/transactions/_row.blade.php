@@ -22,14 +22,14 @@
         <div class="flex items-center justify-center gap-2">
             @can('update_transactions')
                 @if (! $transaction->paid_at && $transaction->type === 'expense')
-                    <button type="button" wire:click="openPay({{ $transaction->id }})" class="rounded bg-green-100 px-2.5 py-1 text-xs font-medium text-green-800 hover:bg-green-200">Pagar</button>
+                    <button type="button" wire:click="openPay({{ $transaction->id }})" class="flex items-center gap-1 rounded bg-green-100 px-2.5 py-1 text-xs font-medium text-green-800 hover:bg-green-200"><x-icon name="check-circle" class="h-3.5 w-3.5" />Pagar</button>
                 @endif
                 @if (! $transaction->paid_at || auth()->user()->hasRole('Administrador'))
-                    <button type="button" wire:click="openEdit({{ $transaction->id }})" class="rounded bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200">Editar</button>
+                    <button type="button" wire:click="openEdit({{ $transaction->id }})" class="flex items-center gap-1 rounded bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200"><x-icon name="pencil-square" class="h-3.5 w-3.5" />Editar</button>
                 @endif
             @endcan
             @can('delete_transactions')
-                <button type="button" x-on:click="confirmAction('Excluir este lançamento?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $transaction->id }}))" class="rounded bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-200">Excluir</button>
+                <button type="button" x-on:click="confirmAction('Excluir este lançamento?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $transaction->id }}))" class="flex items-center gap-1 rounded bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-200"><x-icon name="trash" class="h-3.5 w-3.5" />Excluir</button>
             @endcan
         </div>
     </td>

@@ -63,7 +63,31 @@ class TransactionPayTest extends TestCase
             ->call('openPay', $transaction->id)
             ->assertSet('payAmount', '87,60')
             ->assertSet('payPaidAt', now()->format('Y-m-d'))
-            ->assertSet('payingId', $transaction->id);
+            ->assertSet('payingId', $transaction->id)
+            ->assertSet('payAccountId', $account->id);
+    }
+
+    public function test_confirming_payment_can_change_the_account(): void
+    {
+        $original = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $other = Account::create(['name' => 'ALELO', 'type' => 'meal_voucher']);
+
+        $transaction = Transaction::create([
+            'type' => 'expense', 'account_id' => $original->id, 'description' => 'Água',
+            'competency_date' => now(), 'amount' => 87.60,
+        ]);
+
+        Livewire::actingAs($this->admin())
+            ->test(Index::class)
+            ->call('openPay', $transaction->id)
+            ->set('payAccountId', $other->id)
+            ->call('confirmPay')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('transactions', [
+            'id' => $transaction->id,
+            'account_id' => $other->id,
+        ]);
     }
 
     public function test_confirming_payment_updates_amount_and_paid_at(): void

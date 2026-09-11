@@ -160,6 +160,16 @@
                     </div>
 
                     <div>
+                        <label for="payAccountId" class="block text-sm font-medium text-gray-700">Conta <span class="text-red-600">*</span></label>
+                        <select id="payAccountId" wire:model="payAccountId" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                            @foreach ($accounts as $account)
+                                <option value="{{ $account->id }}">{{ $account->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('payAccountId') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
                         <label for="payPaidAt" class="block text-sm font-medium text-gray-700">Data de pagamento <span class="text-red-600">*</span></label>
                         <input type="date" id="payPaidAt" wire:model="payPaidAt" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
                         @error('payPaidAt') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror

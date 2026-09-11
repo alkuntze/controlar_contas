@@ -52,6 +52,8 @@ class Index extends Component
 
     public string $payAmount = '';
 
+    public ?int $payAccountId = null;
+
     public string $payPaidAt = '';
 
     public bool $showCreateModal = false;
@@ -138,11 +140,12 @@ class Index extends Component
         $this->payingId = $transaction->id;
         $this->payAmount = Money::format($transaction->amount);
         $this->payPaidAt = now()->format('Y-m-d');
+        $this->payAccountId = $transaction->account_id;
     }
 
     public function closePay(): void
     {
-        $this->reset(['payingId', 'payAmount', 'payPaidAt']);
+        $this->reset(['payingId', 'payAmount', 'payPaidAt', 'payAccountId']);
     }
 
     public function confirmPay(): void
@@ -152,6 +155,7 @@ class Index extends Component
         $this->validate([
             'payAmount' => ['required', 'regex:/^\d{1,3}(\.\d{3})*,\d{2}$/'],
             'payPaidAt' => ['required', 'date'],
+            'payAccountId' => ['required', 'exists:accounts,id'],
         ]);
 
         $transaction = Transaction::findOrFail($this->payingId);
@@ -160,6 +164,7 @@ class Index extends Component
         $transaction->update([
             'amount' => Money::parse($this->payAmount),
             'paid_at' => $this->payPaidAt,
+            'account_id' => $this->payAccountId,
         ]);
 
         Audit::updated($transaction, $original, 'Pagamento registrado para "'.$transaction->description.'".');

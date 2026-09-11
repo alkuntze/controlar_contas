@@ -46,6 +46,10 @@ class Index extends Component
 
     public ?int $filterCategory = null;
 
+    public string $filterDueFrom = '';
+
+    public string $filterDueTo = '';
+
     public bool $groupByCategory = false;
 
     public ?int $payingId = null;
@@ -98,7 +102,7 @@ class Index extends Component
 
     public function clearFilters(): void
     {
-        $this->reset(['filterCompetency', 'filterType', 'filterStatus', 'filterPerson', 'filterAccount', 'filterCategory']);
+        $this->reset(['filterCompetency', 'filterType', 'filterStatus', 'filterPerson', 'filterAccount', 'filterCategory', 'filterDueFrom', 'filterDueTo']);
         $this->resetPage();
     }
 
@@ -231,6 +235,14 @@ class Index extends Component
 
         if ($this->filterCategory) {
             $query->where('category_id', $this->filterCategory);
+        }
+
+        if ($this->filterDueFrom) {
+            $query->whereDate('due_date', '>=', $this->filterDueFrom);
+        }
+
+        if ($this->filterDueTo) {
+            $query->whereDate('due_date', '<=', $this->filterDueTo);
         }
 
         match ($this->filterStatus) {

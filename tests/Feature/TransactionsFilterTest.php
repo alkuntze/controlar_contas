@@ -45,6 +45,8 @@ class TransactionsFilterTest extends TestCase
         $response->assertSee('wire:model.live="filterPerson"', false);
         $response->assertSee('wire:model.live="filterAccount"', false);
         $response->assertSee('wire:model.live="filterCategory"', false);
+        $response->assertSee('wire:model.live="filterDueFrom"', false);
+        $response->assertSee('wire:model.live="filterDueTo"', false);
         $response->assertDontSee('Pesquisar');
     }
 
@@ -101,6 +103,28 @@ class TransactionsFilterTest extends TestCase
         $this->assertSame([$target->id], $component->viewData('transactions')->pluck('id')->all());
 
         $component->set('filterAccount', null)->set('filterCategory', $category->id);
+        $this->assertSame([$target->id], $component->viewData('transactions')->pluck('id')->all());
+    }
+
+    public function test_filters_by_due_date_range(): void
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        $target = Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id, 'description' => 'Aluguel',
+            'competency_date' => now(), 'due_date' => now()->startOfMonth()->addDays(14), 'amount' => 1700,
+        ]);
+
+        Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id, 'description' => 'Água',
+            'competency_date' => now(), 'due_date' => now()->startOfMonth()->addDays(2), 'amount' => 90,
+        ]);
+
+        $component = Livewire::actingAs($this->admin())
+            ->test(TransactionsIndex::class)
+            ->set('filterDueFrom', now()->startOfMonth()->addDays(10)->format('Y-m-d'))
+            ->set('filterDueTo', now()->startOfMonth()->addDays(20)->format('Y-m-d'));
+
         $this->assertSame([$target->id], $component->viewData('transactions')->pluck('id')->all());
     }
 

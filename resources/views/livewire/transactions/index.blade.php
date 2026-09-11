@@ -1,6 +1,6 @@
 <div>
     <div class="mb-4 rounded border border-gray-200 bg-white p-4">
-        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
             <div>
                 <label class="block text-xs font-medium text-gray-500">Competência</label>
                 <input type="month" wire:model.live="filterCompetency" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
@@ -48,6 +48,14 @@
                         <option value="{{ $category->id }}">{{ $category->name }}</option>
                     @endforeach
                 </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Vencimento de</label>
+                <input type="date" wire:model.live="filterDueFrom" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500">Vencimento até</label>
+                <input type="date" wire:model.live="filterDueTo" class="mt-1 w-full rounded border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:ring-gray-500">
             </div>
         </div>
         <div class="mt-3 flex items-center justify-between">

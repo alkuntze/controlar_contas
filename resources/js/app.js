@@ -26,15 +26,30 @@ window.moneyMask = (value) => {
     return `${withThousands},${cents}`;
 };
 
+/**
+ * Reskin do SweetAlert2 para o padrão visual "Livro-Caixa" do sistema
+ * (ink/paper/gold, Fraunces no título, Archivo no corpo) em vez do visual
+ * genérico padrão da biblioteca. `buttonsStyling: false` desliga o CSS
+ * embutido do SweetAlert nos botões para que nossas classes .btn-* (as
+ * mesmas usadas no resto do sistema) controlem 100% da aparência.
+ */
+const swalBaseClasses = {
+    popup: 'rounded-lg border border-rule font-sans shadow-lg',
+    title: 'font-serif text-2xl text-ink',
+    htmlContainer: 'text-sm text-ink-soft',
+    icon: 'border-none',
+};
+
 window.confirmAction = (message, options = {}) => Swal.fire({
     title: message,
     icon: 'warning',
+    iconColor: '#b4841a',
     showCancelButton: true,
     confirmButtonText: options.confirmButtonText ?? 'Confirmar',
     cancelButtonText: 'Cancelar',
-    confirmButtonColor: options.confirmButtonColor ?? '#dc2626',
-    cancelButtonColor: '#6b7280',
     reverseButtons: true,
+    buttonsStyling: false,
+    customClass: { ...swalBaseClasses, confirmButton: 'btn-danger', cancelButton: 'btn-ghost' },
     ...options,
 }).then((result) => result.isConfirmed);
 
@@ -46,6 +61,7 @@ window.flashToast = (message, icon = 'success') => Swal.fire({
     showConfirmButton: false,
     timer: 3000,
     timerProgressBar: true,
+    customClass: { popup: 'rounded-lg border border-rule font-sans shadow-lg', title: 'text-sm text-ink' },
 });
 
 document.addEventListener('livewire:init', () => {
@@ -65,8 +81,10 @@ document.addEventListener('livewire:init', () => {
                     title: 'Sessão expirada',
                     text: 'Sua sessão expirou. A página será recarregada.',
                     icon: 'warning',
+                    iconColor: '#b4841a',
                     confirmButtonText: 'Recarregar',
-                    confirmButtonColor: '#111827',
+                    buttonsStyling: false,
+                    customClass: { ...swalBaseClasses, confirmButton: 'btn-primary' },
                     allowOutsideClick: false,
                     allowEscapeKey: false,
                 }).then(() => window.location.reload());

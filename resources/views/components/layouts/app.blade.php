@@ -11,7 +11,7 @@
     <div class="flex min-h-screen"
         x-data="{ collapsed: JSON.parse(localStorage.getItem('sidebar-collapsed') || 'false') }"
         x-init="$watch('collapsed', value => localStorage.setItem('sidebar-collapsed', value))">
-        <aside :class="collapsed ? 'w-16' : 'w-60'" class="flex shrink-0 flex-col bg-ink text-gray-300 transition-all duration-200">
+        <aside :class="collapsed ? 'w-16' : 'w-60'" class="sticky top-0 flex h-screen shrink-0 flex-col bg-ink text-gray-300 transition-all duration-200">
             <div class="flex items-center gap-2 overflow-hidden px-5 py-6" :class="collapsed ? 'justify-center px-0' : ''">
                 <x-icon name="banknotes" class="h-5 w-5 shrink-0 text-gold" />
                 <span x-show="!collapsed" x-transition.opacity class="truncate font-serif text-xl italic text-white">Controlar Contas</span>
@@ -38,7 +38,7 @@
                 ];
             @endphp
 
-            <nav aria-label="Navegação principal" class="flex flex-1 flex-col gap-0.5 px-3 text-sm">
+            <nav aria-label="Navegação principal" class="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 text-sm">
                 @foreach ($mainNav as $item)
                     @canany($item['abilities'])
                         <a href="{{ route($item['route']) }}" :class="collapsed ? 'justify-center' : ''" :title="collapsed ? '{{ $item['label'] }}' : null" @class(['flex items-center gap-3 border-l-2 py-2 pl-3 pr-2 transition-colors', $navLink($item['pattern'])])>
@@ -62,7 +62,7 @@
                 @endforeach
             </nav>
 
-            <button type="button" x-on:click="collapsed = !collapsed" class="flex items-center gap-3 border-t border-gray-800 px-5 py-4 text-gray-400 hover:text-white" :class="collapsed ? 'justify-center px-0' : ''" :aria-label="collapsed ? 'Expandir menu' : 'Recolher menu'">
+            <button type="button" x-on:click="collapsed = !collapsed" class="flex shrink-0 items-center gap-3 border-t border-gray-800 px-5 py-4 text-gray-400 transition-colors hover:bg-gray-800 hover:text-white" :class="collapsed ? 'justify-center px-0' : ''" :aria-label="collapsed ? 'Expandir menu' : 'Recolher menu'">
                 <template x-if="!collapsed">
                     <x-icon name="chevron-double-left" class="h-4 w-4 shrink-0" />
                 </template>

@@ -80,5 +80,21 @@
         @case('arrow-right-on-rectangle')
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l3 3m0 0-3 3m3-3H3" />
             @break
+
+        @case('arrow-trending-up')
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.28m5.94 2.28-2.28 5.941" />
+            @break
+
+        @case('arrow-trending-down')
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6 9 12.75l4.306-4.306a11.95 11.95 0 0 1 5.814 5.518l2.74 1.22m0 0-5.94-2.28m5.94 2.28-2.28 5.941" />
+            @break
+
+        @case('gift')
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25v13.5m0-13.5H6.375a2.125 2.125 0 0 1 0-4.25c1.653 0 3 1.28 3 3.125m2.625 1.125H17.6a2.125 2.125 0 0 0 0-4.25c-1.652 0-3 1.28-3 3.125M4.5 12h15m0 0v6.75A2.25 2.25 0 0 1 17.25 21H6.75A2.25 2.25 0 0 1 4.5 18.75V12m15 0v-1.5a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 10.5V12" />
+            @break
+
+        @case('scale')
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18c-2.5 0-4.5.5-6.5 1.5L3 9.5m9-6.5c2.5 0 4.5.5 6.5 1.5L21 9.5M3 9.5l3 6.5h-6l3-6.5Zm18 0-3 6.5h6l-3-6.5" />
+            @break
     @endswitch
 </svg>

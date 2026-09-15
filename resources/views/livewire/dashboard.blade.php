@@ -7,31 +7,25 @@
 
     {{-- KPIs --}}
     <div @class(['grid grid-cols-1 gap-4 sm:grid-cols-2', 'lg:grid-cols-6' => $isAdmin, 'lg:grid-cols-4' => ! $isAdmin])>
-        <div class="paper-panel p-5">
-            <p class="text-sm text-ink-soft">Entradas do mês</p>
-            <p class="mt-1 font-serif text-3xl font-medium text-green-700">R$ {{ \App\Support\Money::format($income) }}</p>
-        </div>
-        <div class="paper-panel p-5">
-            <p class="text-sm text-ink-soft">Saídas do mês</p>
-            <p class="mt-1 font-serif text-3xl font-medium text-red-700">R$ -{{ \App\Support\Money::format($expense) }}</p>
-        </div>
-        <div class="paper-panel p-5">
-            <p class="text-sm text-ink-soft">Saldo do mês</p>
-            <p class="mt-1 font-serif text-3xl font-medium {{ $balance >= 0 ? 'text-green-700' : 'text-red-700' }}">R$ {{ \App\Support\Money::format($balance) }}</p>
-        </div>
-        <div class="paper-panel p-5">
-            <p class="text-sm text-ink-soft">Dízimo do mês</p>
-            <p class="mt-1 font-serif text-3xl font-medium text-red-700">R$ -{{ \App\Support\Money::format($tithe) }}</p>
-        </div>
-        <div class="paper-panel p-5">
-            <p class="text-sm text-ink-soft">Oferta do mês</p>
-            <p class="mt-1 font-serif text-3xl font-medium text-red-700">R$ -{{ \App\Support\Money::format($offering) }}</p>
-        </div>
+        <x-dashboard-kpi icon="arrow-trending-up" label="Entradas do mês" icon-class="bg-green-50 text-green-700" value-class="text-green-700">
+            R$ {{ \App\Support\Money::format($income) }}
+        </x-dashboard-kpi>
+        <x-dashboard-kpi icon="arrow-trending-down" label="Saídas do mês" icon-class="bg-red-50 text-red-700" value-class="text-red-700">
+            R$ -{{ \App\Support\Money::format($expense) }}
+        </x-dashboard-kpi>
+        <x-dashboard-kpi icon="scale" label="Saldo do mês" :icon-class="$balance >= 0 ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'" :value-class="$balance >= 0 ? 'text-green-700' : 'text-red-700'">
+            R$ {{ \App\Support\Money::format($balance) }}
+        </x-dashboard-kpi>
+        <x-dashboard-kpi icon="gift" label="Dízimo do mês" icon-class="bg-gold-soft text-gold" value-class="text-red-700">
+            R$ -{{ \App\Support\Money::format($tithe) }}
+        </x-dashboard-kpi>
+        <x-dashboard-kpi icon="gift" label="Oferta do mês" icon-class="bg-gold-soft text-gold" value-class="text-red-700">
+            R$ -{{ \App\Support\Money::format($offering) }}
+        </x-dashboard-kpi>
         @if ($isAdmin)
-            <div class="paper-panel p-5">
-                <p class="text-sm text-ink-soft">Saldo total em contas</p>
-                <p class="mt-1 font-serif text-3xl font-medium {{ $totalBalance >= 0 ? 'text-ink' : 'text-red-700' }}">R$ {{ \App\Support\Money::format($totalBalance) }}</p>
-            </div>
+            <x-dashboard-kpi icon="building-library" label="Saldo total em contas" :icon-class="$totalBalance >= 0 ? 'bg-ink/5 text-ink' : 'bg-red-50 text-red-700'" :value-class="$totalBalance >= 0 ? 'text-ink' : 'text-red-700'">
+                R$ {{ \App\Support\Money::format($totalBalance) }}
+            </x-dashboard-kpi>
         @endif
     </div>
 
@@ -191,18 +185,9 @@
     {{-- Administração (dados sensíveis do sistema, somente Administrador) --}}
     @if ($isAdmin)
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div class="paper-panel p-5">
-                <p class="text-sm text-ink-soft">Usuários</p>
-                <p class="mt-1 font-serif text-3xl font-medium text-ink">{{ $usersCount }}</p>
-            </div>
-            <div class="paper-panel p-5">
-                <p class="text-sm text-ink-soft">Papéis</p>
-                <p class="mt-1 font-serif text-3xl font-medium text-ink">{{ $rolesCount }}</p>
-            </div>
-            <div class="paper-panel p-5">
-                <p class="text-sm text-ink-soft">Permissões</p>
-                <p class="mt-1 font-serif text-3xl font-medium text-ink">{{ $permissionsCount }}</p>
-            </div>
+            <x-dashboard-kpi icon="user-circle" label="Usuários" icon-class="bg-ink/5 text-ink">{{ $usersCount }}</x-dashboard-kpi>
+            <x-dashboard-kpi icon="shield-check" label="Papéis" icon-class="bg-ink/5 text-ink">{{ $rolesCount }}</x-dashboard-kpi>
+            <x-dashboard-kpi icon="key" label="Permissões" icon-class="bg-ink/5 text-ink">{{ $permissionsCount }}</x-dashboard-kpi>
         </div>
     @endif
 </div>

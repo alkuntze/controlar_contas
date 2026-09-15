@@ -50,4 +50,27 @@ window.flashToast = (message, icon = 'success') => Swal.fire({
 
 document.addEventListener('livewire:init', () => {
     Livewire.on('toast', ({ message, icon }) => window.flashToast(message, icon ?? 'success'));
+
+    /**
+     * Por padrão, o Livewire usa um confirm() nativo do navegador quando uma
+     * requisição expira (419, sessão/CSRF vencidos). Substituímos por um
+     * SweetAlert para manter o padrão visual do sistema.
+     */
+    Livewire.hook('request', ({ fail }) => {
+        fail(({ status, preventDefault }) => {
+            if (status === 419) {
+                preventDefault();
+
+                Swal.fire({
+                    title: 'Sessão expirada',
+                    text: 'Sua sessão expirou. A página será recarregada.',
+                    icon: 'warning',
+                    confirmButtonText: 'Recarregar',
+                    confirmButtonColor: '#111827',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                }).then(() => window.location.reload());
+            }
+        });
+    });
 });

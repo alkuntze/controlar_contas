@@ -142,7 +142,7 @@ class AclAndAuthTest extends TestCase
         $response = $this->actingAs($admin)->get(route('accounts.index'));
 
         $response->assertOk();
-        $response->assertSee('bg-gray-800 font-semibold text-white', false);
+        $response->assertSee('border-gold text-white', false);
     }
 
     public function test_account_deletion_uses_sweetalert_confirmation_and_dispatches_toast(): void

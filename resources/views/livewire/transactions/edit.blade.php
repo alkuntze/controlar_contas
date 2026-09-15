@@ -1,104 +1,104 @@
 <div class="max-w-lg">
     <form wire:submit="save" class="flex flex-col gap-4">
-        <p class="-mt-1 text-xs text-gray-500">Campos marcados com <span class="text-red-600">*</span> são obrigatórios.</p>
+        <p class="-mt-1 text-xs text-ink-soft">Campos marcados com <span class="text-red-600">*</span> são obrigatórios.</p>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Tipo <span class="text-red-600">*</span></label>
-            <select wire:model.live="type" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
+            <label class="field-label">Tipo <span class="text-red-600">*</span></label>
+            <select wire:model.live="type" class="field-input">
                 <option value="income">Entrada</option>
                 <option value="expense">Saída</option>
             </select>
-            @error('type') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            @error('type') <p class="field-error">{{ $message }}</p> @enderror
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Descrição <span class="text-red-600">*</span></label>
-            <input type="text" wire:model="description" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
-            @error('description') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            <label class="field-label">Descrição <span class="text-red-600">*</span></label>
+            <input type="text" wire:model="description" class="field-input">
+            @error('description') <p class="field-error">{{ $message }}</p> @enderror
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Pessoa</label>
-            <select wire:model="person_id" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
+            <label class="field-label">Pessoa</label>
+            <select wire:model="person_id" class="field-input">
                 <option value="">— Nenhuma —</option>
                 @foreach ($people as $person)
                     <option value="{{ $person->id }}">{{ $person->name }}</option>
                 @endforeach
             </select>
-            @error('person_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            @error('person_id') <p class="field-error">{{ $message }}</p> @enderror
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Conta <span class="text-red-600">*</span></label>
-            <select wire:model="account_id" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
+            <label class="field-label">Conta <span class="text-red-600">*</span></label>
+            <select wire:model="account_id" class="field-input">
                 <option value="">Selecione</option>
                 @foreach ($accounts as $account)
                     <option value="{{ $account->id }}">{{ $account->name }}</option>
                 @endforeach
             </select>
-            @error('account_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            @error('account_id') <p class="field-error">{{ $message }}</p> @enderror
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Categoria</label>
-            <select wire:model="category_id" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
+            <label class="field-label">Categoria</label>
+            <select wire:model="category_id" class="field-input">
                 <option value="">— Nenhuma —</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->id }}">{{ $category->name }}</option>
                 @endforeach
             </select>
-            @error('category_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            @error('category_id') <p class="field-error">{{ $message }}</p> @enderror
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Valor <span class="text-red-600">*</span></label>
-            <div class="mt-1 flex items-center rounded border border-gray-300 shadow-sm focus-within:border-gray-500 focus-within:ring-1 focus-within:ring-gray-500">
-                <span class="pl-3 text-sm text-gray-500">R$</span>
+            <label class="field-label">Valor <span class="text-red-600">*</span></label>
+            <div class="field-money">
+                <span class="pl-3 text-sm text-ink-soft">R$</span>
                 <input type="text" inputmode="numeric" placeholder="0,00" value="{{ $amount }}"
                     x-on:input="$event.target.value = moneyMask($event.target.value); $wire.amount = $event.target.value"
                     class="w-full border-0 bg-transparent px-2 py-2 focus:ring-0">
             </div>
-            @error('amount') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            @error('amount') <p class="field-error">{{ $message }}</p> @enderror
         </div>
 
         <div class="grid grid-cols-3 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700">Competência <span class="text-red-600">*</span></label>
-                <input type="date" wire:model="competency_date" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
-                @error('competency_date') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                <label class="field-label">Competência <span class="text-red-600">*</span></label>
+                <input type="date" wire:model="competency_date" class="field-input">
+                @error('competency_date') <p class="field-error">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Vencimento</label>
-                <input type="date" wire:model="due_date" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                <label class="field-label">Vencimento</label>
+                <input type="date" wire:model="due_date" class="field-input">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Pagamento</label>
-                <input type="date" wire:model="paid_at" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                <label class="field-label">Pagamento</label>
+                <input type="date" wire:model="paid_at" class="field-input">
             </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700">Parcela atual</label>
-                <input type="number" min="1" wire:model="installment_number" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                <label class="field-label">Parcela atual</label>
+                <input type="number" min="1" wire:model="installment_number" class="field-input">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Total de parcelas</label>
-                <input type="number" min="1" wire:model="installment_total" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500">
+                <label class="field-label">Total de parcelas</label>
+                <input type="number" min="1" wire:model="installment_total" class="field-input">
             </div>
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Observações</label>
-            <textarea wire:model="notes" class="mt-1 w-full rounded border-gray-300 px-3 py-2 shadow-sm focus:border-gray-500 focus:ring-gray-500"></textarea>
+            <label class="field-label">Observações</label>
+            <textarea wire:model="notes" class="field-input"></textarea>
         </div>
 
         <div class="flex gap-3">
-            <button type="submit" class="flex items-center gap-1.5 rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"><x-icon name="check" class="h-4 w-4" />Salvar</button>
+            <button type="submit" class="btn-primary"><x-icon name="check" class="h-4 w-4" />Salvar</button>
             @if ($modal)
-                <button type="button" wire:click="$dispatch('close-transactions-modal')" class="flex items-center gap-1.5 rounded px-4 py-2 text-sm text-gray-600 hover:text-gray-900"><x-icon name="x-mark" class="h-4 w-4" />Cancelar</button>
+                <button type="button" wire:click="$dispatch('close-transactions-modal')" class="btn-ghost"><x-icon name="x-mark" class="h-4 w-4" />Cancelar</button>
             @else
-                <a href="{{ route('transactions.index') }}" class="flex items-center gap-1.5 rounded px-4 py-2 text-sm text-gray-600 hover:text-gray-900"><x-icon name="x-mark" class="h-4 w-4" />Cancelar</a>
+                <a href="{{ route('transactions.index') }}" class="btn-ghost"><x-icon name="x-mark" class="h-4 w-4" />Cancelar</a>
             @endif
         </div>
     </form>

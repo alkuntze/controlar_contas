@@ -7,10 +7,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="min-h-screen bg-gray-100 antialiased">
+<body class="min-h-screen bg-paper text-ink antialiased">
     <div class="flex min-h-screen flex-col items-center justify-center px-4 py-12">
-        <div class="mb-8 text-2xl font-semibold text-gray-800">Controlar Contas</div>
-        <div class="w-full max-w-sm rounded-lg bg-white p-8 shadow">
+        <div class="mb-8 flex items-center gap-2">
+            <x-icon name="banknotes" class="h-6 w-6 text-gold" />
+            <span class="font-serif text-2xl italic text-ink">Controlar Contas</span>
+        </div>
+        <div class="w-full max-w-sm rounded-lg border border-rule bg-surface p-8 shadow-sm">
             {{ $slot }}
         </div>
     </div>

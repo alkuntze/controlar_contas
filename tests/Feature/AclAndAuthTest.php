@@ -145,6 +145,24 @@ class AclAndAuthTest extends TestCase
         $response->assertSee('border-gold text-white', false);
     }
 
+    public function test_pagination_text_is_shown_in_portuguese(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        foreach (range(1, 20) as $i) {
+            Account::create(['name' => "Conta {$i}", 'type' => 'checking']);
+        }
+
+        $response = $this->actingAs($admin)->get(route('accounts.index'));
+
+        $response->assertOk();
+        $response->assertSee('Mostrando');
+        $response->assertSee('resultados');
+        $response->assertDontSee('Showing');
+        $response->assertDontSee('results');
+    }
+
     public function test_account_deletion_uses_sweetalert_confirmation_and_dispatches_toast(): void
     {
         $admin = User::factory()->create();

@@ -145,6 +145,17 @@ class AclAndAuthTest extends TestCase
         $response->assertSee('border-gold text-white', false);
     }
 
+    public function test_sidebar_has_a_dashboard_link(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $response = $this->actingAs($admin)->get(route('accounts.index'));
+
+        $response->assertOk();
+        $response->assertSeeInOrder(['href="'.route('dashboard').'"', 'Dashboard'], false);
+    }
+
     public function test_pagination_text_is_shown_in_portuguese(): void
     {
         $admin = User::factory()->create();

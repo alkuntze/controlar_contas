@@ -39,6 +39,10 @@
             @endphp
 
             <nav aria-label="Navegação principal" class="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 text-sm">
+                <a href="{{ route('dashboard') }}" :class="collapsed ? 'justify-center' : ''" :title="collapsed ? 'Dashboard' : null" @class(['flex items-center gap-3 border-l-2 py-2 pl-3 pr-2 transition-colors', $navLink('dashboard')])>
+                    <x-icon name="home" class="h-4.5 w-4.5 shrink-0" />
+                    <span x-show="!collapsed" x-transition.opacity class="truncate">Dashboard</span>
+                </a>
                 @foreach ($mainNav as $item)
                     @canany($item['abilities'])
                         <a href="{{ route($item['route']) }}" :class="collapsed ? 'justify-center' : ''" :title="collapsed ? '{{ $item['label'] }}' : null" @class(['flex items-center gap-3 border-l-2 py-2 pl-3 pr-2 transition-colors', $navLink($item['pattern'])])>

@@ -6,41 +6,81 @@
     @endunless
 
     {{-- KPIs --}}
-    <div class="paper-panel p-5">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-start">
-            <div class="paper-panel min-w-0 flex-2 divide-y divide-rule">
-                <x-dashboard-kpi-row icon="arrow-trending-up" label="Entradas do mês" icon-class="bg-green-50 text-green-700" value-class="text-green-700">
-                    R$ {{ \App\Support\Money::format($income) }}
-                </x-dashboard-kpi-row>
-                <x-dashboard-kpi-row icon="arrow-trending-down" label="Saídas do mês" icon-class="bg-red-50 text-red-700" value-class="text-red-700">
-                    R$ -{{ \App\Support\Money::format($expense) }}
-                </x-dashboard-kpi-row>
-                <x-dashboard-kpi-row icon="scale" label="Saldo do mês" :icon-class="$balance >= 0 ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'" :value-class="$balance >= 0 ? 'text-green-700' : 'text-red-700'">
-                    R$ {{ \App\Support\Money::format($balance) }}
-                </x-dashboard-kpi-row>
-                <x-dashboard-kpi-row icon="arrow-path" label="Previsão de saídas" icon-class="bg-red-50 text-red-700" value-class="text-red-700">
-                    R$ -{{ \App\Support\Money::format($projectedExpense) }}
-                </x-dashboard-kpi-row>
-                <x-dashboard-kpi-row icon="scale" label="Saldo previsto" :icon-class="$projectedBalance >= 0 ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'" :value-class="$projectedBalance >= 0 ? 'text-green-700' : 'text-red-700'">
-                    R$ {{ \App\Support\Money::format($projectedBalance) }}
-                </x-dashboard-kpi-row>
-                @if ($isAdmin)
-                    <x-dashboard-kpi-row icon="building-library" label="Saldo total em contas" :icon-class="$totalBalance >= 0 ? 'bg-ink/5 text-ink' : 'bg-red-50 text-red-700'" :value-class="$totalBalance >= 0 ? 'text-ink' : 'text-red-700'">
-                        R$ {{ \App\Support\Money::format($totalBalance) }}
+    <div @class(['grid grid-cols-1 gap-4', 'lg:grid-cols-2' => $isAdmin])>
+        <div class="paper-panel p-5">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-start">
+                <div class="paper-panel min-w-0 flex-2 divide-y divide-rule">
+                    <x-dashboard-kpi-row icon="arrow-trending-up" label="Entradas do mês" icon-class="bg-green-50 text-green-700" value-class="text-green-700">
+                        R$ {{ \App\Support\Money::format($income) }}
                     </x-dashboard-kpi-row>
-                @endif
-            </div>
+                    <x-dashboard-kpi-row icon="arrow-trending-down" label="Saídas do mês" icon-class="bg-red-50 text-red-700" value-class="text-red-700">
+                        R$ -{{ \App\Support\Money::format($expense) }}
+                    </x-dashboard-kpi-row>
+                    <x-dashboard-kpi-row icon="scale" label="Saldo do mês" :icon-class="$balance >= 0 ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'" :value-class="$balance >= 0 ? 'text-green-700' : 'text-red-700'">
+                        R$ {{ \App\Support\Money::format($balance) }}
+                    </x-dashboard-kpi-row>
+                    <x-dashboard-kpi-row icon="arrow-path" label="Previsão de saídas" icon-class="bg-red-50 text-red-700" value-class="text-red-700">
+                        R$ -{{ \App\Support\Money::format($projectedExpense) }}
+                    </x-dashboard-kpi-row>
+                    <x-dashboard-kpi-row icon="scale" label="Saldo previsto" :icon-class="$projectedBalance >= 0 ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'" :value-class="$projectedBalance >= 0 ? 'text-green-700' : 'text-red-700'">
+                        R$ {{ \App\Support\Money::format($projectedBalance) }}
+                    </x-dashboard-kpi-row>
+                    @if ($isAdmin)
+                        <x-dashboard-kpi-row icon="building-library" label="Saldo total em contas" :icon-class="$totalBalance >= 0 ? 'bg-ink/5 text-ink' : 'bg-red-50 text-red-700'" :value-class="$totalBalance >= 0 ? 'text-ink' : 'text-red-700'">
+                            R$ {{ \App\Support\Money::format($totalBalance) }}
+                        </x-dashboard-kpi-row>
+                    @endif
+                </div>
 
-            <div class="paper-panel min-w-0 flex-1 divide-y divide-rule">
-                <x-dashboard-kpi-row icon="gift" label="Dízimo do mês" icon-class="bg-gold-soft text-gold" value-class="text-red-700">
-                    R$ -{{ \App\Support\Money::format($tithe) }}
-                </x-dashboard-kpi-row>
-                <x-dashboard-kpi-row icon="gift" label="Oferta do mês" icon-class="bg-gold-soft text-gold" value-class="text-red-700">
-                    R$ -{{ \App\Support\Money::format($offering) }}
-                </x-dashboard-kpi-row>
+                <div class="paper-panel min-w-0 flex-1 divide-y divide-rule">
+                    <x-dashboard-kpi-row icon="gift" label="Dízimo do mês" icon-class="bg-gold-soft text-gold" value-class="text-red-700">
+                        R$ -{{ \App\Support\Money::format($tithe) }}
+                    </x-dashboard-kpi-row>
+                    <x-dashboard-kpi-row icon="gift" label="Oferta do mês" icon-class="bg-gold-soft text-gold" value-class="text-red-700">
+                        R$ -{{ \App\Support\Money::format($offering) }}
+                    </x-dashboard-kpi-row>
+                </div>
             </div>
+            <p class="mt-3 text-xs text-ink-soft">"Previsão de saídas" soma os lançamentos de saída deste mês com status Pendente ou Atrasado (já lançados, ainda não pagos); "Saldo previsto" é o saldo do mês já descontando essa previsão.</p>
         </div>
-        <p class="mt-3 text-xs text-ink-soft">"Previsão de saídas" soma os lançamentos de saída deste mês com status Pendente ou Atrasado (já lançados, ainda não pagos); "Saldo previsto" é o saldo do mês já descontando essa previsão.</p>
+
+        @if ($isAdmin)
+            <div class="paper-panel p-5">
+                <h2 class="mb-3 text-sm font-semibold text-ink-soft">Carteiras — entradas, saídas e saldo do mês</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-rule text-xs text-ink-soft">
+                                <th class="py-2 font-medium">Conta</th>
+                                <th class="py-2 text-right font-medium">Entradas</th>
+                                <th class="py-2 text-right font-medium">Saídas</th>
+                                <th class="py-2 text-right font-medium">Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($accountBalances as $account)
+                                <tr class="border-b border-rule last:border-0">
+                                    <td class="py-2">{{ $account['name'] }}</td>
+                                    <td class="py-2 text-right {{ $account['monthlyIncome'] > 0 ? 'text-green-700' : 'text-ink-soft' }}">
+                                        {{ $account['monthlyIncome'] > 0 ? \App\Support\Money::format($account['monthlyIncome']) : '0,00' }}
+                                    </td>
+                                    <td class="py-2 text-right {{ $account['monthlyExpense'] > 0 ? 'text-red-700' : 'text-ink-soft' }}">
+                                        {{ $account['monthlyExpense'] > 0 ? '-'.\App\Support\Money::format($account['monthlyExpense']) : '0,00' }}
+                                    </td>
+                                    <td class="py-2 text-right font-medium {{ $account['balance'] >= 0 ? 'text-ink' : 'text-red-700' }}">
+                                        R$ {{ \App\Support\Money::format($account['balance']) }}
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="py-4 text-center text-ink-soft">Nenhuma conta cadastrada.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
     </div>
 
     {{-- Vencimentos --}}
@@ -151,42 +191,6 @@
                 @if ($accountBalances->isEmpty())
                     <p class="text-center text-sm text-ink-soft">Nenhuma conta cadastrada.</p>
                 @endif
-            </div>
-
-            <div class="paper-panel p-5">
-                <h2 class="mb-3 text-sm font-semibold text-ink-soft">Carteiras — entradas, saídas e saldo do mês</h2>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm">
-                        <thead>
-                            <tr class="border-b border-rule text-xs text-ink-soft">
-                                <th class="py-2 font-medium">Conta</th>
-                                <th class="py-2 text-right font-medium">Entradas</th>
-                                <th class="py-2 text-right font-medium">Saídas</th>
-                                <th class="py-2 text-right font-medium">Saldo</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($accountBalances as $account)
-                                <tr class="border-b border-rule last:border-0">
-                                    <td class="py-2">{{ $account['name'] }}</td>
-                                    <td class="py-2 text-right {{ $account['monthlyIncome'] > 0 ? 'text-green-700' : 'text-ink-soft' }}">
-                                        {{ $account['monthlyIncome'] > 0 ? \App\Support\Money::format($account['monthlyIncome']) : '0,00' }}
-                                    </td>
-                                    <td class="py-2 text-right {{ $account['monthlyExpense'] > 0 ? 'text-red-700' : 'text-ink-soft' }}">
-                                        {{ $account['monthlyExpense'] > 0 ? '-'.\App\Support\Money::format($account['monthlyExpense']) : '0,00' }}
-                                    </td>
-                                    <td class="py-2 text-right font-medium {{ $account['balance'] >= 0 ? 'text-ink' : 'text-red-700' }}">
-                                        R$ {{ \App\Support\Money::format($account['balance']) }}
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="py-4 text-center text-ink-soft">Nenhuma conta cadastrada.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
             </div>
 
             <div class="paper-panel p-5">

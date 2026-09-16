@@ -147,12 +147,13 @@
             </div>
 
             <div class="paper-panel p-5">
-                <h2 class="mb-3 text-sm font-semibold text-ink-soft">Carteiras — saídas e saldo do mês</h2>
+                <h2 class="mb-3 text-sm font-semibold text-ink-soft">Carteiras — entradas, saídas e saldo do mês</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead>
                             <tr class="border-b border-rule text-xs text-ink-soft">
                                 <th class="py-2 font-medium">Conta</th>
+                                <th class="py-2 text-right font-medium">Entradas</th>
                                 <th class="py-2 text-right font-medium">Saídas</th>
                                 <th class="py-2 text-right font-medium">Saldo</th>
                             </tr>
@@ -161,6 +162,9 @@
                             @forelse ($accountBalances as $account)
                                 <tr class="border-b border-rule last:border-0">
                                     <td class="py-2">{{ $account['name'] }}</td>
+                                    <td class="py-2 text-right {{ $account['monthlyIncome'] > 0 ? 'text-green-700' : 'text-ink-soft' }}">
+                                        {{ $account['monthlyIncome'] > 0 ? \App\Support\Money::format($account['monthlyIncome']) : '0,00' }}
+                                    </td>
                                     <td class="py-2 text-right {{ $account['monthlyExpense'] > 0 ? 'text-red-700' : 'text-ink-soft' }}">
                                         {{ $account['monthlyExpense'] > 0 ? '-'.\App\Support\Money::format($account['monthlyExpense']) : '0,00' }}
                                     </td>
@@ -170,7 +174,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="py-4 text-center text-ink-soft">Nenhuma conta cadastrada.</td>
+                                    <td colspan="4" class="py-4 text-center text-ink-soft">Nenhuma conta cadastrada.</td>
                                 </tr>
                             @endforelse
                         </tbody>

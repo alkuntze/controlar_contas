@@ -145,7 +145,7 @@ class DashboardTest extends TestCase
         $response->assertSee('R$ 300,00', false);
     }
 
-    public function test_wallets_table_shows_monthly_expense_and_balance_per_account(): void
+    public function test_wallets_table_shows_monthly_income_expense_and_balance_per_account(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
@@ -153,6 +153,10 @@ class DashboardTest extends TestCase
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
         $category = Category::create(['name' => 'Aluguel']);
 
+        Transaction::create([
+            'type' => 'income', 'account_id' => $account->id, 'category_id' => $category->id,
+            'description' => 'Salário', 'competency_date' => now()->startOfMonth(), 'amount' => 2000,
+        ]);
         Transaction::create([
             'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
             'description' => 'Aluguel', 'competency_date' => now()->startOfMonth(), 'amount' => 1700,
@@ -162,7 +166,7 @@ class DashboardTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Carteiras');
-        $response->assertSeeInOrder(['BB-ALK', '-1.700,00', 'R$ -1.700,00'], false);
+        $response->assertSeeInOrder(['BB-ALK', '2.000,00', '-1.700,00', 'R$ 300,00'], false);
     }
 
     public function test_expenses_by_person_and_account_balance_charts_format_axis_numbers(): void

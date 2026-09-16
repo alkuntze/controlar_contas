@@ -89,6 +89,11 @@ class Dashboard extends Component
         // Dados agregados de todo o sistema (saldo por conta, saldo total, comparativo entre pessoas)
         // são sensíveis e ficam restritos ao Administrador.
         if ($isAdmin) {
+            $monthlyIncomeByAccount = $currentMonthTransactions
+                ->where('type', 'income')
+                ->groupBy('account_id')
+                ->map(fn ($group) => (float) $group->sum('amount'));
+
             $monthlyExpenseByAccount = $currentMonthTransactions
                 ->where('type', 'expense')
                 ->groupBy('account_id')
@@ -102,6 +107,7 @@ class Dashboard extends Component
                 ->map(fn ($account) => [
                     'name' => $account->name,
                     'balance' => (float) ($account->income_sum ?? 0) - (float) ($account->expense_sum ?? 0),
+                    'monthlyIncome' => (float) ($monthlyIncomeByAccount[$account->id] ?? 0),
                     'monthlyExpense' => (float) ($monthlyExpenseByAccount[$account->id] ?? 0),
                 ]);
 

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
+use App\Models\RecurringBill;
 use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -108,6 +109,59 @@ class DashboardTest extends TestCase
         $response->assertOk();
         $response->assertSee('R$ -1.700,00', false);
         $response->assertSee('text-red-700', false);
+    }
+
+    public function test_projected_expense_and_balance_use_pending_recurring_bills(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $category = Category::create(['name' => 'Salário']);
+
+        Transaction::create([
+            'type' => 'income', 'account_id' => $account->id, 'category_id' => $category->id,
+            'description' => 'Salário', 'competency_date' => now()->startOfMonth(), 'amount' => 1000,
+        ]);
+
+        RecurringBill::create([
+            'account_id' => $account->id, 'category_id' => $category->id,
+            'description' => 'Internet', 'default_amount' => 120, 'due_day' => 10, 'active' => true,
+            'start_date' => now()->startOfMonth(),
+        ]);
+        RecurringBill::create([
+            'account_id' => $account->id, 'category_id' => $category->id,
+            'description' => 'Água', 'default_amount' => 80, 'due_day' => 15, 'active' => true,
+            'start_date' => now()->startOfMonth(),
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('Previsão de saídas');
+        $response->assertSee('R$ -200,00', false);
+        $response->assertSee('Saldo previsto');
+        $response->assertSee('R$ 800,00', false);
+    }
+
+    public function test_wallets_table_shows_monthly_expense_and_balance_per_account(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $category = Category::create(['name' => 'Aluguel']);
+
+        Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
+            'description' => 'Aluguel', 'competency_date' => now()->startOfMonth(), 'amount' => 1700,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('Carteiras');
+        $response->assertSeeInOrder(['BB-ALK', '-1.700,00', 'R$ -1.700,00'], false);
     }
 
     public function test_expenses_by_person_and_account_balance_charts_format_axis_numbers(): void

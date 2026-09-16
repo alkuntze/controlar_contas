@@ -69,7 +69,7 @@ class Dashboard extends Component
                 ->groupBy(fn (Transaction $t) => $t->category?->name ?? 'Sem categoria')
                 ->map(fn ($group) => (float) $group->sum('amount')),
             'monthlyTrend' => $this->monthlyTrend($scoped, $personId),
-            'pendingRecurringBills' => RecurringBill::where('active', true)
+            'pendingRecurringBills' => $pendingRecurringBills = RecurringBill::where('active', true)
                 ->when($scoped, fn ($q) => $q->where('person_id', $personId))
                 ->whereDoesntHave('transactions', fn ($q) => $q->whereBetween('competency_date', [$monthStart, $monthEnd]))
                 ->with('category')
@@ -77,9 +77,20 @@ class Dashboard extends Component
                 ->get(),
         ];
 
+        // "Previsão de saídas": contas recorrentes ativas que ainda não viraram
+        // lançamento este mês — dinheiro que ainda vai sair, mas que a "Saída do
+        // mês" (soma dos lançamentos já registrados) ainda não contempla.
+        $data['projectedExpense'] = (float) $pendingRecurringBills->sum('default_amount');
+        $data['projectedBalance'] = $data['balance'] - $data['projectedExpense'];
+
         // Dados agregados de todo o sistema (saldo por conta, saldo total, comparativo entre pessoas)
         // são sensíveis e ficam restritos ao Administrador.
         if ($isAdmin) {
+            $monthlyExpenseByAccount = $currentMonthTransactions
+                ->where('type', 'expense')
+                ->groupBy('account_id')
+                ->map(fn ($group) => (float) $group->sum('amount'));
+
             $accounts = Account::where('active', true)
                 ->withSum(['transactions as income_sum' => fn ($q) => $q->where('type', 'income')], 'amount')
                 ->withSum(['transactions as expense_sum' => fn ($q) => $q->where('type', 'expense')], 'amount')
@@ -88,6 +99,7 @@ class Dashboard extends Component
                 ->map(fn ($account) => [
                     'name' => $account->name,
                     'balance' => (float) ($account->income_sum ?? 0) - (float) ($account->expense_sum ?? 0),
+                    'monthlyExpense' => (float) ($monthlyExpenseByAccount[$account->id] ?? 0),
                 ]);
 
             $data['accountBalances'] = $accounts;

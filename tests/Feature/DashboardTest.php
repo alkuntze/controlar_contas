@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
-use App\Models\RecurringBill;
 use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -111,7 +110,7 @@ class DashboardTest extends TestCase
         $response->assertSee('text-red-700', false);
     }
 
-    public function test_projected_expense_and_balance_use_pending_recurring_bills(): void
+    public function test_projected_expense_and_balance_use_pending_and_overdue_transactions(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
@@ -123,25 +122,27 @@ class DashboardTest extends TestCase
             'type' => 'income', 'account_id' => $account->id, 'category_id' => $category->id,
             'description' => 'Salário', 'competency_date' => now()->startOfMonth(), 'amount' => 1000,
         ]);
-
-        RecurringBill::create([
-            'account_id' => $account->id, 'category_id' => $category->id,
-            'description' => 'Internet', 'default_amount' => 120, 'due_day' => 10, 'active' => true,
-            'start_date' => now()->startOfMonth(),
+        Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
+            'description' => 'Aluguel (pago)', 'competency_date' => now()->startOfMonth(), 'amount' => 300,
+            'paid_at' => now(),
         ]);
-        RecurringBill::create([
-            'account_id' => $account->id, 'category_id' => $category->id,
-            'description' => 'Água', 'default_amount' => 80, 'due_day' => 15, 'active' => true,
-            'start_date' => now()->startOfMonth(),
+        Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
+            'description' => 'Internet (pendente)', 'competency_date' => now()->startOfMonth(), 'amount' => 200,
         ]);
 
         $response = $this->actingAs($admin)->get(route('dashboard'));
 
         $response->assertOk();
+        // Saídas do mês continua somando pagos + não pagos (300 + 200 = 500); a
+        // previsão isola só a parte não paga (200), e o saldo previsto desconta
+        // essa previsão do saldo do mês (1000 - 500 = 500; 500 - 200 = 300).
+        $response->assertSee('R$ -500,00', false);
         $response->assertSee('Previsão de saídas');
         $response->assertSee('R$ -200,00', false);
         $response->assertSee('Saldo previsto');
-        $response->assertSee('R$ 800,00', false);
+        $response->assertSee('R$ 300,00', false);
     }
 
     public function test_wallets_table_shows_monthly_expense_and_balance_per_account(): void

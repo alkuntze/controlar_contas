@@ -34,7 +34,7 @@
             </x-dashboard-kpi>
         @endif
     </div>
-    <p class="-mt-3 text-xs text-ink-soft">"Previsão de saídas" soma as contas recorrentes ativas que ainda não viraram lançamento este mês; "Saldo previsto" é o saldo do mês já descontando essa previsão.</p>
+    <p class="-mt-3 text-xs text-ink-soft">"Previsão de saídas" soma os lançamentos de saída deste mês com status Pendente ou Atrasado (já lançados, ainda não pagos); "Saldo previsto" é o saldo do mês já descontando essa previsão.</p>
 
     {{-- Vencimentos --}}
     <div class="paper-panel p-5">

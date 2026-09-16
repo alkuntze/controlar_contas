@@ -69,7 +69,7 @@ class Dashboard extends Component
                 ->groupBy(fn (Transaction $t) => $t->category?->name ?? 'Sem categoria')
                 ->map(fn ($group) => (float) $group->sum('amount')),
             'monthlyTrend' => $this->monthlyTrend($scoped, $personId),
-            'pendingRecurringBills' => $pendingRecurringBills = RecurringBill::where('active', true)
+            'pendingRecurringBills' => RecurringBill::where('active', true)
                 ->when($scoped, fn ($q) => $q->where('person_id', $personId))
                 ->whereDoesntHave('transactions', fn ($q) => $q->whereBetween('competency_date', [$monthStart, $monthEnd]))
                 ->with('category')
@@ -77,10 +77,13 @@ class Dashboard extends Component
                 ->get(),
         ];
 
-        // "Previsão de saídas": contas recorrentes ativas que ainda não viraram
-        // lançamento este mês — dinheiro que ainda vai sair, mas que a "Saída do
-        // mês" (soma dos lançamentos já registrados) ainda não contempla.
-        $data['projectedExpense'] = (float) $pendingRecurringBills->sum('default_amount');
+        // "Previsão de saídas": lançamentos de saída deste mês com status Pendente
+        // ou Atrasado (ou seja, já lançados mas ainda sem paid_at) — dinheiro que
+        // ainda vai sair da conta antes do fim do mês.
+        $data['projectedExpense'] = (float) $currentMonthTransactions
+            ->where('type', 'expense')
+            ->whereNull('paid_at')
+            ->sum('amount');
         $data['projectedBalance'] = $data['balance'] - $data['projectedExpense'];
 
         // Dados agregados de todo o sistema (saldo por conta, saldo total, comparativo entre pessoas)

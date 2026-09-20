@@ -60,11 +60,11 @@ class TransactionStatusTest extends TestCase
         $this->assertSame('bg-gray-100 text-gray-700', $withoutDueDate->statusBadgeClass());
     }
 
-    public function test_paid_income_transaction_is_labeled_recebido(): void
+    public function test_paid_income_transaction_has_its_own_received_status(): void
     {
         $transaction = $this->makeTransaction(['type' => 'income', 'paid_at' => now()]);
 
-        $this->assertSame(Transaction::STATUS_PAID, $transaction->status());
+        $this->assertSame(Transaction::STATUS_RECEIVED, $transaction->status());
         $this->assertSame('Recebido', $transaction->statusLabel());
         $this->assertSame('bg-green-100 text-green-800', $transaction->statusBadgeClass());
     }

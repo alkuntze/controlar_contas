@@ -15,18 +15,22 @@ class Transaction extends Model
 
     public const STATUS_PAID = 'paid';
 
+    public const STATUS_RECEIVED = 'received';
+
     public const STATUS_OVERDUE = 'overdue';
 
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_LABELS = [
         self::STATUS_PAID => 'Pago',
+        self::STATUS_RECEIVED => 'Recebido',
         self::STATUS_OVERDUE => 'Atrasado',
         self::STATUS_PENDING => 'Pendente',
     ];
 
     public const STATUS_BADGE_CLASSES = [
         self::STATUS_PAID => 'bg-green-100 text-green-800',
+        self::STATUS_RECEIVED => 'bg-green-100 text-green-800',
         self::STATUS_OVERDUE => 'bg-red-100 text-red-800',
         self::STATUS_PENDING => 'bg-gray-100 text-gray-700',
     ];
@@ -91,7 +95,7 @@ class Transaction extends Model
     public function status(): string
     {
         if ($this->paid_at !== null) {
-            return self::STATUS_PAID;
+            return $this->type === 'income' ? self::STATUS_RECEIVED : self::STATUS_PAID;
         }
 
         if ($this->due_date !== null && $this->due_date->isPast() && ! $this->due_date->isToday()) {
@@ -103,10 +107,6 @@ class Transaction extends Model
 
     public function statusLabel(): string
     {
-        if ($this->type === 'income' && $this->status() === self::STATUS_PAID) {
-            return 'Recebido';
-        }
-
         return self::STATUS_LABELS[$this->status()];
     }
 

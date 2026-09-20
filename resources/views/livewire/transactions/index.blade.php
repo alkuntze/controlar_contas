@@ -18,6 +18,7 @@
                 <select wire:model.live="filterStatus" class="field-input-sm">
                     <option value="">Todos</option>
                     <option value="paid">Pago</option>
+                    <option value="received">Recebido</option>
                     <option value="overdue">Atrasado</option>
                     <option value="pending">Pendente</option>
                 </select>

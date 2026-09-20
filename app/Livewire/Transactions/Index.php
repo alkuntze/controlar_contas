@@ -246,7 +246,8 @@ class Index extends Component
         }
 
         match ($this->filterStatus) {
-            Transaction::STATUS_PAID => $query->whereNotNull('paid_at'),
+            Transaction::STATUS_PAID => $query->whereNotNull('paid_at')->where('type', 'expense'),
+            Transaction::STATUS_RECEIVED => $query->whereNotNull('paid_at')->where('type', 'income'),
             Transaction::STATUS_OVERDUE => $query->whereNull('paid_at')
                 ->whereNotNull('due_date')
                 ->whereDate('due_date', '<', now()->toDateString()),

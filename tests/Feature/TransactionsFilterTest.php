@@ -106,6 +106,29 @@ class TransactionsFilterTest extends TestCase
         $this->assertSame([$target->id], $component->viewData('transactions')->pluck('id')->all());
     }
 
+    public function test_filters_by_paid_and_received_status_separately(): void
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        $paidExpense = Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id, 'description' => 'Aluguel',
+            'competency_date' => now(), 'amount' => 1700, 'paid_at' => now(),
+        ]);
+
+        $receivedIncome = Transaction::create([
+            'type' => 'income', 'account_id' => $account->id, 'description' => 'Salário',
+            'competency_date' => now(), 'amount' => 5000, 'paid_at' => now(),
+        ]);
+
+        $component = Livewire::actingAs($this->admin())->test(TransactionsIndex::class);
+
+        $component->set('filterStatus', 'paid');
+        $this->assertSame([$paidExpense->id], $component->viewData('transactions')->pluck('id')->all());
+
+        $component->set('filterStatus', 'received');
+        $this->assertSame([$receivedIncome->id], $component->viewData('transactions')->pluck('id')->all());
+    }
+
     public function test_filters_by_due_date_range(): void
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);

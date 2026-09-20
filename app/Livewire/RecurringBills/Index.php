@@ -8,6 +8,7 @@ use App\Models\Person;
 use App\Models\RecurringBill;
 use App\Models\Transaction;
 use App\Support\Audit;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -33,6 +34,8 @@ class Index extends Component
     public ?int $filterPerson = null;
 
     public string $filterActive = '';
+
+    public bool $groupByCategory = false;
 
     public bool $showCreateModal = false;
 
@@ -125,7 +128,8 @@ class Index extends Component
         $query->orderBy($this->sortBy, $this->sortDirection);
 
         return view('livewire.recurring-bills.index', [
-            'recurringBills' => $query->paginate(15),
+            'recurringBills' => $this->groupByCategory ? null : $query->paginate(15),
+            'groupedRecurringBills' => $this->groupByCategory ? $this->groupRecurringBills($query) : null,
             'categories' => Category::orderBy('name')->get(),
             'accounts' => Account::orderBy('name')->get(),
             'people' => Person::orderBy('name')->get(),
@@ -135,5 +139,22 @@ class Index extends Component
                 ->all(),
             'editingRecurringBill' => $this->editingRecurringBillId ? RecurringBill::find($this->editingRecurringBillId) : null,
         ]);
+    }
+
+    /**
+     * Agrupamento é feito em memória (não paginado) para que cada categoria
+     * apareça completa, com seu totalizador logo abaixo das contas recorrentes.
+     */
+    private function groupRecurringBills(Builder $query)
+    {
+        return $query->get()
+            ->groupBy(fn (RecurringBill $bill) => $bill->category_id ?? 0)
+            ->map(fn ($bills) => [
+                'category' => $bills->first()->category,
+                'bills' => $bills,
+                'total' => (float) $bills->sum('default_amount'),
+            ])
+            ->sortBy(fn (array $group) => $group['category']?->name ?? 'zzzzz')
+            ->values();
     }
 }

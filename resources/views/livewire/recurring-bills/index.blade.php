@@ -41,8 +41,12 @@
                 </select>
             </div>
         </div>
-        <div class="mt-3">
+        <div class="mt-3 flex items-center justify-between">
             <button type="button" wire:click="clearFilters" class="text-sm text-ink-soft hover:text-ink">Limpar filtros</button>
+            <label class="flex items-center gap-2 text-sm text-ink-soft">
+                <input type="checkbox" wire:model.live="groupByCategory" class="rounded border-rule text-ink focus:ring-gold">
+                Agrupar por categoria
+            </label>
         </div>
     </div>
 
@@ -90,51 +94,42 @@
                     <th class="px-4 py-3 text-center">Ação</th>
                 </tr>
             </thead>
-            <tbody>
-                @forelse ($recurringBills as $bill)
-                    <tr>
-                        <td class="px-4 py-3">{{ $bill->description }}</td>
-                        <td class="px-4 py-3">{{ $bill->category->name }}</td>
-                        <td class="px-4 py-3">{{ $bill->account?->name }}</td>
-                        <td class="px-4 py-3">{{ $bill->person?->name }}</td>
-                        <td class="px-4 py-3">{{ $bill->due_day }}</td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right {{ $bill->default_amount !== null ? 'text-red-700' : '' }}">
-                            {{ $bill->default_amount !== null ? '-'.\App\Support\Money::format($bill->default_amount) : '—' }}
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3">
-                            @if (in_array($bill->id, $launchedThisMonthIds))
-                                <span class="inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Lançado</span>
-                            @elseif ($bill->active)
-                                @can('create_transactions')
-                                    <a href="{{ route('transactions.create', ['recurring_bill_id' => $bill->id]) }}" class="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 hover:bg-blue-200">
-                                        Lançar este mês
-                                    </a>
-                                @endcan
-                            @else
-                                <span class="text-xs text-ink-soft">Inativa</span>
-                            @endif
-                        </td>
-                        <td class="px-4 py-3">
-                            <div class="flex items-center justify-center gap-2">
-                                @can('update_recurring_bills')
-                                    <button type="button" wire:click="openEdit({{ $bill->id }})" class="btn-edit"><x-icon name="pencil-square" class="h-3.5 w-3.5" />Editar</button>
-                                @endcan
-                                @can('delete_recurring_bills')
-                                    <button type="button" x-on:click="confirmAction('Excluir esta conta recorrente?', { confirmButtonText: 'Excluir' }).then((confirmed) => confirmed && $wire.delete({{ $bill->id }}))" class="btn-delete"><x-icon name="trash" class="h-3.5 w-3.5" />Excluir</button>
-                                @endcan
-                            </div>
-                        </td>
-                    </tr>
+            @if ($groupByCategory)
+                @forelse ($groupedRecurringBills as $group)
+                    <tbody>
+                        @foreach ($group['bills'] as $bill)
+                            @include('livewire.recurring-bills._row', ['bill' => $bill])
+                        @endforeach
+                        <tr class="bg-gold-soft font-semibold">
+                            <td colspan="5" class="px-4 py-2 text-right text-ink">Total {{ $group['category']?->name ?? 'Sem categoria' }}</td>
+                            <td class="whitespace-nowrap px-4 py-2 text-right text-red-800">
+                                -{{ \App\Support\Money::format($group['total']) }}
+                            </td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tbody>
                 @empty
-                    <tr>
-                        <td colspan="8" class="px-4 py-6 text-center text-ink-soft">Nenhuma conta recorrente cadastrada.</td>
-                    </tr>
+                    <tbody>
+                        <tr>
+                            <td colspan="8" class="px-4 py-6 text-center text-ink-soft">Nenhuma conta recorrente cadastrada.</td>
+                        </tr>
+                    </tbody>
                 @endforelse
-            </tbody>
+            @else
+                <tbody>
+                    @forelse ($recurringBills as $bill)
+                        @include('livewire.recurring-bills._row', ['bill' => $bill])
+                    @empty
+                        <tr>
+                            <td colspan="8" class="px-4 py-6 text-center text-ink-soft">Nenhuma conta recorrente cadastrada.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            @endif
         </table>
     </div>
 
-    <div class="mt-4">{{ $recurringBills->links() }}</div>
+    <div class="mt-4">{{ $groupByCategory ? '' : $recurringBills->links() }}</div>
 
     <div x-data="{ open: @entangle('showCreateModal') }" x-show="open" x-transition.opacity.duration.350ms style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" x-on:keydown.escape.window="$wire.closeModal()">
         <div x-show="open" x-transition:enter="transition ease-out duration-350" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition ease-in duration-250" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" class="w-full max-w-lg rounded-lg border border-rule bg-surface p-6 shadow-lg">

@@ -101,4 +101,34 @@ class TransactionsExportTest extends TestCase
             ->call('exportExcel')
             ->assertFileDownloaded('lancamentos-'.now()->format('Y-m').'.xlsx');
     }
+
+    public function test_export_pdf_respects_group_by_category(): void
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        Transaction::create([
+            'type' => 'income', 'account_id' => $account->id,
+            'description' => 'Salário', 'competency_date' => now(), 'amount' => 5000,
+        ]);
+
+        Livewire::actingAs($this->admin())
+            ->test(TransactionsIndex::class)
+            ->set('groupByCategory', true)
+            ->call('exportPdf')
+            ->assertFileDownloaded('lancamentos-'.now()->format('Y-m').'.pdf');
+    }
+
+    public function test_export_excel_respects_group_by_category(): void
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        Transaction::create([
+            'type' => 'income', 'account_id' => $account->id,
+            'description' => 'Salário', 'competency_date' => now(), 'amount' => 5000,
+        ]);
+
+        Livewire::actingAs($this->admin())
+            ->test(TransactionsIndex::class)
+            ->set('groupByCategory', true)
+            ->call('exportExcel')
+            ->assertFileDownloaded('lancamentos-'.now()->format('Y-m').'.xlsx');
+    }
 }

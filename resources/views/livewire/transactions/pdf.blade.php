@@ -22,6 +22,11 @@
         .amount-income { color: #15803d; }
         .amount-expense { color: #b91c1c; }
 
+        tbody tr.group-total { background: #ece6d3 !important; font-weight: bold; }
+        tbody tr.group-total td { border-bottom: 1px solid #1c2b3a; }
+        tbody tr.group-total td.right.negative { color: #b91c1c; }
+        tbody tr.group-total td.right.positive { color: #15803d; }
+
         .totals { width: 260px; margin-top: 16px; margin-left: auto; }
         .totals td { padding: 4px 8px; }
         .totals td.label { color: #5b6b78; }
@@ -49,26 +54,58 @@
             </tr>
         </thead>
         <tbody>
-            @forelse ($transactions as $transaction)
-                <tr>
-                    <td>{{ $transaction->competency_date->format('d/m/Y') }}</td>
-                    <td>{{ $transaction->due_date?->format('d/m/Y') ?? '—' }}</td>
-                    <td>{{ $transaction->paid_at?->format('d/m/Y') ?? '—' }}</td>
-                    <td>{{ $transaction->type === 'income' ? 'Entrada' : 'Saída' }}</td>
-                    <td>{{ $transaction->description }}</td>
-                    <td>{{ $transaction->person?->name ?? '—' }}</td>
-                    <td>{{ $transaction->account->name }}</td>
-                    <td>{{ $transaction->category?->name ?? '—' }}</td>
-                    <td class="right {{ $transaction->type === 'income' ? 'amount-income' : 'amount-expense' }}">
-                        {{ $transaction->formattedAmount() }}
-                    </td>
-                    <td>{{ $transaction->statusLabel() }}</td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="10" style="text-align: center; padding: 16px; color: #5b6b78;">Nenhum lançamento encontrado para os filtros selecionados.</td>
-                </tr>
-            @endforelse
+            @if ($groupedTransactions !== null)
+                @forelse ($groupedTransactions as $group)
+                    @foreach ($group['transactions'] as $transaction)
+                        <tr>
+                            <td>{{ $transaction->competency_date->format('d/m/Y') }}</td>
+                            <td>{{ $transaction->due_date?->format('d/m/Y') ?? '—' }}</td>
+                            <td>{{ $transaction->paid_at?->format('d/m/Y') ?? '—' }}</td>
+                            <td>{{ $transaction->type === 'income' ? 'Entrada' : 'Saída' }}</td>
+                            <td>{{ $transaction->description }}</td>
+                            <td>{{ $transaction->person?->name ?? '—' }}</td>
+                            <td>{{ $transaction->account->name }}</td>
+                            <td>{{ $transaction->category?->name ?? '—' }}</td>
+                            <td class="right {{ $transaction->type === 'income' ? 'amount-income' : 'amount-expense' }}">
+                                {{ $transaction->formattedAmount() }}
+                            </td>
+                            <td>{{ $transaction->statusLabel() }}</td>
+                        </tr>
+                    @endforeach
+                    <tr class="group-total">
+                        <td colspan="8" class="right">Total {{ $group['category']?->name ?? 'Sem categoria' }}</td>
+                        <td class="right {{ $group['total'] < 0 ? 'negative' : 'positive' }}">
+                            {{ ($group['total'] < 0 ? '-' : '').\App\Support\Money::format(abs($group['total'])) }}
+                        </td>
+                        <td></td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 16px; color: #5b6b78;">Nenhum lançamento encontrado para os filtros selecionados.</td>
+                    </tr>
+                @endforelse
+            @else
+                @forelse ($transactions as $transaction)
+                    <tr>
+                        <td>{{ $transaction->competency_date->format('d/m/Y') }}</td>
+                        <td>{{ $transaction->due_date?->format('d/m/Y') ?? '—' }}</td>
+                        <td>{{ $transaction->paid_at?->format('d/m/Y') ?? '—' }}</td>
+                        <td>{{ $transaction->type === 'income' ? 'Entrada' : 'Saída' }}</td>
+                        <td>{{ $transaction->description }}</td>
+                        <td>{{ $transaction->person?->name ?? '—' }}</td>
+                        <td>{{ $transaction->account->name }}</td>
+                        <td>{{ $transaction->category?->name ?? '—' }}</td>
+                        <td class="right {{ $transaction->type === 'income' ? 'amount-income' : 'amount-expense' }}">
+                            {{ $transaction->formattedAmount() }}
+                        </td>
+                        <td>{{ $transaction->statusLabel() }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 16px; color: #5b6b78;">Nenhum lançamento encontrado para os filtros selecionados.</td>
+                    </tr>
+                @endforelse
+            @endif
         </tbody>
     </table>
 

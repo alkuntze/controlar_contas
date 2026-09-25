@@ -12,6 +12,7 @@ use App\Support\Money;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -213,6 +214,7 @@ class Index extends Component
 
         $pdf = Pdf::loadView('livewire.transactions.pdf', [
             'transactions' => $transactions,
+            'groupedTransactions' => $this->groupByCategory ? $this->groupCollection($transactions) : null,
             'income' => $transactions->where('type', 'income')->sum('amount'),
             'expense' => $transactions->where('type', 'expense')->sum('amount'),
             'periodLabel' => $this->periodLabel(),
@@ -226,8 +228,10 @@ class Index extends Component
 
     public function exportExcel()
     {
+        $transactions = $this->filteredQuery()->get();
+
         return Excel::download(
-            new TransactionsExport($this->filteredQuery()->get()),
+            new TransactionsExport($transactions, $this->groupByCategory ? $this->groupCollection($transactions) : null),
             'lancamentos-'.($this->filterCompetency ?: 'todos').'.xlsx',
         );
     }
@@ -258,7 +262,12 @@ class Index extends Component
      */
     private function groupTransactions(Builder $query)
     {
-        return $query->get()
+        return $this->groupCollection($query->get());
+    }
+
+    private function groupCollection(Collection $transactions)
+    {
+        return $transactions
             ->groupBy(fn (Transaction $transaction) => $transaction->category_id ?? 0)
             ->map(fn ($transactions) => [
                 'category' => $transactions->first()->category,

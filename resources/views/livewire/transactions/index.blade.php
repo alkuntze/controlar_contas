@@ -68,7 +68,7 @@
         </div>
     </div>
 
-    <div class="mb-4 flex items-center justify-between">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex gap-6 text-sm">
             <p class="text-ink-soft">Entradas <span class="font-serif text-base font-medium text-green-700">R$ {{ \App\Support\Money::format($income) }}</span></p>
             <p class="text-ink-soft">Saídas <span class="font-serif text-base font-medium text-red-700">R$ -{{ \App\Support\Money::format($expense) }}</span></p>
@@ -83,16 +83,13 @@
                 <x-icon name="chart-bar" class="h-4 w-4" />
                 Exportar Excel
             </button>
+            @can('create_transactions')
+                <button type="button" wire:click="openCreate" class="btn-primary">
+                    <x-icon name="plus" class="h-4 w-4" />
+                    Novo lançamento
+                </button>
+            @endcan
         </div>
-    </div>
-
-    <div class="mb-4 flex justify-end">
-        @can('create_transactions')
-            <button type="button" wire:click="openCreate" class="btn-primary">
-                <x-icon name="plus" class="h-4 w-4" />
-                Novo lançamento
-            </button>
-        @endcan
     </div>
 
     <div class="overflow-x-auto rounded-lg border border-rule bg-surface">

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
-    <title>Entradas e Saídas — {{ $periodLabel }}</title>
+    <title>Lançamentos — {{ $periodLabel }}</title>
     <style>
         @page { margin: 24px 28px; }
         body { font-family: 'DejaVu Sans', sans-serif; color: #1c2b3a; font-size: 10px; }
@@ -30,7 +30,7 @@
     </style>
 </head>
 <body>
-    <h1>Entradas e Saídas</h1>
+    <h1>Lançamentos</h1>
     <p class="subtitle">{{ $periodLabel }} &middot; gerado em {{ now()->format('d/m/Y H:i') }}</p>
 
     <table>

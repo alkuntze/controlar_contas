@@ -2,18 +2,21 @@
 
 namespace App\Livewire\Transactions;
 
+use App\Exports\TransactionsExport;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
 use App\Models\Transaction;
 use App\Support\Audit;
 use App\Support\Money;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
 
 #[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Lançamentos']]])]
 class Index extends Component
@@ -186,15 +189,67 @@ class Index extends Component
 
         $this->sortBy ? $this->applyColumnSort($query, $this->sortBy, $this->sortDirection) : $this->applyDefaultSort($query);
 
+        $totalsQuery = Transaction::query();
+        $this->applyFilters($totalsQuery);
+        $income = (float) (clone $totalsQuery)->where('type', 'income')->sum('amount');
+        $expense = (float) (clone $totalsQuery)->where('type', 'expense')->sum('amount');
+
         return view('livewire.transactions.index', [
             'transactions' => $this->groupByCategory ? null : $query->paginate(20),
             'groupedTransactions' => $this->groupByCategory ? $this->groupTransactions($query) : null,
             'people' => Person::orderBy('name')->get(),
             'accounts' => Account::orderBy('name')->get(),
             'categories' => Category::orderBy('name')->get(),
+            'income' => $income,
+            'expense' => $expense,
             'payingTransaction' => $this->payingId ? Transaction::find($this->payingId) : null,
             'editingTransaction' => $this->editingTransactionId ? Transaction::find($this->editingTransactionId) : null,
         ]);
+    }
+
+    public function exportPdf()
+    {
+        $transactions = $this->filteredQuery()->get();
+
+        $pdf = Pdf::loadView('livewire.transactions.pdf', [
+            'transactions' => $transactions,
+            'income' => $transactions->where('type', 'income')->sum('amount'),
+            'expense' => $transactions->where('type', 'expense')->sum('amount'),
+            'periodLabel' => $this->periodLabel(),
+        ])->setPaper('a4', 'landscape');
+
+        return response()->streamDownload(
+            fn () => print $pdf->output(),
+            'lancamentos-'.($this->filterCompetency ?: 'todos').'.pdf',
+        );
+    }
+
+    public function exportExcel()
+    {
+        return Excel::download(
+            new TransactionsExport($this->filteredQuery()->get()),
+            'lancamentos-'.($this->filterCompetency ?: 'todos').'.xlsx',
+        );
+    }
+
+    private function filteredQuery(): Builder
+    {
+        $query = Transaction::query()->with(['person', 'account', 'category']);
+
+        $this->applyFilters($query);
+
+        $this->sortBy ? $this->applyColumnSort($query, $this->sortBy, $this->sortDirection) : $this->applyDefaultSort($query);
+
+        return $query;
+    }
+
+    private function periodLabel(): string
+    {
+        if (! $this->filterCompetency) {
+            return 'Todos os períodos';
+        }
+
+        return ucfirst(Carbon::createFromFormat('Y-m', $this->filterCompetency)->translatedFormat('F \d\e Y'));
     }
 
     /**

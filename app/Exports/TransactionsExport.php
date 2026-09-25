@@ -11,7 +11,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class IncomeExpenseExport implements FromCollection, WithHeadings, WithMapping, WithStyles
+class TransactionsExport implements FromCollection, WithHeadings, WithMapping, WithStyles
 {
     public function __construct(private Collection $transactions) {}
 

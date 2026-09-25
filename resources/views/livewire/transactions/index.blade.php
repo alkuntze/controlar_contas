@@ -68,6 +68,24 @@
         </div>
     </div>
 
+    <div class="mb-4 flex items-center justify-between">
+        <div class="flex gap-6 text-sm">
+            <p class="text-ink-soft">Entradas <span class="font-serif text-base font-medium text-green-700">R$ {{ \App\Support\Money::format($income) }}</span></p>
+            <p class="text-ink-soft">Saídas <span class="font-serif text-base font-medium text-red-700">R$ -{{ \App\Support\Money::format($expense) }}</span></p>
+            <p class="text-ink-soft">Saldo <span class="font-serif text-base font-medium {{ ($income - $expense) >= 0 ? 'text-green-700' : 'text-red-700' }}">R$ {{ \App\Support\Money::format($income - $expense) }}</span></p>
+        </div>
+        <div class="flex gap-2">
+            <button type="button" wire:click="exportPdf" class="btn-ghost border border-rule">
+                <x-icon name="clipboard-document-list" class="h-4 w-4" />
+                Exportar PDF
+            </button>
+            <button type="button" wire:click="exportExcel" class="btn-ghost border border-rule">
+                <x-icon name="chart-bar" class="h-4 w-4" />
+                Exportar Excel
+            </button>
+        </div>
+    </div>
+
     <div class="mb-4 flex justify-end">
         @can('create_transactions')
             <button type="button" wire:click="openCreate" class="btn-primary">

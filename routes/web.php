@@ -17,6 +17,8 @@ use App\Livewire\Permissions\Index as PermissionsIndex;
 use App\Livewire\RecurringBills\Create as RecurringBillsCreate;
 use App\Livewire\RecurringBills\Edit as RecurringBillsEdit;
 use App\Livewire\RecurringBills\Index as RecurringBillsIndex;
+use App\Livewire\Reports\IncomeExpense as ReportsIncomeExpense;
+use App\Livewire\Reports\Index as ReportsIndex;
 use App\Livewire\Roles\Create as RolesCreate;
 use App\Livewire\Roles\Edit as RolesEdit;
 use App\Livewire\Roles\Index as RolesIndex;
@@ -79,6 +81,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/', PermissionsIndex::class)->middleware('can:view_any_permissions')->name('index');
         Route::get('create', PermissionsCreate::class)->middleware('can:create_permissions')->name('create');
         Route::get('{permission}/edit', PermissionsEdit::class)->middleware('can:update_permissions')->name('edit');
+    });
+
+    Route::prefix('reports')->name('reports.')->middleware('can:view_any_reports')->group(function () {
+        Route::get('/', ReportsIndex::class)->name('index');
+        Route::get('entradas-saidas', ReportsIncomeExpense::class)->name('income-expense');
     });
 
     Route::get('audit-logs', AuditLogsIndex::class)->middleware('can:view_any_audit_logs')->name('audit-logs.index');

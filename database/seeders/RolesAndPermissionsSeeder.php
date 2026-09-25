@@ -23,6 +23,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'categories',
         'recurring_bills',
         'transactions',
+        'reports',
     ];
 
     private const ACTIONS = ['view_any', 'view', 'create', 'update', 'delete'];

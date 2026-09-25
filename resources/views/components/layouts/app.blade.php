@@ -28,6 +28,7 @@
                     ['abilities' => ['view_any_categories'], 'route' => 'categories.index', 'pattern' => 'categories.*', 'icon' => 'tag', 'label' => 'Categorias'],
                     ['abilities' => ['view_any_recurring_bills'], 'route' => 'recurring-bills.index', 'pattern' => 'recurring-bills.*', 'icon' => 'arrow-path', 'label' => 'Contas Recorrentes'],
                     ['abilities' => ['view_any_people'], 'route' => 'people.index', 'pattern' => 'people.*', 'icon' => 'users', 'label' => 'Pessoas'],
+                    ['abilities' => ['view_any_reports'], 'route' => 'reports.index', 'pattern' => 'reports.*', 'icon' => 'chart-bar', 'label' => 'Relatórios'],
                 ];
 
                 $adminNav = [

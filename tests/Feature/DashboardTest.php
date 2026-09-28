@@ -164,14 +164,14 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($admin)->get(route('dashboard'));
 
         $response->assertOk();
-        // Saídas do mês continua somando pagos + não pagos (300 + 200 = 500); a
-        // previsão isola só a parte não paga (200), e o saldo previsto desconta
-        // essa previsão do saldo do mês (1000 - 500 = 500; 500 - 200 = 300).
-        $response->assertSee('R$ -500,00', false);
+        // Saídas do mês só soma o que já foi pago (300); a previsão isola o que
+        // ainda está pendente/atrasado (200). Saldo do mês = 1000 - 300 = 700;
+        // saldo previsto desconta a previsão: 700 - 200 = 500.
+        $response->assertSee('R$ -300,00', false);
         $response->assertSee('Previsão de saídas');
         $response->assertSee('R$ -200,00', false);
         $response->assertSee('Saldo previsto');
-        $response->assertSee('R$ 300,00', false);
+        $response->assertSee('R$ 500,00', false);
     }
 
     public function test_wallets_table_shows_monthly_income_expense_and_balance_per_account(): void
@@ -189,6 +189,7 @@ class DashboardTest extends TestCase
         Transaction::create([
             'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
             'description' => 'Aluguel', 'competency_date' => now()->startOfMonth(), 'amount' => 1700,
+            'paid_at' => now(),
         ]);
 
         $response = $this->actingAs($admin)->get(route('dashboard'));

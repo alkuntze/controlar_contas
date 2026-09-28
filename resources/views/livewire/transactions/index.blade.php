@@ -72,6 +72,7 @@
         <div class="flex gap-6 text-sm">
             <p class="text-ink-soft">Entradas <span class="font-serif text-base font-medium text-green-700">R$ {{ \App\Support\Money::format($income) }}</span></p>
             <p class="text-ink-soft">Saídas <span class="font-serif text-base font-medium text-red-700">R$ -{{ \App\Support\Money::format($expense) }}</span></p>
+            <p class="text-ink-soft">Previsão de saídas <span class="font-serif text-base font-medium text-red-700">R$ -{{ \App\Support\Money::format($projectedExpense) }}</span></p>
             <p class="text-ink-soft">Saldo <span class="font-serif text-base font-medium {{ ($income - $expense) >= 0 ? 'text-green-700' : 'text-red-700' }}">R$ {{ \App\Support\Money::format($income - $expense) }}</span></p>
         </div>
         <div class="flex gap-2">

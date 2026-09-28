@@ -41,6 +41,7 @@ class TransactionsExportTest extends TestCase
         Transaction::create([
             'type' => 'expense', 'account_id' => $account->id,
             'description' => 'Aluguel', 'competency_date' => now(), 'amount' => 1700,
+            'paid_at' => now(),
         ]);
 
         $response = $this->actingAs($this->admin())->get(route('transactions.index'));
@@ -63,7 +64,12 @@ class TransactionsExportTest extends TestCase
         ]);
         Transaction::create([
             'type' => 'expense', 'account_id' => $account->id,
-            'description' => 'Aluguel', 'competency_date' => now(), 'amount' => 1700,
+            'description' => 'Aluguel (pago)', 'competency_date' => now(), 'amount' => 1700,
+            'paid_at' => now(),
+        ]);
+        Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id,
+            'description' => 'Água (pendente)', 'competency_date' => now(), 'amount' => 150,
         ]);
 
         $component = Livewire::actingAs($this->admin())
@@ -72,6 +78,7 @@ class TransactionsExportTest extends TestCase
 
         $this->assertSame(0.0, $component->viewData('income'));
         $this->assertSame(1700.0, $component->viewData('expense'));
+        $this->assertSame(150.0, $component->viewData('projectedExpense'));
     }
 
     public function test_export_pdf_triggers_a_file_download(): void

@@ -42,7 +42,13 @@ class Dashboard extends Component
             ->get();
 
         $income = (float) $currentMonthTransactions->where('type', 'income')->sum('amount');
-        $expense = (float) $currentMonthTransactions->where('type', 'expense')->sum('amount');
+
+        // Saídas do mês: só o que já foi de fato pago (paid_at preenchido).
+        // O que ainda está pendente/atrasado entra em "Previsão de saídas", não aqui.
+        $expense = (float) $currentMonthTransactions
+            ->where('type', 'expense')
+            ->whereNotNull('paid_at')
+            ->sum('amount');
 
         $tithe = (float) $currentMonthTransactions
             ->where('type', 'expense')
@@ -105,6 +111,7 @@ class Dashboard extends Component
 
             $monthlyExpenseByAccount = $currentMonthTransactions
                 ->where('type', 'expense')
+                ->whereNotNull('paid_at')
                 ->groupBy('account_id')
                 ->map(fn ($group) => (float) $group->sum('amount'));
 

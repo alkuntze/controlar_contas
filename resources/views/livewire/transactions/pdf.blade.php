@@ -118,6 +118,10 @@
             <td class="label">Saídas</td>
             <td class="value amount-expense">R$ -{{ \App\Support\Money::format($expense) }}</td>
         </tr>
+        <tr>
+            <td class="label">Previsão de saídas</td>
+            <td class="value amount-expense">R$ -{{ \App\Support\Money::format($projectedExpense) }}</td>
+        </tr>
         <tr class="balance">
             <td class="label">Saldo</td>
             <td class="value">R$ {{ \App\Support\Money::format($income - $expense) }}</td>

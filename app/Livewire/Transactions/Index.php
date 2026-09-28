@@ -193,7 +193,10 @@ class Index extends Component
         $totalsQuery = Transaction::query();
         $this->applyFilters($totalsQuery);
         $income = (float) (clone $totalsQuery)->where('type', 'income')->sum('amount');
-        $expense = (float) (clone $totalsQuery)->where('type', 'expense')->sum('amount');
+        // Saídas: só o que já foi de fato pago. O que está lançado mas ainda sem
+        // pagamento entra em "Previsão de saídas", não neste total.
+        $expense = (float) (clone $totalsQuery)->where('type', 'expense')->whereNotNull('paid_at')->sum('amount');
+        $projectedExpense = (float) (clone $totalsQuery)->where('type', 'expense')->whereNull('paid_at')->sum('amount');
 
         return view('livewire.transactions.index', [
             'transactions' => $this->groupByCategory ? null : $query->paginate(20),
@@ -203,6 +206,7 @@ class Index extends Component
             'categories' => Category::orderBy('name')->get(),
             'income' => $income,
             'expense' => $expense,
+            'projectedExpense' => $projectedExpense,
             'payingTransaction' => $this->payingId ? Transaction::find($this->payingId) : null,
             'editingTransaction' => $this->editingTransactionId ? Transaction::find($this->editingTransactionId) : null,
         ]);
@@ -216,7 +220,8 @@ class Index extends Component
             'transactions' => $transactions,
             'groupedTransactions' => $this->groupByCategory ? $this->groupCollection($transactions) : null,
             'income' => $transactions->where('type', 'income')->sum('amount'),
-            'expense' => $transactions->where('type', 'expense')->sum('amount'),
+            'expense' => $transactions->where('type', 'expense')->whereNotNull('paid_at')->sum('amount'),
+            'projectedExpense' => $transactions->where('type', 'expense')->whereNull('paid_at')->sum('amount'),
             'periodLabel' => $this->periodLabel(),
         ])->setPaper('a4', 'landscape');
 

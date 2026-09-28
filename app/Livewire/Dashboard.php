@@ -16,6 +16,13 @@ use Spatie\Permission\Models\Role;
 #[Layout('components.layouts.app', ['breadcrumbs' => [['label' => 'Dashboard']]])]
 class Dashboard extends Component
 {
+    public string $competency = '';
+
+    public function mount(): void
+    {
+        $this->competency = now()->format('Y-m');
+    }
+
     public function render()
     {
         /** @var User $user */
@@ -25,8 +32,9 @@ class Dashboard extends Component
         $scoped = ! $isAdmin;
         $hasScope = ! $scoped || $personId !== null;
 
-        $monthStart = now()->startOfMonth();
-        $monthEnd = now()->endOfMonth();
+        $referenceMonth = Carbon::createFromFormat('Y-m', $this->competency)->startOfMonth();
+        $monthStart = $referenceMonth->copy()->startOfMonth();
+        $monthEnd = $referenceMonth->copy()->endOfMonth();
 
         $currentMonthTransactions = Transaction::whereBetween('competency_date', [$monthStart, $monthEnd])
             ->when($scoped, fn ($q) => $q->where('person_id', $personId))
@@ -56,6 +64,7 @@ class Dashboard extends Component
         $data = [
             'isAdmin' => $isAdmin,
             'hasScope' => $hasScope,
+            'competency' => $this->competency,
             'income' => $income,
             'expense' => $expense,
             'balance' => $income - $expense,
@@ -68,7 +77,7 @@ class Dashboard extends Component
                 ->where('type', 'expense')
                 ->groupBy(fn (Transaction $t) => $t->category?->name ?? 'Sem categoria')
                 ->map(fn ($group) => (float) $group->sum('amount')),
-            'monthlyTrend' => $this->monthlyTrend($scoped, $personId),
+            'monthlyTrend' => $this->monthlyTrend($scoped, $personId, $referenceMonth),
             'pendingRecurringBills' => RecurringBill::where('active', true)
                 ->when($scoped, fn ($q) => $q->where('person_id', $personId))
                 ->whereDoesntHave('transactions', fn ($q) => $q->whereBetween('competency_date', [$monthStart, $monthEnd]))
@@ -125,14 +134,14 @@ class Dashboard extends Component
         return view('livewire.dashboard', $data);
     }
 
-    private function monthlyTrend(bool $scoped, ?int $personId): array
+    private function monthlyTrend(bool $scoped, ?int $personId, Carbon $referenceMonth): array
     {
-        $start = now()->subMonths(5)->startOfMonth();
-        $transactions = Transaction::whereBetween('competency_date', [$start, now()->endOfMonth()])
+        $start = $referenceMonth->copy()->subMonths(5)->startOfMonth();
+        $transactions = Transaction::whereBetween('competency_date', [$start, $referenceMonth->copy()->endOfMonth()])
             ->when($scoped, fn ($q) => $q->where('person_id', $personId))
             ->get();
 
-        $months = collect(range(0, 5))->map(fn ($i) => now()->subMonths(5 - $i)->startOfMonth());
+        $months = collect(range(0, 5))->map(fn ($i) => $referenceMonth->copy()->subMonths(5 - $i)->startOfMonth());
 
         return $months->map(function (Carbon $month) use ($transactions) {
             $inMonth = $transactions->filter(fn (Transaction $t) => $t->competency_date->isSameMonth($month));

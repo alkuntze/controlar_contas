@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Dashboard;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
@@ -9,6 +10,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
@@ -44,6 +46,33 @@ class DashboardTest extends TestCase
         $response->assertOk();
         $response->assertSee('Entradas do mês');
         $response->assertSee('5.000,00', false);
+    }
+
+    public function test_changing_competency_updates_the_kpis(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('Administrador');
+
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        Transaction::create([
+            'type' => 'income', 'account_id' => $account->id,
+            'description' => 'Salário de setembro', 'competency_date' => now()->startOfMonth(),
+            'amount' => 5000,
+        ]);
+        Transaction::create([
+            'type' => 'income', 'account_id' => $account->id,
+            'description' => 'Salário de agosto', 'competency_date' => now()->subMonth()->startOfMonth(),
+            'amount' => 3000,
+        ]);
+
+        $component = Livewire::actingAs($user)->test(Dashboard::class);
+
+        $this->assertSame(5000.0, $component->viewData('income'));
+
+        $component->set('competency', now()->subMonth()->format('Y-m'));
+
+        $this->assertSame(3000.0, $component->viewData('income'));
     }
 
     public function test_usuario_without_admin_permissions_does_not_see_admin_section(): void

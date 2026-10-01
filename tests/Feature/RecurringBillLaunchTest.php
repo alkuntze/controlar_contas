@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\RecurringBills\Index as RecurringBillsIndex;
 use App\Livewire\Transactions\Create as TransactionsCreate;
 use App\Models\Account;
 use App\Models\Category;
@@ -53,6 +54,37 @@ class RecurringBillLaunchTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Lançar este mês');
+        $response->assertSee('wire:click="openLaunch(', false);
+    }
+
+    public function test_clicking_launch_opens_a_modal_prefilled_from_the_bill(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+        $bill = $this->makeBill();
+
+        Livewire::actingAs($admin)
+            ->test(RecurringBillsIndex::class)
+            ->call('openLaunch', $bill->id)
+            ->assertSet('launchingRecurringBillId', $bill->id)
+            ->assertSee('Lançar este mês')
+            ->assertSee('1.700,00', false);
+    }
+
+    public function test_launching_through_the_modal_closes_it_and_marks_the_bill_as_launched(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+        $bill = $this->makeBill();
+
+        Livewire::actingAs($admin)
+            ->test(RecurringBillsIndex::class)
+            ->call('openLaunch', $bill->id)
+            ->assertSet('launchingRecurringBillId', $bill->id)
+            ->dispatch('close-transactions-modal')
+            ->assertSet('launchingRecurringBillId', null);
+
+        $this->assertDatabaseMissing('transactions', ['recurring_bill_id' => $bill->id]);
     }
 
     public function test_recurring_bills_listing_shows_default_amount_in_red_and_negative(): void
@@ -106,7 +138,7 @@ class RecurringBillLaunchTest extends TestCase
 
         $response = $this->actingAs($admin)->get(route('recurring-bills.index'));
         $response->assertSee('Lançado');
-        $response->assertDontSee('Lançar este mês');
+        $response->assertDontSee('wire:click="openLaunch('.$bill->id.')"', false);
     }
 
     public function test_cannot_launch_the_same_bill_twice_in_the_same_month(): void

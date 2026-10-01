@@ -41,6 +41,8 @@ class Index extends Component
 
     public ?int $editingRecurringBillId = null;
 
+    public ?int $launchingRecurringBillId = null;
+
     public function openCreate(): void
     {
         $this->authorize('create_recurring_bills');
@@ -55,10 +57,23 @@ class Index extends Component
         $this->editingRecurringBillId = $recurringBill->id;
     }
 
+    public function openLaunch(RecurringBill $recurringBill): void
+    {
+        $this->authorize('create_transactions');
+
+        $this->launchingRecurringBillId = $recurringBill->id;
+    }
+
     #[On('close-recurring-bills-modal')]
     public function closeModal(): void
     {
         $this->reset(['showCreateModal', 'editingRecurringBillId']);
+    }
+
+    #[On('close-transactions-modal')]
+    public function closeLaunchModal(): void
+    {
+        $this->reset(['launchingRecurringBillId']);
     }
 
     public function updated(string $property): void
@@ -138,6 +153,7 @@ class Index extends Component
                 ->pluck('recurring_bill_id')
                 ->all(),
             'editingRecurringBill' => $this->editingRecurringBillId ? RecurringBill::find($this->editingRecurringBillId) : null,
+            'launchingRecurringBill' => $this->launchingRecurringBillId ? RecurringBill::find($this->launchingRecurringBillId) : null,
         ]);
     }
 

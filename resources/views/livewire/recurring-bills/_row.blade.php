@@ -12,9 +12,9 @@
             <span class="inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Lançado</span>
         @elseif ($bill->active)
             @can('create_transactions')
-                <a href="{{ route('transactions.create', ['recurring_bill_id' => $bill->id]) }}" class="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 hover:bg-blue-200">
+                <button type="button" wire:click="openLaunch({{ $bill->id }})" class="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 hover:bg-blue-200">
                     Lançar este mês
-                </a>
+                </button>
             @endcan
         @else
             <span class="text-xs text-ink-soft">Inativa</span>

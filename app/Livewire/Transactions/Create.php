@@ -56,14 +56,14 @@ class Create extends Component
 
     public string $offeringValue = '';
 
-    public function mount(bool $modal = false): void
+    public function mount(bool $modal = false, ?int $recurringBillId = null): void
     {
         $this->authorize('create_transactions');
 
         $this->modal = $modal;
         $this->competency_date = now()->startOfMonth()->format('Y-m-d');
 
-        $recurringBillId = request()->integer('recurring_bill_id');
+        $recurringBillId ??= request()->integer('recurring_bill_id') ?: null;
 
         if (! $recurringBillId) {
             return;

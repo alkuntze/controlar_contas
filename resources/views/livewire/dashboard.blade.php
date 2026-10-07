@@ -84,6 +84,18 @@
                                 </tr>
                             @endforelse
                         </tbody>
+                        @if ($accountBalances->isNotEmpty())
+                            <tfoot>
+                                <tr class="border-t border-ink font-semibold">
+                                    <td class="py-2">Total</td>
+                                    <td class="py-2 text-right text-green-700">{{ \App\Support\Money::format($accountBalances->sum('monthlyIncome')) }}</td>
+                                    <td class="py-2 text-right text-red-700">-{{ \App\Support\Money::format($accountBalances->sum('monthlyExpense')) }}</td>
+                                    <td class="py-2 text-right {{ $accountBalances->sum('monthlyBalance') >= 0 ? 'text-ink' : 'text-red-700' }}">
+                                        R$ {{ \App\Support\Money::format($accountBalances->sum('monthlyBalance')) }}
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        @endif
                     </table>
                 </div>
             </div>

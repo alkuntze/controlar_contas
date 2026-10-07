@@ -199,6 +199,35 @@ class DashboardTest extends TestCase
         $response->assertSeeInOrder(['BB-ALK', '2.000,00', '-1.700,00', 'R$ 300,00'], false);
     }
 
+    public function test_wallets_table_shows_a_total_row_summing_all_accounts(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $accountA = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $accountB = Account::create(['name' => 'BTG-ALK', 'type' => 'checking']);
+
+        Transaction::create([
+            'type' => 'income', 'account_id' => $accountA->id,
+            'description' => 'Salário', 'competency_date' => now()->startOfMonth(), 'amount' => 2000,
+        ]);
+        Transaction::create([
+            'type' => 'expense', 'account_id' => $accountA->id,
+            'description' => 'Aluguel', 'competency_date' => now()->startOfMonth(), 'amount' => 1700,
+            'paid_at' => now(),
+        ]);
+        Transaction::create([
+            'type' => 'income', 'account_id' => $accountB->id,
+            'description' => 'Freela', 'competency_date' => now()->startOfMonth(), 'amount' => 500,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        // Total: Entradas 2500,00 (2000+500), Saídas -1.700,00, Saldo 800,00.
+        $response->assertSeeInOrder(['Total', '2.500,00', '-1.700,00', 'R$ 800,00'], false);
+    }
+
     public function test_wallets_table_saldo_is_monthly_income_minus_expense_not_the_historical_balance(): void
     {
         $admin = User::factory()->create();

@@ -61,12 +61,12 @@
                             <td>{{ $transaction->competency_date->format('d/m/Y') }}</td>
                             <td>{{ $transaction->due_date?->format('d/m/Y') ?? '—' }}</td>
                             <td>{{ $transaction->paid_at?->format('d/m/Y') ?? '—' }}</td>
-                            <td>{{ $transaction->type === 'income' ? 'Entrada' : 'Saída' }}</td>
+                            <td>{{ $transaction->typeLabel() }}</td>
                             <td>{{ $transaction->description }}</td>
                             <td>{{ $transaction->person?->name ?? '—' }}</td>
-                            <td>{{ $transaction->account->name }}</td>
+                            <td>{{ $transaction->account->name }}{{ $transaction->type === 'transfer' ? ' -> '.$transaction->destinationAccount?->name : '' }}</td>
                             <td>{{ $transaction->category?->name ?? '—' }}</td>
-                            <td class="right {{ $transaction->type === 'income' ? 'amount-income' : 'amount-expense' }}">
+                            <td class="right {{ $transaction->amountColorClass() === 'text-green-700' ? 'amount-income' : ($transaction->amountColorClass() === 'text-red-700' ? 'amount-expense' : '') }}">
                                 {{ $transaction->formattedAmount() }}
                             </td>
                             <td>{{ $transaction->statusLabel() }}</td>
@@ -90,12 +90,12 @@
                         <td>{{ $transaction->competency_date->format('d/m/Y') }}</td>
                         <td>{{ $transaction->due_date?->format('d/m/Y') ?? '—' }}</td>
                         <td>{{ $transaction->paid_at?->format('d/m/Y') ?? '—' }}</td>
-                        <td>{{ $transaction->type === 'income' ? 'Entrada' : 'Saída' }}</td>
+                        <td>{{ $transaction->typeLabel() }}</td>
                         <td>{{ $transaction->description }}</td>
                         <td>{{ $transaction->person?->name ?? '—' }}</td>
-                        <td>{{ $transaction->account->name }}</td>
+                        <td>{{ $transaction->account->name }}{{ $transaction->type === 'transfer' ? ' -> '.$transaction->destinationAccount?->name : '' }}</td>
                         <td>{{ $transaction->category?->name ?? '—' }}</td>
-                        <td class="right {{ $transaction->type === 'income' ? 'amount-income' : 'amount-expense' }}">
+                        <td class="right {{ $transaction->amountColorClass() === 'text-green-700' ? 'amount-income' : ($transaction->amountColorClass() === 'text-red-700' ? 'amount-expense' : '') }}">
                             {{ $transaction->formattedAmount() }}
                         </td>
                         <td>{{ $transaction->statusLabel() }}</td>

@@ -13,6 +13,18 @@ class Transaction extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const TYPE_INCOME = 'income';
+
+    public const TYPE_EXPENSE = 'expense';
+
+    public const TYPE_TRANSFER = 'transfer';
+
+    public const TYPE_LABELS = [
+        self::TYPE_INCOME => 'Entrada',
+        self::TYPE_EXPENSE => 'Saída',
+        self::TYPE_TRANSFER => 'Movimentação de conta',
+    ];
+
     public const STATUS_PAID = 'paid';
 
     public const STATUS_RECEIVED = 'received';
@@ -21,11 +33,14 @@ class Transaction extends Model
 
     public const STATUS_PENDING = 'pending';
 
+    public const STATUS_TRANSFERRED = 'transferred';
+
     public const STATUS_LABELS = [
         self::STATUS_PAID => 'Pago',
         self::STATUS_RECEIVED => 'Recebido',
         self::STATUS_OVERDUE => 'Atrasado',
         self::STATUS_PENDING => 'Pendente',
+        self::STATUS_TRANSFERRED => 'Concluída',
     ];
 
     public const STATUS_BADGE_CLASSES = [
@@ -33,12 +48,14 @@ class Transaction extends Model
         self::STATUS_RECEIVED => 'bg-green-100 text-green-800',
         self::STATUS_OVERDUE => 'bg-red-100 text-red-800',
         self::STATUS_PENDING => 'bg-gray-100 text-gray-700',
+        self::STATUS_TRANSFERRED => 'bg-blue-100 text-blue-800',
     ];
 
     protected $fillable = [
         'type',
         'person_id',
         'account_id',
+        'destination_account_id',
         'category_id',
         'recurring_bill_id',
         'source_transaction_id',
@@ -72,6 +89,11 @@ class Transaction extends Model
         return $this->belongsTo(Account::class);
     }
 
+    public function destinationAccount(): BelongsTo
+    {
+        return $this->belongsTo(Account::class, 'destination_account_id');
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
@@ -94,8 +116,12 @@ class Transaction extends Model
 
     public function status(): string
     {
+        if ($this->type === self::TYPE_TRANSFER) {
+            return self::STATUS_TRANSFERRED;
+        }
+
         if ($this->paid_at !== null) {
-            return $this->type === 'income' ? self::STATUS_RECEIVED : self::STATUS_PAID;
+            return $this->type === self::TYPE_INCOME ? self::STATUS_RECEIVED : self::STATUS_PAID;
         }
 
         if ($this->due_date !== null && $this->due_date->isPast() && ! $this->due_date->isToday()) {
@@ -103,6 +129,11 @@ class Transaction extends Model
         }
 
         return self::STATUS_PENDING;
+    }
+
+    public function typeLabel(): string
+    {
+        return self::TYPE_LABELS[$this->type];
     }
 
     public function statusLabel(): string
@@ -121,11 +152,15 @@ class Transaction extends Model
      */
     public function formattedAmount(): string
     {
-        return ($this->type === 'expense' ? '-' : '').Money::format($this->amount);
+        return ($this->type === self::TYPE_EXPENSE ? '-' : '').Money::format($this->amount);
     }
 
     public function amountColorClass(): string
     {
-        return $this->type === 'expense' ? 'text-red-700' : 'text-green-700';
+        return match ($this->type) {
+            self::TYPE_EXPENSE => 'text-red-700',
+            self::TYPE_INCOME => 'text-green-700',
+            default => 'text-ink',
+        };
     }
 }

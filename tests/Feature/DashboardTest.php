@@ -233,6 +233,34 @@ class DashboardTest extends TestCase
         $response->assertSeeInOrder(['BB-ALK', '2.000,00', '-1.700,00', 'R$ 300,00'], false);
     }
 
+    public function test_account_transfer_moves_balance_between_accounts_without_changing_the_total(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $origin = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $destination = Account::create(['name' => 'NUBANK-ALK', 'type' => 'checking']);
+
+        Transaction::create([
+            'type' => 'income', 'account_id' => $origin->id,
+            'description' => 'Salário', 'competency_date' => now()->startOfMonth(), 'amount' => 5000,
+        ]);
+        Transaction::create([
+            'type' => 'transfer', 'account_id' => $origin->id, 'destination_account_id' => $destination->id,
+            'description' => 'Reforço de caixa', 'competency_date' => now()->startOfMonth(), 'amount' => 1500,
+            'paid_at' => now(),
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        // Saldo histórico por conta (gráfico "Saldo por conta"): BB-ALK = 5000 - 1500 = 3500,
+        // NUBANK-ALK = 1500. "Saldo total em contas" não muda: a soma continua 5000, porque
+        // a transferência só move dinheiro entre contas, não cria nem destrói patrimônio.
+        $response->assertSee("JSON.parse('[3500,1500]')", false);
+        $response->assertSee('5.000,00', false);
+    }
+
     public function test_expenses_by_person_and_account_balance_charts_format_axis_numbers(): void
     {
         $admin = User::factory()->create();

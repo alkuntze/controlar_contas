@@ -11,6 +11,7 @@
                     <option value="">Todos</option>
                     <option value="income">Entrada</option>
                     <option value="expense">Saída</option>
+                    <option value="transfer">Movimentação de conta</option>
                 </select>
             </div>
             <div>
@@ -21,6 +22,7 @@
                     <option value="received">Recebido</option>
                     <option value="overdue">Atrasado</option>
                     <option value="pending">Pendente</option>
+                    <option value="transferred">Concluída</option>
                 </select>
             </div>
             <div>

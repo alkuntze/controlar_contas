@@ -2,10 +2,15 @@
     <td class="whitespace-nowrap px-4 py-3">{{ $transaction->competency_date->format('m/Y') }}</td>
     <td class="whitespace-nowrap px-4 py-3">{{ $transaction->due_date?->format('d/m/Y') ?? '—' }}</td>
     <td class="whitespace-nowrap px-4 py-3">{{ $transaction->paid_at?->format('d/m/Y') ?? '—' }}</td>
-    <td class="px-4 py-3">{{ $transaction->type === 'income' ? 'Entrada' : 'Saída' }}</td>
+    <td class="px-4 py-3">{{ $transaction->typeLabel() }}</td>
     <td class="px-4 py-3">{{ $transaction->description }}</td>
     <td class="px-4 py-3">{{ $transaction->person?->name }}</td>
-    <td class="px-4 py-3">{{ $transaction->account->name }}</td>
+    <td class="px-4 py-3">
+        {{ $transaction->account->name }}
+        @if ($transaction->type === 'transfer')
+            <span class="text-ink-soft">&rarr; {{ $transaction->destinationAccount?->name }}</span>
+        @endif
+    </td>
     <td class="px-4 py-3">{{ $transaction->category?->name }}</td>
     <td class="whitespace-nowrap px-4 py-3">
         {{ $transaction->installment_number && $transaction->installment_total ? $transaction->installment_number . '/' . $transaction->installment_total : '—' }}

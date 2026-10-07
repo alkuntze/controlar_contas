@@ -55,14 +55,20 @@ class TransactionsExport implements FromArray, WithHeadings, WithStyles
 
     private function mapRow(Transaction $transaction): array
     {
+        $accountName = $transaction->account->name;
+
+        if ($transaction->type === 'transfer') {
+            $accountName .= ' -> '.$transaction->destinationAccount?->name;
+        }
+
         return [
             $transaction->competency_date->format('d/m/Y'),
             $transaction->due_date?->format('d/m/Y') ?? '—',
             $transaction->paid_at?->format('d/m/Y') ?? '—',
-            $transaction->type === 'income' ? 'Entrada' : 'Saída',
+            $transaction->typeLabel(),
             $transaction->description,
             $transaction->person?->name ?? '—',
-            $transaction->account->name,
+            $accountName,
             $transaction->category?->name ?? '—',
             ($transaction->type === 'expense' ? '-' : '').Money::format($transaction->amount),
             $transaction->statusLabel(),

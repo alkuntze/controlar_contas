@@ -184,7 +184,7 @@ class Index extends Component
 
     public function render()
     {
-        $query = Transaction::query()->with(['person', 'account', 'category']);
+        $query = Transaction::query()->with(['person', 'account', 'destinationAccount', 'category']);
 
         $this->applyFilters($query);
 
@@ -243,7 +243,7 @@ class Index extends Component
 
     private function filteredQuery(): Builder
     {
-        $query = Transaction::query()->with(['person', 'account', 'category']);
+        $query = Transaction::query()->with(['person', 'account', 'destinationAccount', 'category']);
 
         $this->applyFilters($query);
 
@@ -277,7 +277,11 @@ class Index extends Component
             ->map(fn ($transactions) => [
                 'category' => $transactions->first()->category,
                 'transactions' => $transactions,
-                'total' => $transactions->sum(fn (Transaction $t) => $t->type === 'expense' ? -$t->amount : $t->amount),
+                'total' => $transactions->sum(fn (Transaction $t) => match ($t->type) {
+                    'expense' => -$t->amount,
+                    'income' => $t->amount,
+                    default => 0,
+                }),
             ])
             ->sortBy(fn (array $group) => $group['category']?->name ?? 'zzzzz')
             ->values();
@@ -322,6 +326,7 @@ class Index extends Component
                 ->whereDate('due_date', '<', now()->toDateString()),
             Transaction::STATUS_PENDING => $query->whereNull('paid_at')
                 ->where(fn (Builder $q) => $q->whereNull('due_date')->orWhereDate('due_date', '>=', now()->toDateString())),
+            Transaction::STATUS_TRANSFERRED => $query->where('type', 'transfer'),
             default => null,
         };
     }

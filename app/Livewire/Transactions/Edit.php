@@ -23,6 +23,8 @@ class Edit extends Component
 
     public ?int $account_id = null;
 
+    public ?int $destination_account_id = null;
+
     public ?int $category_id = null;
 
     public string $description = '';
@@ -56,6 +58,7 @@ class Edit extends Component
         $this->type = $transaction->type;
         $this->person_id = $transaction->person_id;
         $this->account_id = $transaction->account_id;
+        $this->destination_account_id = $transaction->destination_account_id;
         $this->category_id = $transaction->category_id;
         $this->description = $transaction->description;
         $this->competency_date = optional($transaction->competency_date)->format('Y-m-d');
@@ -70,9 +73,19 @@ class Edit extends Component
     protected function rules(): array
     {
         return [
-            'type' => ['required', Rule::in(['income', 'expense'])],
+            'type' => ['required', Rule::in(['income', 'expense', 'transfer'])],
             'person_id' => ['nullable', 'exists:people,id'],
             'account_id' => ['required', 'exists:accounts,id'],
+            'destination_account_id' => [
+                Rule::requiredIf(fn () => $this->type === 'transfer'),
+                'nullable',
+                'exists:accounts,id',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($this->type === 'transfer' && $value && $this->account_id && (int) $value === (int) $this->account_id) {
+                        $fail('A conta de destino deve ser diferente da conta de origem.');
+                    }
+                },
+            ],
             'category_id' => ['nullable', 'exists:categories,id'],
             'description' => ['required', 'string', 'max:255'],
             'competency_date' => ['required', 'date'],
@@ -98,6 +111,13 @@ class Edit extends Component
                 'installment_number', 'installment_total', 'notes',
             ]),
             'amount' => Money::parse($this->amount),
+            ...($this->type === 'transfer' ? [
+                'destination_account_id' => $this->destination_account_id,
+                'category_id' => null,
+                'person_id' => null,
+                'due_date' => null,
+                'paid_at' => $this->competency_date,
+            ] : ['destination_account_id' => null]),
         ]);
 
         Audit::updated($this->transaction, $original);

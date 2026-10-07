@@ -38,6 +38,15 @@ class Account extends Model
         return $this->hasMany(Transaction::class);
     }
 
+    /**
+     * Movimentações de conta (type='transfer') em que esta conta é o destino
+     * — o dinheiro sai de outra conta (via transactions()) e entra aqui.
+     */
+    public function incomingTransfers(): HasMany
+    {
+        return $this->hasMany(Transaction::class, 'destination_account_id');
+    }
+
     public function recurringBills(): HasMany
     {
         return $this->hasMany(RecurringBill::class);

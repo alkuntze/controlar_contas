@@ -118,6 +118,8 @@ class Dashboard extends Component
             $accounts = Account::where('active', true)
                 ->withSum(['transactions as income_sum' => fn ($q) => $q->where('type', 'income')], 'amount')
                 ->withSum(['transactions as expense_sum' => fn ($q) => $q->where('type', 'expense')], 'amount')
+                ->withSum(['transactions as transfer_out_sum' => fn ($q) => $q->where('type', 'transfer')], 'amount')
+                ->withSum(['incomingTransfers as transfer_in_sum' => fn ($q) => $q->where('type', 'transfer')], 'amount')
                 ->orderBy('name')
                 ->get()
                 ->map(function ($account) use ($monthlyIncomeByAccount, $monthlyExpenseByAccount) {
@@ -126,12 +128,15 @@ class Dashboard extends Component
 
                     return [
                         'name' => $account->name,
-                        'balance' => (float) ($account->income_sum ?? 0) - (float) ($account->expense_sum ?? 0),
+                        // Saldo histórico: Entradas - Saídas + movimentações recebidas - movimentações enviadas.
+                        'balance' => (float) ($account->income_sum ?? 0) - (float) ($account->expense_sum ?? 0)
+                            + (float) ($account->transfer_in_sum ?? 0) - (float) ($account->transfer_out_sum ?? 0),
                         'monthlyIncome' => $monthlyIncome,
                         'monthlyExpense' => $monthlyExpense,
                         // Saldo da tabela "Carteiras" (título diz "do mês"): Entradas - Saídas
                         // do mês selecionado, diferente do saldo histórico acumulado ("balance",
                         // usado só no gráfico "Saldo por conta" e no card "Saldo total em contas").
+                        // Movimentações entre contas não contam aqui (são neutras no total do sistema).
                         'monthlyBalance' => $monthlyIncome - $monthlyExpense,
                     ];
                 });

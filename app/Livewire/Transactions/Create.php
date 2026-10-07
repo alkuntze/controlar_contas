@@ -26,6 +26,8 @@ class Create extends Component
 
     public ?int $account_id = null;
 
+    public ?int $destination_account_id = null;
+
     public ?int $category_id = null;
 
     public ?int $recurring_bill_id = null;
@@ -104,9 +106,19 @@ class Create extends Component
     protected function rules(): array
     {
         return [
-            'type' => ['required', Rule::in(['income', 'expense'])],
+            'type' => ['required', Rule::in(['income', 'expense', 'transfer'])],
             'person_id' => ['nullable', 'exists:people,id'],
             'account_id' => ['required', 'exists:accounts,id'],
+            'destination_account_id' => [
+                Rule::requiredIf(fn () => $this->type === 'transfer'),
+                'nullable',
+                'exists:accounts,id',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($this->type === 'transfer' && $value && $this->account_id && (int) $value === (int) $this->account_id) {
+                        $fail('A conta de destino deve ser diferente da conta de origem.');
+                    }
+                },
+            ],
             'category_id' => ['nullable', 'exists:categories,id'],
             'description' => ['required', 'string', 'max:255'],
             'competency_date' => ['required', 'date'],
@@ -204,6 +216,15 @@ class Create extends Component
                 'installment_number', 'installment_total', 'notes',
             ]),
             'amount' => Money::parse($this->amount),
+            // Movimentação entre contas não tem categoria/pessoa/vencimento e é
+            // considerada concluída no ato: paid_at = a própria competência.
+            ...($this->type === 'transfer' ? [
+                'destination_account_id' => $this->destination_account_id,
+                'category_id' => null,
+                'person_id' => null,
+                'due_date' => null,
+                'paid_at' => $this->competency_date,
+            ] : []),
         ]);
 
         Audit::created($transaction);

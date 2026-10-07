@@ -120,12 +120,21 @@ class Dashboard extends Component
                 ->withSum(['transactions as expense_sum' => fn ($q) => $q->where('type', 'expense')], 'amount')
                 ->orderBy('name')
                 ->get()
-                ->map(fn ($account) => [
-                    'name' => $account->name,
-                    'balance' => (float) ($account->income_sum ?? 0) - (float) ($account->expense_sum ?? 0),
-                    'monthlyIncome' => (float) ($monthlyIncomeByAccount[$account->id] ?? 0),
-                    'monthlyExpense' => (float) ($monthlyExpenseByAccount[$account->id] ?? 0),
-                ]);
+                ->map(function ($account) use ($monthlyIncomeByAccount, $monthlyExpenseByAccount) {
+                    $monthlyIncome = (float) ($monthlyIncomeByAccount[$account->id] ?? 0);
+                    $monthlyExpense = (float) ($monthlyExpenseByAccount[$account->id] ?? 0);
+
+                    return [
+                        'name' => $account->name,
+                        'balance' => (float) ($account->income_sum ?? 0) - (float) ($account->expense_sum ?? 0),
+                        'monthlyIncome' => $monthlyIncome,
+                        'monthlyExpense' => $monthlyExpense,
+                        // Saldo da tabela "Carteiras" (título diz "do mês"): Entradas - Saídas
+                        // do mês selecionado, diferente do saldo histórico acumulado ("balance",
+                        // usado só no gráfico "Saldo por conta" e no card "Saldo total em contas").
+                        'monthlyBalance' => $monthlyIncome - $monthlyExpense,
+                    ];
+                });
 
             $data['accountBalances'] = $accounts;
             $data['totalBalance'] = $accounts->sum('balance');

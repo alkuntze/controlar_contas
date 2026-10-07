@@ -199,6 +199,40 @@ class DashboardTest extends TestCase
         $response->assertSeeInOrder(['BB-ALK', '2.000,00', '-1.700,00', 'R$ 300,00'], false);
     }
 
+    public function test_wallets_table_saldo_is_monthly_income_minus_expense_not_the_historical_balance(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $category = Category::create(['name' => 'Aluguel']);
+
+        // Mês anterior: entrada grande que infla o saldo histórico acumulado da conta.
+        Transaction::create([
+            'type' => 'income', 'account_id' => $account->id, 'category_id' => $category->id,
+            'description' => 'Salário de setembro', 'competency_date' => now()->subMonth()->startOfMonth(), 'amount' => 10000,
+        ]);
+
+        // Mês atual: entradas e saídas menores.
+        Transaction::create([
+            'type' => 'income', 'account_id' => $account->id, 'category_id' => $category->id,
+            'description' => 'Salário', 'competency_date' => now()->startOfMonth(), 'amount' => 2000,
+        ]);
+        Transaction::create([
+            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
+            'description' => 'Aluguel', 'competency_date' => now()->startOfMonth(), 'amount' => 1700,
+            'paid_at' => now(),
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        // Saldo histórico acumulado seria 10000 + 2000 - 1700 = 10.300,00 (ainda aparece
+        // no card "Saldo total em contas" e no gráfico "Saldo por conta"), mas o Saldo
+        // da tabela Carteiras deve ser só Entradas do mês - Saídas do mês = 300,00.
+        $response->assertSeeInOrder(['BB-ALK', '2.000,00', '-1.700,00', 'R$ 300,00'], false);
+    }
+
     public function test_expenses_by_person_and_account_balance_charts_format_axis_numbers(): void
     {
         $admin = User::factory()->create();

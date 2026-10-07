@@ -74,8 +74,8 @@
                                     <td class="py-2 text-right {{ $account['monthlyExpense'] > 0 ? 'text-red-700' : 'text-ink-soft' }}">
                                         {{ $account['monthlyExpense'] > 0 ? '-'.\App\Support\Money::format($account['monthlyExpense']) : '0,00' }}
                                     </td>
-                                    <td class="py-2 text-right font-medium {{ $account['balance'] >= 0 ? 'text-ink' : 'text-red-700' }}">
-                                        R$ {{ \App\Support\Money::format($account['balance']) }}
+                                    <td class="py-2 text-right font-medium {{ $account['monthlyBalance'] >= 0 ? 'text-ink' : 'text-red-700' }}">
+                                        R$ {{ \App\Support\Money::format($account['monthlyBalance']) }}
                                     </td>
                                 </tr>
                             @empty

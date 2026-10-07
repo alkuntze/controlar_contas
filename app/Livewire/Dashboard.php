@@ -115,6 +115,21 @@ class Dashboard extends Component
                 ->groupBy('account_id')
                 ->map(fn ($group) => (float) $group->sum('amount'));
 
+            // Movimentações do mês: entram na Entradas/Saídas de cada CONTA (senão o
+            // valor "desaparece" da carteira que recebeu/enviou), mas não nos totais
+            // globais de Entradas/Saídas do sistema (esses continuam só income/expense,
+            // calculados acima em $income/$expense) — transferência não é receita nem
+            // despesa real, só redistribui dinheiro entre contas.
+            $monthlyTransferOutByAccount = $currentMonthTransactions
+                ->where('type', 'transfer')
+                ->groupBy('account_id')
+                ->map(fn ($group) => (float) $group->sum('amount'));
+
+            $monthlyTransferInByAccount = $currentMonthTransactions
+                ->where('type', 'transfer')
+                ->groupBy('destination_account_id')
+                ->map(fn ($group) => (float) $group->sum('amount'));
+
             $accounts = Account::where('active', true)
                 ->withSum(['transactions as income_sum' => fn ($q) => $q->where('type', 'income')], 'amount')
                 ->withSum(['transactions as expense_sum' => fn ($q) => $q->where('type', 'expense')], 'amount')
@@ -122,21 +137,24 @@ class Dashboard extends Component
                 ->withSum(['incomingTransfers as transfer_in_sum' => fn ($q) => $q->where('type', 'transfer')], 'amount')
                 ->orderBy('name')
                 ->get()
-                ->map(function ($account) use ($monthlyIncomeByAccount, $monthlyExpenseByAccount) {
-                    $monthlyIncome = (float) ($monthlyIncomeByAccount[$account->id] ?? 0);
-                    $monthlyExpense = (float) ($monthlyExpenseByAccount[$account->id] ?? 0);
+                ->map(function ($account) use ($monthlyIncomeByAccount, $monthlyExpenseByAccount, $monthlyTransferInByAccount, $monthlyTransferOutByAccount) {
+                    $monthlyIncome = (float) ($monthlyIncomeByAccount[$account->id] ?? 0)
+                        + (float) ($monthlyTransferInByAccount[$account->id] ?? 0);
+                    $monthlyExpense = (float) ($monthlyExpenseByAccount[$account->id] ?? 0)
+                        + (float) ($monthlyTransferOutByAccount[$account->id] ?? 0);
 
                     return [
                         'name' => $account->name,
                         // Saldo histórico: Entradas - Saídas + movimentações recebidas - movimentações enviadas.
                         'balance' => (float) ($account->income_sum ?? 0) - (float) ($account->expense_sum ?? 0)
                             + (float) ($account->transfer_in_sum ?? 0) - (float) ($account->transfer_out_sum ?? 0),
+                        // Entradas/Saídas da tabela "Carteiras": já incluem movimentações
+                        // recebidas/enviadas por ESSA conta no mês (ver comentário acima).
                         'monthlyIncome' => $monthlyIncome,
                         'monthlyExpense' => $monthlyExpense,
                         // Saldo da tabela "Carteiras" (título diz "do mês"): Entradas - Saídas
                         // do mês selecionado, diferente do saldo histórico acumulado ("balance",
                         // usado só no gráfico "Saldo por conta" e no card "Saldo total em contas").
-                        // Movimentações entre contas não contam aqui (são neutras no total do sistema).
                         'monthlyBalance' => $monthlyIncome - $monthlyExpense,
                     ];
                 });

@@ -261,6 +261,29 @@ class DashboardTest extends TestCase
         $response->assertSee('5.000,00', false);
     }
 
+    public function test_wallets_table_entradas_saidas_reflect_account_transfers(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+
+        $origin = Account::create(['name' => 'BTG-ALK', 'type' => 'checking']);
+        $destination = Account::create(['name' => 'SANTANDER', 'type' => 'checking']);
+
+        Transaction::create([
+            'type' => 'transfer', 'account_id' => $origin->id, 'destination_account_id' => $destination->id,
+            'description' => 'Ajuste de saldo', 'competency_date' => now()->startOfMonth(), 'amount' => 1200,
+            'paid_at' => now(),
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        // BTG-ALK: Saídas inclui a transferência enviada (-1.200,00), Saldo -1.200,00.
+        // SANTANDER: Entradas inclui a transferência recebida (1.200,00), Saldo 1.200,00.
+        $response->assertSeeInOrder(['BTG-ALK', '0,00', '-1.200,00', 'R$ -1.200,00'], false);
+        $response->assertSeeInOrder(['SANTANDER', '1.200,00', '0,00', 'R$ 1.200,00'], false);
+    }
+
     public function test_expenses_by_person_and_account_balance_charts_format_axis_numbers(): void
     {
         $admin = User::factory()->create();

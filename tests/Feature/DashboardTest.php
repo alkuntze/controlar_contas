@@ -311,6 +311,10 @@ class DashboardTest extends TestCase
         // SANTANDER: Entradas inclui a transferência recebida (1.200,00), Saldo 1.200,00.
         $response->assertSeeInOrder(['BTG-ALK', '0,00', '-1.200,00', 'R$ -1.200,00'], false);
         $response->assertSeeInOrder(['SANTANDER', '1.200,00', '0,00', 'R$ 1.200,00'], false);
+        // A linha Total NÃO deve contar a transferência (sem ela não houve nenhuma
+        // entrada/saída real no sistema, só dinheiro mudando de conta): Entradas e
+        // Saídas do Total ficam zeradas, não "1.200,00"/"-1.200,00".
+        $response->assertSeeInOrder(['Total', '0,00', '0,00', 'R$ 0,00'], false);
     }
 
     public function test_expenses_by_person_and_account_balance_charts_format_axis_numbers(): void

@@ -84,25 +84,21 @@ export function AppSidebar() {
             title: 'Usuários',
             href: usersIndex(),
             icon: UserCog,
-            livewire: true,
         }),
         ...item(p.vePapeis, {
             title: 'Papéis',
             href: rolesIndex(),
             icon: ShieldCheck,
-            livewire: true,
         }),
         ...item(p.vePermissoes, {
             title: 'Permissões',
             href: permissionsIndex(),
             icon: KeyRound,
-            livewire: true,
         }),
         ...item(p.veAuditoria, {
             title: 'Auditoria',
             href: auditLogsIndex(),
             icon: ScrollText,
-            livewire: true,
         }),
     ];
 

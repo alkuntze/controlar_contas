@@ -1,23 +1,17 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\RecurringBillController;
-use App\Livewire\AuditLogs\Index as AuditLogsIndex;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\UserController;
 use App\Livewire\Dashboard;
-use App\Livewire\Permissions\Create as PermissionsCreate;
-use App\Livewire\Permissions\Edit as PermissionsEdit;
-use App\Livewire\Permissions\Index as PermissionsIndex;
-use App\Livewire\Roles\Create as RolesCreate;
-use App\Livewire\Roles\Edit as RolesEdit;
-use App\Livewire\Roles\Index as RolesIndex;
 use App\Livewire\Transactions\Create as TransactionsCreate;
 use App\Livewire\Transactions\Edit as TransactionsEdit;
 use App\Livewire\Transactions\Index as TransactionsIndex;
-use App\Livewire\Users\Create as UsersCreate;
-use App\Livewire\Users\Edit as UsersEdit;
-use App\Livewire\Users\Index as UsersIndex;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('dashboard'));
@@ -61,23 +55,26 @@ Route::middleware('auth')->group(function () {
         Route::get('{transaction}/edit', TransactionsEdit::class)->middleware('can:update_transactions')->name('edit');
     });
 
-    Route::prefix('users')->name('users.')->group(function () {
-        Route::get('/', UsersIndex::class)->middleware('can:view_any_users')->name('index');
-        Route::get('create', UsersCreate::class)->middleware('can:create_users')->name('create');
-        Route::get('{user}/edit', UsersEdit::class)->middleware('can:update_users')->name('edit');
+    Route::prefix('users')->name('users.')->controller(UserController::class)->group(function () {
+        Route::get('/', 'index')->middleware('can:view_any_users')->name('index');
+        Route::post('/', 'store')->middleware('can:create_users')->name('store');
+        Route::put('{user}', 'update')->middleware('can:update_users')->name('update');
+        Route::delete('{user}', 'destroy')->middleware('can:delete_users')->name('destroy');
     });
 
-    Route::prefix('roles')->name('roles.')->group(function () {
-        Route::get('/', RolesIndex::class)->middleware('can:view_any_roles')->name('index');
-        Route::get('create', RolesCreate::class)->middleware('can:create_roles')->name('create');
-        Route::get('{role}/edit', RolesEdit::class)->middleware('can:update_roles')->name('edit');
+    Route::prefix('roles')->name('roles.')->controller(RoleController::class)->group(function () {
+        Route::get('/', 'index')->middleware('can:view_any_roles')->name('index');
+        Route::post('/', 'store')->middleware('can:create_roles')->name('store');
+        Route::put('{role}', 'update')->middleware('can:update_roles')->name('update');
+        Route::delete('{role}', 'destroy')->middleware('can:delete_roles')->name('destroy');
     });
 
-    Route::prefix('permissions')->name('permissions.')->group(function () {
-        Route::get('/', PermissionsIndex::class)->middleware('can:view_any_permissions')->name('index');
-        Route::get('create', PermissionsCreate::class)->middleware('can:create_permissions')->name('create');
-        Route::get('{permission}/edit', PermissionsEdit::class)->middleware('can:update_permissions')->name('edit');
+    Route::prefix('permissions')->name('permissions.')->controller(PermissionController::class)->group(function () {
+        Route::get('/', 'index')->middleware('can:view_any_permissions')->name('index');
+        Route::post('/', 'store')->middleware('can:create_permissions')->name('store');
+        Route::put('{permission}', 'update')->middleware('can:update_permissions')->name('update');
+        Route::delete('{permission}', 'destroy')->middleware('can:delete_permissions')->name('destroy');
     });
 
-    Route::get('audit-logs', AuditLogsIndex::class)->middleware('can:view_any_audit_logs')->name('audit-logs.index');
+    Route::get('audit-logs', [AuditLogController::class, 'index'])->middleware('can:view_any_audit_logs')->name('audit-logs.index');
 });

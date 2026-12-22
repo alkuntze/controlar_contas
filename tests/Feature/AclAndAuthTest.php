@@ -86,13 +86,13 @@ class AclAndAuthTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
 
-        $this->actingAs($admin)->get(route('users.index'))
+        $this->actingAs($admin)->get(route('transactions.index'))
             ->assertOk()
-            ->assertSee('Usuários');
+            ->assertSee('Lançamentos');
 
-        $this->actingAs($admin)->get(route('users.create'))
+        $this->actingAs($admin)->get(route('transactions.create'))
             ->assertOk()
-            ->assertSeeInOrder(['Usuários', 'Novo usuário']);
+            ->assertSeeInOrder(['Lançamentos', 'Novo lançamento']);
     }
 
     public function test_validation_errors_are_shown_in_portuguese(): void
@@ -110,7 +110,7 @@ class AclAndAuthTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
 
-        $response = $this->actingAs($admin)->get(route('users.index'));
+        $response = $this->actingAs($admin)->get(route('transactions.index'));
 
         $response->assertOk();
         $response->assertSee('border-gold text-white', false);
@@ -121,7 +121,7 @@ class AclAndAuthTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
 
-        $response = $this->actingAs($admin)->get(route('users.index'));
+        $response = $this->actingAs($admin)->get(route('transactions.index'));
 
         $response->assertOk();
         $response->assertSeeInOrder(['href="'.route('dashboard').'"', 'Dashboard'], false);
@@ -132,9 +132,16 @@ class AclAndAuthTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
 
-        User::factory()->count(20)->create();
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
 
-        $response = $this->actingAs($admin)->get(route('users.index'));
+        foreach (range(1, 25) as $i) {
+            Transaction::create([
+                'type' => 'expense', 'account_id' => $account->id, 'description' => "Conta {$i}",
+                'competency_date' => now(), 'amount' => 10,
+            ]);
+        }
+
+        $response = $this->actingAs($admin)->get(route('transactions.index'));
 
         $response->assertOk();
         $response->assertSee('Mostrando');

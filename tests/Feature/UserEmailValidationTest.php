@@ -2,12 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Users\Create;
-use App\Livewire\Users\Edit;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class UserEmailValidationTest extends TestCase
@@ -31,26 +28,18 @@ class UserEmailValidationTest extends TestCase
 
     public function test_creating_a_user_rejects_email_without_a_valid_domain(): void
     {
-        Livewire::actingAs($this->admin())
-            ->test(Create::class)
-            ->set('name', 'Michael Jackson')
-            ->set('email', 'mj@teste')
-            ->set('password', 'password123')
-            ->call('save')
-            ->assertHasErrors(['email']);
+        $this->actingAs($this->admin())
+            ->post(route('users.store'), ['name' => 'Michael Jackson', 'email' => 'mj@teste', 'password' => 'password123'])
+            ->assertSessionHasErrors(['email']);
 
         $this->assertDatabaseMissing('users', ['email' => 'mj@teste']);
     }
 
     public function test_creating_a_user_accepts_a_valid_email(): void
     {
-        Livewire::actingAs($this->admin())
-            ->test(Create::class)
-            ->set('name', 'Michael Jackson')
-            ->set('email', 'mj@example.com')
-            ->set('password', 'password123')
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->actingAs($this->admin())
+            ->post(route('users.store'), ['name' => 'Michael Jackson', 'email' => 'mj@example.com', 'password' => 'password123'])
+            ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('users', ['email' => 'mj@example.com']);
     }
@@ -59,11 +48,9 @@ class UserEmailValidationTest extends TestCase
     {
         $user = User::factory()->create(['email' => 'valid@example.com']);
 
-        Livewire::actingAs($this->admin())
-            ->test(Edit::class, ['user' => $user])
-            ->set('email', 'mj@teste')
-            ->call('save')
-            ->assertHasErrors(['email']);
+        $this->actingAs($this->admin())
+            ->put(route('users.update', $user), ['name' => $user->name, 'email' => 'mj@teste'])
+            ->assertSessionHasErrors(['email']);
 
         $this->assertDatabaseHas('users', ['id' => $user->id, 'email' => 'valid@example.com']);
     }

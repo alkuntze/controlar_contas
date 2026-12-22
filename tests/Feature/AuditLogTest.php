@@ -2,15 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\AuditLogs\Index as AuditLogsIndex;
-use App\Livewire\Users\Create;
 use App\Models\Account;
 use App\Models\AuditLog;
 use App\Models\Person;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class AuditLogTest extends TestCase
@@ -94,12 +92,11 @@ class AuditLogTest extends TestCase
     {
         $admin = $this->admin();
 
-        Livewire::actingAs($admin)
-            ->test(Create::class)
-            ->set('name', 'Novo Usuário')
-            ->set('email', 'novo@example.com')
-            ->set('password', 'super-secret-password')
-            ->call('save');
+        $this->actingAs($admin)->post(route('users.store'), [
+            'name' => 'Novo Usuário',
+            'email' => 'novo@example.com',
+            'password' => 'super-secret-password',
+        ])->assertSessionHasNoErrors();
 
         $log = AuditLog::where('event', 'created')->where('description', 'like', '%Novo Usuário%')->first();
 
@@ -125,15 +122,16 @@ class AuditLogTest extends TestCase
         AuditLog::create(['event' => 'login', 'description' => 'Login realizado com sucesso.', 'user_id' => $admin->id, 'created_at' => now()]);
         AuditLog::create(['event' => 'deleted', 'description' => 'Conta "BB-ALK" excluída.', 'user_id' => $admin->id, 'created_at' => now()]);
 
-        $component = Livewire::actingAs($admin)->test(AuditLogsIndex::class);
+        $total = fn (array $filtros) => $this->actingAs($admin)
+            ->get(route('audit-logs.index', $filtros))
+            ->assertInertia(fn (Assert $page) => $page->component('audit-logs/index'))
+            ->viewData('page')['props']['registros']['total'];
 
-        $this->assertCount(2, $component->viewData('logs'));
-
-        $component->set('filterEvent', 'deleted');
-        $this->assertCount(1, $component->viewData('logs'));
-        $this->assertSame('deleted', $component->viewData('logs')->first()->event);
-
-        $component->set('filterEvent', '')->set('search', 'BB-ALK');
-        $this->assertCount(1, $component->viewData('logs'));
+        $this->assertSame(2, $total([]));
+        $this->assertSame(1, $total(['evento' => 'deleted']));
+        $this->assertSame(1, $total(['busca' => 'BB-ALK']));
+        $this->assertSame(0, $total(['evento' => 'login', 'busca' => 'BB-ALK']));
+        $this->assertSame(2, $total(['usuario' => (string) $admin->id, 'data' => now()->format('Y-m-d')]));
+        $this->assertSame(0, $total(['data' => now()->subDay()->format('Y-m-d')]));
     }
 }

@@ -53,3 +53,15 @@ Personal/family finance app (pt-BR UI): Lançamentos (income/expense/transfer), 
   - guias de uso em pt-BR para a família (`guia-*.md`);
   - referência técnica: `modelo-de-dados.md` e `implantacao.md` (deploy, backup, rollback, acesso pelo celular).
 - Ao mudar uma tela, regra de negócio, tabela ou o processo de deploy, atualize o documento correspondente no mesmo commit. Os guias usam os mesmos nomes de botões e campos da tela. O agente `documentador` faz essa conferência ao fechar cada versão.
+
+## Visual e UX
+
+- A identidade visual e as regras de UX/UI estão no agente `web-designer` (`.claude/agents/web-designer.md`): shadcn/ui new-york, acento esmeralda, cores fixas de dinheiro, mobile first, claro e escuro.
+- Chame o `web-designer` sempre que uma tela for criada ou alterada, antes do commit, e quando o usuário pedir uma revisão de visual, um layout, um logo, ícones, imagens ou outra peça da identidade. Ele revisa, corrige e roda as checagens do front, mas não faz commit.
+- Na criação, ele apresenta 2 ou 3 direções com mockups e capturas de tela, feitas com o Chrome sem janela. Mudança de identidade (logo, cores, tipografia, layout de uma tela inteira) só é aplicada depois que o usuário escolher.
+- Onde ficam as peças:
+  - fontes da marca em `design/marca/`;
+  - propostas em `design/propostas/`;
+  - arquivos servidos (favicon e ícones) em `public/`;
+  - guia em `docs/identidade-visual.md`.
+

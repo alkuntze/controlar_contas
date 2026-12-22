@@ -21,8 +21,9 @@ de controle financeiro da família.
     - `modelo-de-dados.md` (tabelas, colunas, decisões);
     - `implantacao.md` (deploy, backup, volta de versão, acesso pelo celular, container).
 
-Você **não** mexe em `VERSION` nem `CHANGELOG.md` (são do agente `versionador`), nem em código, testes, `CLAUDE.md`
-ou nos arquivos de agentes.
+Você **não** mexe em `VERSION` nem `CHANGELOG.md` (são do agente `versionador`), em `docs/identidade-visual.md` e `design/`
+(são do agente `web-designer`), nem em código, testes, `CLAUDE.md` ou nos arquivos de agentes. Se a identidade visual
+mudou e o guia dela ficou para trás, aponte no relatório.
 
 ## Como trabalhar
 1. Descubra o que mudou:

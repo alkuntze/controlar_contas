@@ -2,161 +2,83 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Transactions\Index;
 use App\Models\Account;
 use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
 use Tests\TestCase;
 
+/** "Pagar": registra o pagamento de uma saída (valor, conta e data). */
 class TransactionPayTest extends TestCase
 {
     use RefreshDatabase;
+
+    private User $admin;
+
+    private Account $conta;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(RolesAndPermissionsSeeder::class);
+        $this->admin = User::factory()->create();
+        $this->admin->assignRole('Administrador');
+        $this->conta = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
     }
 
-    private function admin(): User
+    private function saida(): Transaction
     {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-
-        return $admin;
-    }
-
-    public function test_pay_button_only_shows_for_unpaid_transactions(): void
-    {
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-
-        $unpaid = Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'description' => 'Água',
-            'competency_date' => now(), 'amount' => 100,
-        ]);
-
-        Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'description' => 'Luz',
-            'competency_date' => now(), 'amount' => 100, 'paid_at' => now(),
-        ]);
-
-        $response = $this->actingAs($this->admin())->get(route('transactions.index'));
-
-        $response->assertOk();
-        $response->assertSeeInOrder(['wire:click="openPay('.$unpaid->id.')"'], false);
-    }
-
-    public function test_opening_pay_modal_prefills_amount_and_todays_date(): void
-    {
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $transaction = Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'description' => 'Água',
+        return Transaction::create([
+            'type' => 'expense', 'account_id' => $this->conta->id, 'description' => 'Água',
             'competency_date' => now(), 'amount' => 87.60,
         ]);
-
-        Livewire::actingAs($this->admin())
-            ->test(Index::class)
-            ->call('openPay', $transaction->id)
-            ->assertSet('payAmount', '87,60')
-            ->assertSet('payPaidAt', now()->format('Y-m-d'))
-            ->assertSet('payingId', $transaction->id)
-            ->assertSet('payAccountId', $account->id);
     }
 
-    public function test_confirming_payment_can_change_the_account(): void
+    public function test_confirming_payment_updates_amount_paid_at_and_account_and_audits(): void
     {
-        $original = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $other = Account::create(['name' => 'ALELO', 'type' => 'meal_voucher']);
+        $outra = Account::create(['name' => 'ALELO', 'type' => 'meal_voucher']);
+        $lancamento = $this->saida();
 
-        $transaction = Transaction::create([
-            'type' => 'expense', 'account_id' => $original->id, 'description' => 'Água',
-            'competency_date' => now(), 'amount' => 87.60,
-        ]);
-
-        Livewire::actingAs($this->admin())
-            ->test(Index::class)
-            ->call('openPay', $transaction->id)
-            ->set('payAccountId', $other->id)
-            ->call('confirmPay')
-            ->assertHasNoErrors();
+        $this->actingAs($this->admin)
+            ->post(route('transactions.pay', $lancamento), ['amount' => '90,00', 'paid_at' => '2026-09-10', 'account_id' => $outra->id])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('sucesso', 'Pagamento registrado com sucesso.');
 
         $this->assertDatabaseHas('transactions', [
-            'id' => $transaction->id,
-            'account_id' => $other->id,
+            'id' => $lancamento->id, 'amount' => 90, 'paid_at' => '2026-09-10 00:00:00', 'account_id' => $outra->id,
         ]);
+        $this->assertDatabaseHas('audit_logs', ['event' => 'updated', 'description' => 'Pagamento registrado para "Água".']);
     }
 
-    public function test_confirming_payment_updates_amount_and_paid_at(): void
+    public function test_payment_requires_amount_date_and_account(): void
     {
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $transaction = Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'description' => 'Água',
-            'competency_date' => now(), 'amount' => 87.60,
-        ]);
-
-        Livewire::actingAs($this->admin())
-            ->test(Index::class)
-            ->call('openPay', $transaction->id)
-            ->set('payAmount', '90,00')
-            ->set('payPaidAt', '2026-09-10')
-            ->call('confirmPay')
-            ->assertHasNoErrors()
-            ->assertSet('payingId', null)
-            ->assertDispatched('toast', message: 'Pagamento registrado com sucesso.', icon: 'success');
-
-        $this->assertDatabaseHas('transactions', [
-            'id' => $transaction->id,
-            'amount' => 90,
-            'paid_at' => '2026-09-10 00:00:00',
-        ]);
+        $this->actingAs($this->admin)
+            ->post(route('transactions.pay', $this->saida()), ['amount' => '90', 'paid_at' => '', 'account_id' => ''])
+            ->assertSessionHasErrors(['amount', 'paid_at', 'account_id']);
     }
 
-    public function test_pay_button_never_shows_for_income_transactions(): void
+    public function test_paying_an_income_is_forbidden(): void
     {
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-
-        $income = Transaction::create([
-            'type' => 'income', 'account_id' => $account->id, 'description' => 'Salário',
+        $entrada = Transaction::create([
+            'type' => 'income', 'account_id' => $this->conta->id, 'description' => 'Salário',
             'competency_date' => now(), 'amount' => 1000,
         ]);
 
-        $response = $this->actingAs($this->admin())->get(route('transactions.index'));
-
-        $response->assertOk();
-        $response->assertDontSee('wire:click="openPay('.$income->id.')"', false);
-    }
-
-    public function test_opening_pay_for_an_income_transaction_is_forbidden(): void
-    {
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $income = Transaction::create([
-            'type' => 'income', 'account_id' => $account->id, 'description' => 'Salário',
-            'competency_date' => now(), 'amount' => 1000,
-        ]);
-
-        Livewire::actingAs($this->admin())
-            ->test(Index::class)
-            ->call('openPay', $income->id)
+        $this->actingAs($this->admin)
+            ->post(route('transactions.pay', $entrada), ['amount' => '1.000,00', 'paid_at' => '2026-09-10', 'account_id' => $this->conta->id])
             ->assertForbidden();
+
+        $this->assertNull($entrada->fresh()->paid_at);
     }
 
-    public function test_usuario_without_update_permission_cannot_confirm_payment(): void
+    public function test_user_without_update_permission_cannot_pay(): void
     {
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $transaction = Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'description' => 'Água',
-            'competency_date' => now(), 'amount' => 87.60,
-        ]);
+        $lancamento = $this->saida();
 
-        $user = User::factory()->create();
-
-        Livewire::actingAs($user)
-            ->test(Index::class)
-            ->call('openPay', $transaction->id)
+        $this->actingAs(User::factory()->create())
+            ->post(route('transactions.pay', $lancamento), ['amount' => '90,00', 'paid_at' => '2026-09-10', 'account_id' => $this->conta->id])
             ->assertForbidden();
     }
 }

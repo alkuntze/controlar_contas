@@ -2,160 +2,99 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Transactions\Create as TransactionsCreate;
-use App\Livewire\Transactions\Edit as TransactionsEdit;
-use App\Livewire\Transactions\Index as TransactionsIndex;
 use App\Models\Account;
+use App\Models\Category;
+use App\Models\Person;
 use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
 use Tests\TestCase;
 
+/** Movimentação de conta (type = transfer): tira de uma conta e coloca em outra. */
 class TransactionAccountTransferTest extends TestCase
 {
     use RefreshDatabase;
+
+    private User $admin;
+
+    private Account $origem;
+
+    private Account $destino;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(RolesAndPermissionsSeeder::class);
+        $this->admin = User::factory()->create();
+        $this->admin->assignRole('Administrador');
+        $this->origem = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $this->destino = Account::create(['name' => 'NUBANK-ALK', 'type' => 'checking']);
     }
 
-    private function admin(): User
+    private function dados(array $extra = []): array
     {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-
-        return $admin;
+        return [
+            'type' => 'transfer', 'description' => 'Reforço de caixa', 'account_id' => $this->origem->id,
+            'destination_account_id' => $this->destino->id, 'amount' => '300,00', 'competency_date' => '2026-12-05',
+            ...$extra,
+        ];
     }
 
-    public function test_creating_a_transfer_moves_the_amount_between_accounts(): void
+    public function test_creating_a_transfer_clears_category_person_due_date_and_is_concluded(): void
     {
-        $origin = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $destination = Account::create(['name' => 'NUBANK-ALK', 'type' => 'checking']);
+        $categoria = Category::create(['name' => 'Casa']);
+        $pessoa = Person::create(['name' => 'Alessandro']);
 
-        Livewire::actingAs($this->admin())
-            ->test(TransactionsCreate::class)
-            ->set('type', 'transfer')
-            ->set('description', 'Reforço de caixa')
-            ->set('account_id', $origin->id)
-            ->set('destination_account_id', $destination->id)
-            ->set('amount', '300,00')
-            ->set('competency_date', now()->format('Y-m-d'))
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->actingAs($this->admin)
+            ->post(route('transactions.store'), $this->dados([
+                'category_id' => $categoria->id, 'person_id' => $pessoa->id, 'due_date' => '2026-12-10',
+                // Dízimo não se aplica a movimentação.
+                'wants_tithe' => '1',
+            ]))
+            ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('transactions', [
-            'type' => 'transfer',
-            'account_id' => $origin->id,
-            'destination_account_id' => $destination->id,
-            'amount' => 300,
-            'category_id' => null,
-            'person_id' => null,
-        ]);
-
-        $transfer = Transaction::where('type', 'transfer')->firstOrFail();
-        $this->assertNotNull($transfer->paid_at);
+        $transferencia = Transaction::sole();
+        $this->assertSame('transfer', $transferencia->type);
+        $this->assertSame($this->destino->id, $transferencia->destination_account_id);
+        $this->assertSame(300.0, (float) $transferencia->amount);
+        $this->assertNull($transferencia->category_id);
+        $this->assertNull($transferencia->person_id);
+        $this->assertNull($transferencia->due_date);
+        $this->assertSame('2026-12-05', $transferencia->paid_at->format('Y-m-d'));
     }
 
-    public function test_destination_account_must_differ_from_origin(): void
+    public function test_destination_is_required_and_must_differ_from_origin(): void
     {
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $this->actingAs($this->admin)
+            ->post(route('transactions.store'), $this->dados(['destination_account_id' => $this->origem->id]))
+            ->assertSessionHasErrors(['destination_account_id' => 'A conta de destino deve ser diferente da conta de origem.']);
 
-        Livewire::actingAs($this->admin())
-            ->test(TransactionsCreate::class)
-            ->set('type', 'transfer')
-            ->set('description', 'Reforço de caixa')
-            ->set('account_id', $account->id)
-            ->set('destination_account_id', $account->id)
-            ->set('amount', '300,00')
-            ->set('competency_date', now()->format('Y-m-d'))
-            ->call('save')
-            ->assertHasErrors(['destination_account_id']);
+        $this->actingAs($this->admin)
+            ->post(route('transactions.store'), $this->dados(['destination_account_id' => '']))
+            ->assertSessionHasErrors(['destination_account_id']);
 
-        $this->assertDatabaseMissing('transactions', ['type' => 'transfer']);
+        $this->assertSame(0, Transaction::count());
     }
 
-    public function test_destination_account_is_required_for_transfers(): void
+    public function test_editing_into_a_transfer_and_back_updates_the_destination_account(): void
     {
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-
-        Livewire::actingAs($this->admin())
-            ->test(TransactionsCreate::class)
-            ->set('type', 'transfer')
-            ->set('description', 'Reforço de caixa')
-            ->set('account_id', $account->id)
-            ->set('amount', '300,00')
-            ->set('competency_date', now()->format('Y-m-d'))
-            ->call('save')
-            ->assertHasErrors(['destination_account_id']);
-    }
-
-    public function test_transfers_are_excluded_from_entradas_e_saidas_totals(): void
-    {
-        $origin = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $destination = Account::create(['name' => 'NUBANK-ALK', 'type' => 'checking']);
-
-        Transaction::create([
-            'type' => 'income', 'account_id' => $origin->id,
-            'description' => 'Salário', 'competency_date' => now(), 'amount' => 5000,
-        ]);
-        Transaction::create([
-            'type' => 'transfer', 'account_id' => $origin->id, 'destination_account_id' => $destination->id,
-            'description' => 'Reforço de caixa', 'competency_date' => now(), 'amount' => 1000,
-            'paid_at' => now(),
-        ]);
-
-        $component = Livewire::actingAs($this->admin())->test(TransactionsIndex::class);
-
-        $this->assertSame(5000.0, $component->viewData('income'));
-        $this->assertSame(0.0, $component->viewData('expense'));
-    }
-
-    public function test_transfer_shows_transferred_status_and_origin_destination_in_listing(): void
-    {
-        $origin = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $destination = Account::create(['name' => 'NUBANK-ALK', 'type' => 'checking']);
-
-        Transaction::create([
-            'type' => 'transfer', 'account_id' => $origin->id, 'destination_account_id' => $destination->id,
-            'description' => 'Reforço de caixa', 'competency_date' => now(), 'amount' => 1000,
-            'paid_at' => now(),
-        ]);
-
-        $response = $this->actingAs($this->admin())->get(route('transactions.index'));
-
-        $response->assertOk();
-        $response->assertSee('Movimentação de conta');
-        $response->assertSee('Concluída');
-        $response->assertSee('BB-ALK');
-        $response->assertSee('NUBANK-ALK');
-    }
-
-    public function test_editing_a_transaction_to_transfer_type_updates_destination_account(): void
-    {
-        $origin = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $destination = Account::create(['name' => 'NUBANK-ALK', 'type' => 'checking']);
-
-        $transaction = Transaction::create([
-            'type' => 'expense', 'account_id' => $origin->id,
+        $lancamento = Transaction::create([
+            'type' => 'expense', 'account_id' => $this->origem->id,
             'description' => 'Reforço de caixa', 'competency_date' => now(), 'amount' => 1000,
         ]);
 
-        Livewire::actingAs($this->admin())
-            ->test(TransactionsEdit::class, ['transaction' => $transaction])
-            ->set('type', 'transfer')
-            ->set('destination_account_id', $destination->id)
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->actingAs($this->admin)->put(route('transactions.update', $lancamento), $this->dados(['amount' => '1.000,00']))
+            ->assertSessionHasNoErrors();
 
-        $transaction->refresh();
+        $lancamento->refresh();
+        $this->assertSame('transfer', $lancamento->type);
+        $this->assertSame($this->destino->id, $lancamento->destination_account_id);
+        $this->assertNotNull($lancamento->paid_at);
 
-        $this->assertSame('transfer', $transaction->type);
-        $this->assertSame($destination->id, $transaction->destination_account_id);
-        $this->assertNotNull($transaction->paid_at);
+        $this->actingAs($this->admin)->put(route('transactions.update', $lancamento), $this->dados(['type' => 'expense']))
+            ->assertSessionHasNoErrors();
+        $this->assertNull($lancamento->fresh()->destination_account_id);
     }
 }

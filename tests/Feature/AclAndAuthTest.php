@@ -2,13 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Transactions\Create as TransactionsCreate;
-use App\Models\Account;
-use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class AclAndAuthTest extends TestCase
@@ -86,13 +82,9 @@ class AclAndAuthTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
 
-        $this->actingAs($admin)->get(route('transactions.index'))
+        $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Lançamentos');
-
-        $this->actingAs($admin)->get(route('transactions.create'))
-            ->assertOk()
-            ->assertSeeInOrder(['Lançamentos', 'Novo lançamento']);
+            ->assertSee('Dashboard');
     }
 
     public function test_validation_errors_are_shown_in_portuguese(): void
@@ -110,7 +102,7 @@ class AclAndAuthTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
 
-        $response = $this->actingAs($admin)->get(route('transactions.index'));
+        $response = $this->actingAs($admin)->get(route('dashboard'));
 
         $response->assertOk();
         $response->assertSee('border-gold text-white', false);
@@ -121,78 +113,9 @@ class AclAndAuthTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
 
-        $response = $this->actingAs($admin)->get(route('transactions.index'));
+        $response = $this->actingAs($admin)->get(route('dashboard'));
 
         $response->assertOk();
         $response->assertSeeInOrder(['href="'.route('dashboard').'"', 'Dashboard'], false);
-    }
-
-    public function test_pagination_text_is_shown_in_portuguese(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-
-        foreach (range(1, 25) as $i) {
-            Transaction::create([
-                'type' => 'expense', 'account_id' => $account->id, 'description' => "Conta {$i}",
-                'competency_date' => now(), 'amount' => 10,
-            ]);
-        }
-
-        $response = $this->actingAs($admin)->get(route('transactions.index'));
-
-        $response->assertOk();
-        $response->assertSee('Mostrando');
-        $response->assertSee('resultados');
-        $response->assertDontSee('Showing');
-        $response->assertDontSee('results');
-    }
-
-    public function test_transaction_amount_mask_is_parsed_to_decimal_on_save(): void
-    {
-        $user = User::factory()->create();
-        $user->assignRole('Administrador');
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-
-        Livewire::actingAs($user)
-            ->test(TransactionsCreate::class)
-            ->set('type', 'income')
-            ->set('description', 'Salário Digisystem')
-            ->set('account_id', $account->id)
-            ->set('amount', '5.725,01')
-            ->call('save')
-            ->assertHasNoErrors()
-            ->assertRedirect(route('transactions.index'));
-
-        $this->assertDatabaseHas('transactions', [
-            'description' => 'Salário Digisystem',
-            'amount' => 5725.01,
-        ]);
-    }
-
-    public function test_transactions_listing_shows_status_badges_and_new_columns(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-
-        Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'description' => 'Dízimo VR',
-            'competency_date' => now(), 'due_date' => now()->subDay(), 'amount' => 81.90,
-            'installment_number' => 2, 'installment_total' => 5,
-        ]);
-
-        $response = $this->actingAs($admin)->get(route('transactions.index'));
-
-        $response->assertOk();
-        $response->assertSee('Vencimento');
-        $response->assertSee('Pagamento');
-        $response->assertSee('Parcela');
-        $response->assertSee('Status');
-        $response->assertSee('2/5');
-        $response->assertSee('Atrasado');
-        $response->assertSee('bg-red-100 text-red-800', false);
     }
 }

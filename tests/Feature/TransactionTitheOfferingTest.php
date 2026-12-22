@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Transactions\Create;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
@@ -11,7 +10,6 @@ use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class TransactionTitheOfferingTest extends TestCase
@@ -44,14 +42,54 @@ class TransactionTitheOfferingTest extends TestCase
         return $admin;
     }
 
-    public function test_tithe_checkbox_only_appears_for_income(): void
+    /** Envia o formulário de Nova entrada (os campos vazios vêm como "", como no navegador). */
+    private function salvar(array $campos)
     {
-        $component = Livewire::actingAs($this->admin())->test(Create::class);
+        $mapa = [
+            'wantsTithe' => 'wants_tithe', 'wantsOffering' => 'wants_offering', 'offeringMode' => 'offering_mode',
+            'offeringPercent' => 'offering_percent', 'offeringValue' => 'offering_value',
+        ];
+        $dados = ['type' => 'income', 'description' => 'Salário', 'competency_date' => '2026-12-01', 'person_id' => '', 'wants_tithe' => '0', 'wants_offering' => '0'];
 
-        $component->assertDontSee('Dizimar');
+        foreach ($campos as $campo => $valor) {
+            $dados[$mapa[$campo] ?? $campo] = is_bool($valor) ? ($valor ? '1' : '0') : $valor;
+        }
 
-        $component->set('type', 'income');
-        $component->assertSee('Dizimar');
+        return $this->actingAs($this->admin())->post(route('transactions.store'), $dados);
+    }
+
+    public function test_tithe_preview_table_uses_the_settings(): void
+    {
+        $person = Person::create(['name' => 'Alessandro', 'active' => true]);
+        TitheSetting::create(['person_id' => $person->id, 'tithe_percent' => 15, 'offering_percent' => 3, 'active' => true, 'effective_from' => '2026-01-01']);
+
+        $props = $this->actingAs($this->admin())->get(route('transactions.index'))->viewData('page')['props'];
+
+        $this->assertSame(['dizimo' => 10.0, 'oferta' => 2.0], $props['dizimo']['geral']);
+        $this->assertSame(['dizimo' => 15.0, 'oferta' => 3.0], $props['dizimo'][(string) $person->id]);
+    }
+
+    public function test_tithe_is_ignored_for_expenses(): void
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+
+        $this->salvar(['type' => 'expense', 'account_id' => $account->id, 'amount' => '1.000,00', 'wantsTithe' => true, 'wantsOffering' => true, 'offeringMode' => 'percent'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, Transaction::count());
+    }
+
+    public function test_tithe_is_not_generated_when_editing_an_income(): void
+    {
+        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
+        $entrada = Transaction::create(['type' => 'income', 'account_id' => $account->id, 'description' => 'Salário', 'competency_date' => now(), 'amount' => 1000]);
+
+        $this->actingAs($this->admin())->put(route('transactions.update', $entrada), [
+            'type' => 'income', 'description' => 'Salário', 'account_id' => $account->id, 'amount' => '1.000,00',
+            'competency_date' => '2026-12-01', 'wants_tithe' => '1',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(1, Transaction::count());
     }
 
     public function test_creating_income_with_tithe_creates_a_linked_expense_at_ten_percent(): void
@@ -59,16 +97,8 @@ class TransactionTitheOfferingTest extends TestCase
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
         $person = Person::create(['name' => 'Alessandro', 'active' => true]);
 
-        Livewire::actingAs($this->admin())
-            ->test(Create::class)
-            ->set('type', 'income')
-            ->set('description', 'Salário')
-            ->set('person_id', $person->id)
-            ->set('account_id', $account->id)
-            ->set('amount', '1.000,00')
-            ->set('wantsTithe', true)
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->salvar(['type' => 'income', 'description' => 'Salário', 'person_id' => $person->id, 'account_id' => $account->id, 'amount' => '1.000,00', 'wantsTithe' => true])
+            ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('transactions', [
             'description' => 'Salário',
@@ -89,15 +119,8 @@ class TransactionTitheOfferingTest extends TestCase
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
 
-        Livewire::actingAs($this->admin())
-            ->test(Create::class)
-            ->set('type', 'income')
-            ->set('description', 'Salário')
-            ->set('account_id', $account->id)
-            ->set('amount', '1.000,00')
-            ->set('wantsOffering', true)
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->salvar(['type' => 'income', 'description' => 'Salário', 'account_id' => $account->id, 'amount' => '1.000,00', 'wantsOffering' => true])
+            ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('transactions', [
             'type' => 'expense',
@@ -110,17 +133,8 @@ class TransactionTitheOfferingTest extends TestCase
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
 
-        Livewire::actingAs($this->admin())
-            ->test(Create::class)
-            ->set('type', 'income')
-            ->set('description', 'Salário')
-            ->set('account_id', $account->id)
-            ->set('amount', '1.000,00')
-            ->set('wantsOffering', true)
-            ->set('offeringMode', 'percent')
-            ->set('offeringPercent', '5')
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->salvar(['type' => 'income', 'description' => 'Salário', 'account_id' => $account->id, 'amount' => '1.000,00', 'wantsOffering' => true, 'offeringMode' => 'percent', 'offeringPercent' => '5'])
+            ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('transactions', [
             'type' => 'expense',
@@ -133,17 +147,8 @@ class TransactionTitheOfferingTest extends TestCase
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
 
-        Livewire::actingAs($this->admin())
-            ->test(Create::class)
-            ->set('type', 'income')
-            ->set('description', 'Salário')
-            ->set('account_id', $account->id)
-            ->set('amount', '1.000,00')
-            ->set('wantsOffering', true)
-            ->set('offeringMode', 'value')
-            ->set('offeringValue', '75,00')
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->salvar(['type' => 'income', 'description' => 'Salário', 'account_id' => $account->id, 'amount' => '1.000,00', 'wantsOffering' => true, 'offeringMode' => 'value', 'offeringValue' => '75,00'])
+            ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('transactions', [
             'type' => 'expense',
@@ -156,53 +161,33 @@ class TransactionTitheOfferingTest extends TestCase
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
 
-        Livewire::actingAs($this->admin())
-            ->test(Create::class)
-            ->set('type', 'income')
-            ->set('description', 'Salário')
-            ->set('account_id', $account->id)
-            ->set('amount', '1.000,00')
-            ->set('wantsOffering', true)
-            ->set('offeringMode', 'value')
-            ->set('offeringValue', '1.000,01')
-            ->call('save')
-            ->assertHasErrors(['offeringValue']);
+        $this->salvar(['type' => 'income', 'description' => 'Salário', 'account_id' => $account->id, 'amount' => '1.000,00', 'wantsOffering' => true, 'offeringMode' => 'value', 'offeringValue' => '1.000,01'])
+            ->assertSessionHasErrors(['offering_value']);
 
         $this->assertDatabaseMissing('transactions', [
             'category_id' => Category::where('name', 'Oferta')->value('id'),
         ]);
     }
 
-    public function test_offering_fixed_value_shows_error_immediately_without_saving(): void
+    public function test_an_invalid_offering_blocks_the_whole_income_with_a_clear_message(): void
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
 
-        Livewire::actingAs($this->admin())
-            ->test(Create::class)
-            ->set('type', 'income')
-            ->set('account_id', $account->id)
-            ->set('amount', '1.000,00')
-            ->set('wantsOffering', true)
-            ->set('offeringMode', 'value')
-            ->set('offeringValue', '1.000,01')
-            ->assertHasErrors(['offeringValue']);
+        $this->salvar(['type' => 'income', 'account_id' => $account->id, 'amount' => '1.000,00', 'wantsOffering' => true, 'offeringMode' => 'value', 'offeringValue' => '1.000,01'])
+            ->assertSessionHasErrors(['offering_value' => 'O valor da oferta não pode ser maior que o valor da entrada.']);
+
+        $this->salvar(['type' => 'income', 'account_id' => $account->id, 'amount' => '1.000,00', 'wantsOffering' => true, 'offeringMode' => 'value', 'offeringValue' => ''])
+            ->assertSessionHasErrors(['offering_value']);
+
+        $this->assertSame(0, Transaction::count());
     }
 
     public function test_offering_fixed_value_equal_to_the_entry_amount_is_allowed(): void
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
 
-        Livewire::actingAs($this->admin())
-            ->test(Create::class)
-            ->set('type', 'income')
-            ->set('description', 'Salário')
-            ->set('account_id', $account->id)
-            ->set('amount', '1.000,00')
-            ->set('wantsOffering', true)
-            ->set('offeringMode', 'value')
-            ->set('offeringValue', '1.000,00')
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->salvar(['type' => 'income', 'description' => 'Salário', 'account_id' => $account->id, 'amount' => '1.000,00', 'wantsOffering' => true, 'offeringMode' => 'value', 'offeringValue' => '1.000,00'])
+            ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('transactions', [
             'type' => 'expense',
@@ -224,16 +209,8 @@ class TransactionTitheOfferingTest extends TestCase
             'effective_from' => '2026-01-01',
         ]);
 
-        Livewire::actingAs($this->admin())
-            ->test(Create::class)
-            ->set('type', 'income')
-            ->set('description', 'Salário')
-            ->set('person_id', $person->id)
-            ->set('account_id', $account->id)
-            ->set('amount', '1.000,00')
-            ->set('wantsTithe', true)
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->salvar(['type' => 'income', 'description' => 'Salário', 'person_id' => $person->id, 'account_id' => $account->id, 'amount' => '1.000,00', 'wantsTithe' => true])
+            ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('transactions', [
             'type' => 'expense',
@@ -246,14 +223,8 @@ class TransactionTitheOfferingTest extends TestCase
     {
         $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
 
-        Livewire::actingAs($this->admin())
-            ->test(Create::class)
-            ->set('type', 'income')
-            ->set('description', 'Salário')
-            ->set('account_id', $account->id)
-            ->set('amount', '1.000,00')
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->salvar(['type' => 'income', 'description' => 'Salário', 'account_id' => $account->id, 'amount' => '1.000,00'])
+            ->assertSessionHasNoErrors();
 
         $this->assertSame(1, Transaction::count());
     }

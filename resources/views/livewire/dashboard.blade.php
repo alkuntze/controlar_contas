@@ -246,7 +246,7 @@
                     <span class="flex items-center gap-3">
                         <span class="font-medium text-ink-soft">dia {{ $bill->due_day }}</span>
                         @can('create_transactions')
-                            <a href="{{ route('transactions.create', ['recurring_bill_id' => $bill->id]) }}" class="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 hover:bg-blue-200">
+                            <a href="{{ route('transactions.index', ['recorrente' => $bill->id]) }}" class="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 hover:bg-blue-200">
                                 Lançar
                             </a>
                         @endcan

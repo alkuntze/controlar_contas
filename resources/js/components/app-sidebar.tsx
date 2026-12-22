@@ -55,7 +55,6 @@ export function AppSidebar() {
             title: 'Lançamentos',
             href: transactionsIndex(),
             icon: ArrowLeftRight,
-            livewire: true,
         }),
         ...item(p.veContasRecorrentes, {
             title: 'Contas recorrentes',

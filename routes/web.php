@@ -7,11 +7,9 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\RecurringBillController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
 use App\Livewire\Dashboard;
-use App\Livewire\Transactions\Create as TransactionsCreate;
-use App\Livewire\Transactions\Edit as TransactionsEdit;
-use App\Livewire\Transactions\Index as TransactionsIndex;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('dashboard'));
@@ -49,10 +47,14 @@ Route::middleware('auth')->group(function () {
         Route::post('{recurringBill}/launch', 'launch')->middleware('can:create_transactions')->name('launch');
     });
 
-    Route::prefix('transactions')->name('transactions.')->group(function () {
-        Route::get('/', TransactionsIndex::class)->middleware('can:view_any_transactions')->name('index');
-        Route::get('create', TransactionsCreate::class)->middleware('can:create_transactions')->name('create');
-        Route::get('{transaction}/edit', TransactionsEdit::class)->middleware('can:update_transactions')->name('edit');
+    Route::prefix('transactions')->name('transactions.')->controller(TransactionController::class)->group(function () {
+        Route::get('/', 'index')->middleware('can:view_any_transactions')->name('index');
+        Route::get('export/pdf', 'exportPdf')->middleware('can:view_any_transactions')->name('export.pdf');
+        Route::get('export/excel', 'exportExcel')->middleware('can:view_any_transactions')->name('export.excel');
+        Route::post('/', 'store')->middleware('can:create_transactions')->name('store');
+        Route::put('{transaction}', 'update')->middleware('can:update_transactions')->name('update');
+        Route::delete('{transaction}', 'destroy')->middleware('can:delete_transactions')->name('destroy');
+        Route::post('{transaction}/pay', 'pay')->middleware('can:update_transactions')->name('pay');
     });
 
     Route::prefix('users')->name('users.')->controller(UserController::class)->group(function () {

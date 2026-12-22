@@ -46,3 +46,40 @@ export function mascararValor(valor: string): string {
 
     return `${inteiro},${centavos}`;
 }
+
+/** "1.234,56" → 1234.56 (texto vazio ou inválido → 0). */
+export function lerValor(valor: string): number {
+    const numero = Number(valor.replace(/\./g, '').replace(',', '.'));
+
+    return Number.isFinite(numero) ? numero : 0;
+}
+
+const nomeMes = new Intl.DateTimeFormat('pt-BR', {
+    month: 'long',
+    year: 'numeric',
+});
+
+/** "2026-12" → "Dezembro de 2026". */
+export function formatarMes(mes: string): string {
+    const [ano, numero] = mes.split('-').map(Number);
+    const texto = nomeMes.format(new Date(ano, numero - 1, 1));
+
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+/** "2026-12" + 1 → "2027-01". */
+export function somarMes(mes: string, quantos: number): string {
+    const [ano, numero] = mes.split('-').map(Number);
+    const data = new Date(ano, numero - 1 + quantos, 1);
+
+    return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/** Hoje no fuso do aparelho, em ISO (2026-12-22). */
+export function hojeIso(): string {
+    const d = new Date();
+
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 10);
+}

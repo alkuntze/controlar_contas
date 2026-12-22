@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Transactions\Create as TransactionsCreate;
-use App\Livewire\Transactions\Edit as TransactionsEdit;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
@@ -13,7 +11,6 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class RecurringBillLaunchTest extends TestCase
@@ -51,15 +48,23 @@ class RecurringBillLaunchTest extends TestCase
         $admin->assignRole('Administrador');
         $bill = $this->makeBill();
 
-        Livewire::actingAs($admin)
-            ->withQueryParams(['recurring_bill_id' => $bill->id])
-            ->test(TransactionsCreate::class)
-            ->assertSet('recurring_bill_id', $bill->id)
-            ->assertSet('description', 'Aluguel')
-            ->assertSet('account_id', $bill->account_id)
-            ->assertSet('category_id', $bill->category_id)
-            ->assertSet('person_id', $bill->person_id)
-            ->assertSet('amount', '1.700,00');
+        $this->travelTo('2026-12-03 10:00:00');
+
+        // ?recorrente=ID (botão "Lançar" do Painel) abre o Novo lançamento já preenchido.
+        $this->actingAs($admin)->get(route('transactions.index', ['recorrente' => $bill->id]))
+            ->assertInertia(fn (Assert $page) => $page->where('recorrente', [
+                'recurring_bill_id' => $bill->id,
+                'description' => 'Aluguel',
+                'person_id' => $bill->person_id,
+                'account_id' => $bill->account_id,
+                'category_id' => $bill->category_id,
+                'competency_date' => '2026-12-01',
+                'due_date' => '2026-12-15',
+                'amount' => 1700,
+            ]));
+
+        $this->actingAs($admin)->get(route('transactions.index', ['recorrente' => 999]))
+            ->assertInertia(fn (Assert $page) => $page->where('recorrente', null));
     }
 
     public function test_launching_a_bill_creates_transaction_linked_to_it(): void
@@ -68,12 +73,12 @@ class RecurringBillLaunchTest extends TestCase
         $admin->assignRole('Administrador');
         $bill = $this->makeBill();
 
-        Livewire::actingAs($admin)
-            ->withQueryParams(['recurring_bill_id' => $bill->id])
-            ->test(TransactionsCreate::class)
-            ->call('save')
-            ->assertHasNoErrors()
-            ->assertRedirect(route('transactions.index'));
+        $this->actingAs($admin)->post(route('transactions.store'), [
+            'type' => 'expense', 'recurring_bill_id' => $bill->id, 'description' => 'Aluguel',
+            'account_id' => $bill->account_id, 'category_id' => $bill->category_id, 'person_id' => $bill->person_id,
+            'amount' => '1.700,00', 'competency_date' => now()->startOfMonth()->format('Y-m-d'),
+        ])
+            ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('transactions', [
             'recurring_bill_id' => $bill->id,
@@ -101,11 +106,12 @@ class RecurringBillLaunchTest extends TestCase
             'amount' => 1700,
         ]);
 
-        Livewire::actingAs($admin)
-            ->withQueryParams(['recurring_bill_id' => $bill->id])
-            ->test(TransactionsCreate::class)
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->actingAs($admin)->post(route('transactions.store'), [
+            'type' => 'expense', 'recurring_bill_id' => $bill->id, 'description' => 'Aluguel',
+            'account_id' => $bill->account_id, 'category_id' => $bill->category_id, 'person_id' => $bill->person_id,
+            'amount' => '1.700,00', 'competency_date' => now()->startOfMonth()->format('Y-m-d'),
+        ])
+            ->assertSessionHasNoErrors();
 
         $this->assertSame(2, Transaction::where('recurring_bill_id', $bill->id)->count());
     }
@@ -127,11 +133,12 @@ class RecurringBillLaunchTest extends TestCase
         Transaction::create([...$base, 'competency_date' => '2026-11-01']);
         $december = Transaction::create([...$base, 'competency_date' => '2026-12-01']);
 
-        Livewire::actingAs($admin)
-            ->test(TransactionsEdit::class, ['transaction' => $december])
-            ->set('competency_date', '2026-11-01')
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->actingAs($admin)->put(route('transactions.update', $december), [
+            'type' => 'expense', 'description' => 'Aluguel', 'account_id' => $bill->account_id,
+            'category_id' => $bill->category_id, 'amount' => '1.700,00', 'competency_date' => '2026-11-01',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame($bill->id, $december->fresh()->recurring_bill_id);
 
         $this->assertSame(2, Transaction::where('recurring_bill_id', $bill->id)
             ->whereDate('competency_date', '2026-11-01')->count());

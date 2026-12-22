@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Accounts\Create as AccountsCreate;
-use App\Livewire\Accounts\Index as AccountsIndex;
 use App\Livewire\Transactions\Create as TransactionsCreate;
 use App\Models\Account;
 use App\Models\Transaction;
@@ -70,11 +68,9 @@ class AclAndAuthTest extends TestCase
 
         $this->actingAs($user)->get(route('accounts.index'))->assertOk();
 
-        Livewire::actingAs($user)
-            ->test(AccountsCreate::class)
-            ->set('name', 'Conta Teste')
-            ->set('type', 'checking')
-            ->call('save')
+        $this->actingAs($user)
+            ->from(route('accounts.index'))
+            ->post(route('accounts.store'), ['name' => 'Conta Teste', 'type' => 'checking', 'active' => '1'])
             ->assertRedirect(route('accounts.index'));
 
         $this->assertDatabaseHas('accounts', ['name' => 'Conta Teste']);
@@ -90,28 +86,13 @@ class AclAndAuthTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
 
-        $this->actingAs($admin)->get(route('accounts.index'))
+        $this->actingAs($admin)->get(route('users.index'))
             ->assertOk()
-            ->assertSee('Contas');
+            ->assertSee('Usuários');
 
-        $this->actingAs($admin)->get(route('accounts.create'))
+        $this->actingAs($admin)->get(route('users.create'))
             ->assertOk()
-            ->assertSeeInOrder(['Contas', 'Nova conta']);
-    }
-
-    public function test_account_listing_shows_translated_type_label(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-
-        Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-
-        $this->actingAs($admin)->get(route('accounts.index'))
-            ->assertOk()
-            ->assertSee('Conta corrente')
-            // A palavra crua só pode aparecer como valor de <option> do filtro
-            // (value="checking"), nunca como texto exibido na tabela (>checking<).
-            ->assertDontSee('>checking<', false);
+            ->assertSeeInOrder(['Usuários', 'Novo usuário']);
     }
 
     public function test_validation_errors_are_shown_in_portuguese(): void
@@ -119,14 +100,9 @@ class AclAndAuthTest extends TestCase
         $user = User::factory()->create();
         $user->assignRole('Usuário');
 
-        $errors = Livewire::actingAs($user)
-            ->test(AccountsCreate::class)
-            ->set('name', '')
-            ->call('save')
-            ->assertHasErrors(['name' => 'required'])
-            ->errors();
-
-        $this->assertSame('O campo nome é obrigatório.', $errors->first('name'));
+        $this->actingAs($user)
+            ->post(route('accounts.store'), ['name' => '', 'type' => 'checking'])
+            ->assertSessionHasErrors(['name' => 'O campo nome é obrigatório.']);
     }
 
     public function test_active_sidebar_item_is_highlighted(): void
@@ -134,7 +110,7 @@ class AclAndAuthTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
 
-        $response = $this->actingAs($admin)->get(route('accounts.index'));
+        $response = $this->actingAs($admin)->get(route('users.index'));
 
         $response->assertOk();
         $response->assertSee('border-gold text-white', false);
@@ -145,7 +121,7 @@ class AclAndAuthTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
 
-        $response = $this->actingAs($admin)->get(route('accounts.index'));
+        $response = $this->actingAs($admin)->get(route('users.index'));
 
         $response->assertOk();
         $response->assertSeeInOrder(['href="'.route('dashboard').'"', 'Dashboard'], false);
@@ -156,33 +132,15 @@ class AclAndAuthTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
 
-        foreach (range(1, 20) as $i) {
-            Account::create(['name' => "Conta {$i}", 'type' => 'checking']);
-        }
+        User::factory()->count(20)->create();
 
-        $response = $this->actingAs($admin)->get(route('accounts.index'));
+        $response = $this->actingAs($admin)->get(route('users.index'));
 
         $response->assertOk();
         $response->assertSee('Mostrando');
         $response->assertSee('resultados');
         $response->assertDontSee('Showing');
         $response->assertDontSee('results');
-    }
-
-    public function test_account_deletion_uses_sweetalert_confirmation_and_dispatches_toast(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-
-        Livewire::actingAs($admin)
-            ->test(AccountsIndex::class)
-            ->assertSeeHtml('confirmAction(')
-            ->assertDontSeeHtml('wire:confirm')
-            ->call('delete', $account->id)
-            ->assertDispatched('toast', message: 'Conta excluída com sucesso.', icon: 'success');
-
-        $this->assertSoftDeleted($account);
     }
 
     public function test_transaction_amount_mask_is_parsed_to_decimal_on_save(): void

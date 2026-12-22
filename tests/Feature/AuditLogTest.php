@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Accounts\Index;
 use App\Livewire\AuditLogs\Index as AuditLogsIndex;
 use App\Livewire\Users\Create;
 use App\Models\Account;
@@ -66,9 +65,7 @@ class AuditLogTest extends TestCase
 
         $this->actingAs($admin);
 
-        Livewire::actingAs($admin)
-            ->test(Index::class)
-            ->call('delete', $account->id);
+        $this->delete(route('accounts.destroy', $account));
 
         $this->assertDatabaseHas('audit_logs', [
             'event' => 'deleted',

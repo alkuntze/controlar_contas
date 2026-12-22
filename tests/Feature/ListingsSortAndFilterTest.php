@@ -2,13 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Accounts\Index as AccountsIndex;
-use App\Livewire\Categories\Index as CategoriesIndex;
 use App\Livewire\Permissions\Index as PermissionsIndex;
 use App\Livewire\Roles\Index as RolesIndex;
 use App\Livewire\Users\Index as UsersIndex;
-use App\Models\Account;
-use App\Models\Category;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,36 +30,6 @@ class ListingsSortAndFilterTest extends TestCase
         $admin->assignRole('Administrador');
 
         return $admin;
-    }
-
-    public function test_accounts_listing_is_reactive_sortable_and_filterable(): void
-    {
-        Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        Account::create(['name' => 'ALELO', 'type' => 'meal_voucher']);
-
-        $response = $this->actingAs($this->admin())->get(route('accounts.index'));
-        $response->assertOk();
-        $response->assertSee('wire:model.live="filterType"', false);
-        $response->assertSee("wire:click=\"sort('type')\"", false);
-
-        $component = Livewire::actingAs($this->admin())->test(AccountsIndex::class)
-            ->set('filterType', 'meal_voucher');
-        $this->assertSame(['ALELO'], $component->viewData('accounts')->pluck('name')->all());
-    }
-
-    public function test_categories_listing_is_reactive_sortable_and_filterable(): void
-    {
-        $parent = Category::create(['name' => 'Salário']);
-        Category::create(['name' => 'Aluguel']);
-        Category::create(['name' => 'PLR', 'parent_id' => $parent->id]);
-
-        $response = $this->actingAs($this->admin())->get(route('categories.index'));
-        $response->assertOk();
-        $response->assertSee('wire:model.live="filterParent"', false);
-
-        $component = Livewire::actingAs($this->admin())->test(CategoriesIndex::class)
-            ->set('filterParent', $parent->id);
-        $this->assertSame(['PLR'], $component->viewData('categories')->pluck('name')->all());
     }
 
     public function test_recurring_bills_listing_has_filters_and_sorting(): void

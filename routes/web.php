@@ -1,13 +1,9 @@
 <?php
 
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PersonController;
-use App\Livewire\Accounts\Create as AccountsCreate;
-use App\Livewire\Accounts\Edit as AccountsEdit;
-use App\Livewire\Accounts\Index as AccountsIndex;
 use App\Livewire\AuditLogs\Index as AuditLogsIndex;
-use App\Livewire\Categories\Create as CategoriesCreate;
-use App\Livewire\Categories\Edit as CategoriesEdit;
-use App\Livewire\Categories\Index as CategoriesIndex;
 use App\Livewire\Dashboard;
 use App\Livewire\Permissions\Create as PermissionsCreate;
 use App\Livewire\Permissions\Edit as PermissionsEdit;
@@ -38,16 +34,18 @@ Route::middleware('auth')->group(function () {
         Route::delete('{person}', 'destroy')->middleware('can:delete_people')->name('destroy');
     });
 
-    Route::prefix('accounts')->name('accounts.')->group(function () {
-        Route::get('/', AccountsIndex::class)->middleware('can:view_any_accounts')->name('index');
-        Route::get('create', AccountsCreate::class)->middleware('can:create_accounts')->name('create');
-        Route::get('{account}/edit', AccountsEdit::class)->middleware('can:update_accounts')->name('edit');
+    Route::prefix('accounts')->name('accounts.')->controller(AccountController::class)->group(function () {
+        Route::get('/', 'index')->middleware('can:view_any_accounts')->name('index');
+        Route::post('/', 'store')->middleware('can:create_accounts')->name('store');
+        Route::put('{account}', 'update')->middleware('can:update_accounts')->name('update');
+        Route::delete('{account}', 'destroy')->middleware('can:delete_accounts')->name('destroy');
     });
 
-    Route::prefix('categories')->name('categories.')->group(function () {
-        Route::get('/', CategoriesIndex::class)->middleware('can:view_any_categories')->name('index');
-        Route::get('create', CategoriesCreate::class)->middleware('can:create_categories')->name('create');
-        Route::get('{category}/edit', CategoriesEdit::class)->middleware('can:update_categories')->name('edit');
+    Route::prefix('categories')->name('categories.')->controller(CategoryController::class)->group(function () {
+        Route::get('/', 'index')->middleware('can:view_any_categories')->name('index');
+        Route::post('/', 'store')->middleware('can:create_categories')->name('store');
+        Route::put('{category}', 'update')->middleware('can:update_categories')->name('update');
+        Route::delete('{category}', 'destroy')->middleware('can:delete_categories')->name('destroy');
     });
 
     Route::prefix('recurring-bills')->name('recurring-bills.')->group(function () {

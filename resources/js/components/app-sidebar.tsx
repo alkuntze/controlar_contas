@@ -67,13 +67,11 @@ export function AppSidebar() {
             title: 'Contas',
             href: accountsIndex(),
             icon: Wallet,
-            livewire: true,
         }),
         ...item(p.veCategorias, {
             title: 'Categorias',
             href: categoriesIndex(),
             icon: FolderTree,
-            livewire: true,
         }),
         ...item(p.vePessoas, {
             title: 'Pessoas',

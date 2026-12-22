@@ -23,3 +23,8 @@ yarn-error.log
 /.zed
 /stories
 CLAUDE.md
+
+# Gerados pelo Wayfinder (rotas do Laravel para o TypeScript) a cada build/dev
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Auth\Register;
 use App\Livewire\Users\Create;
 use App\Livewire\Users\Edit;
 use App\Models\User;
@@ -71,13 +70,12 @@ class UserEmailValidationTest extends TestCase
 
     public function test_registering_rejects_email_without_a_valid_domain(): void
     {
-        Livewire::test(Register::class)
-            ->set('name', 'Michael Jackson')
-            ->set('email', 'mj@teste')
-            ->set('password', 'password123')
-            ->set('password_confirmation', 'password123')
-            ->call('register')
-            ->assertHasErrors(['email']);
+        $this->post(route('register.store'), [
+            'name' => 'Michael Jackson',
+            'email' => 'mj@teste',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors(['email']);
 
         $this->assertDatabaseMissing('users', ['email' => 'mj@teste']);
     }

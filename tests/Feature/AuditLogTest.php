@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Livewire\Accounts\Index;
 use App\Livewire\AuditLogs\Index as AuditLogsIndex;
-use App\Livewire\Auth\Login;
 use App\Livewire\People\Edit;
 use App\Livewire\Users\Create;
 use App\Models\Account;
@@ -40,10 +39,7 @@ class AuditLogTest extends TestCase
         $user = User::factory()->create(['password' => bcrypt('password123')]);
         $user->assignRole('Administrador');
 
-        Livewire::test(Login::class)
-            ->set('email', $user->email)
-            ->set('password', 'password123')
-            ->call('login');
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password123']);
 
         $this->assertDatabaseHas('audit_logs', [
             'event' => 'login',
@@ -55,10 +51,7 @@ class AuditLogTest extends TestCase
     {
         $user = User::factory()->create(['password' => bcrypt('password123')]);
 
-        Livewire::test(Login::class)
-            ->set('email', $user->email)
-            ->set('password', 'wrong-password')
-            ->call('login');
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password']);
 
         $log = AuditLog::where('event', 'login_failed')->first();
 

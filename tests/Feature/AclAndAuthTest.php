@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Livewire\Accounts\Create as AccountsCreate;
 use App\Livewire\Accounts\Index as AccountsIndex;
-use App\Livewire\Auth\Login;
 use App\Livewire\Transactions\Create as TransactionsCreate;
 use App\Models\Account;
 use App\Models\Transaction;
@@ -30,10 +29,7 @@ class AclAndAuthTest extends TestCase
         $user = User::factory()->create(['password' => bcrypt('password123')]);
         $user->assignRole('Administrador');
 
-        Livewire::test(Login::class)
-            ->set('email', $user->email)
-            ->set('password', 'password123')
-            ->call('login')
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password123'])
             ->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($user);
@@ -43,11 +39,10 @@ class AclAndAuthTest extends TestCase
     {
         $user = User::factory()->create(['password' => bcrypt('password123')]);
 
-        Livewire::test(Login::class)
-            ->set('email', $user->email)
-            ->set('password', 'wrong-password')
-            ->call('login')
-            ->assertHasErrors('email');
+        $this->from(route('login'))
+            ->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password'])
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }

@@ -1,102 +1,276 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Archivo:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 
+/* Fonte servida pelo próprio sistema (antes vinha do fonts.bunny.net, que travava a primeira carga quando não respondia). */
+@import '@fontsource/instrument-sans/latin-400.css';
+@import '@fontsource/instrument-sans/latin-500.css';
+@import '@fontsource/instrument-sans/latin-600.css';
+
+@import 'tw-animate-css';
+
+@source '../views/app.blade.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source "../**/*.blade.php";
-@source "../**/*.js";
-@source "../**/*.vue";
 
-/**
- * Sistema visual "Livro-Caixa": a app é tratada como um livro contábil bem
- * cuidado — papel, tinta e uma única régua dourada para o que importa — em
- * vez do azul corporativo/cartões-com-sombra genéricos de dashboard SaaS.
- * Verde/vermelho de entrada-saída ficam na paleta padrão do Tailwind (red/
- * green): é convenção financeira universal, não faz sentido reinventar.
- */
+@custom-variant dark (&:is(.dark *));
+
 @theme {
-    --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Fraunces', ui-serif, Georgia, serif;
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
 
-    --color-ink: #1c2b3a;
-    --color-ink-soft: #5b6b78;
-    --color-paper: #f0f2ec;
-    --color-surface: #ffffff;
-    --color-rule: #dadcd1;
-    --color-gold: #b4841a;
-    --color-gold-soft: #f4ead0;
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.508 0.118 165.612); /* emerald-700 */
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.696 0.17 162.48); /* emerald-500 */
+    --chart-1: oklch(0.646 0.222 41.116);
+    --chart-2: oklch(0.6 0.118 184.704);
+    --chart-3: oklch(0.398 0.07 227.392);
+    --chart-4: oklch(0.828 0.189 84.429);
+    --chart-5: oklch(0.769 0.188 70.08);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.508 0.118 165.612);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.95 0.052 163.051); /* emerald-100 */
+    --sidebar-accent-foreground: oklch(0.378 0.077 168.94); /* emerald-900 */
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.696 0.17 162.48);
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.145 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.145 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.696 0.17 162.48); /* emerald-500 */
+    --primary-foreground: oklch(0.145 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.396 0.141 25.723);
+    --destructive-foreground: oklch(0.637 0.237 25.331);
+    --border: oklch(0.269 0 0);
+    --input: oklch(0.269 0 0);
+    --ring: oklch(0.596 0.145 163.225);
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.696 0.17 162.48);
+    --sidebar-primary-foreground: oklch(0.145 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(0.269 0 0);
+    --sidebar-ring: oklch(0.596 0.145 163.225);
 }
 
 @layer base {
-    body {
-        background-color: var(--color-paper);
-        font-variant-numeric: tabular-nums;
+    * {
+        @apply border-border;
     }
 
-    /* Navegadores não dão cursor de mão em <button> por padrão (diferente de <a>).
-       Aplicado globalmente para que todo botão do sistema, atual ou futuro, tenha
-       o mesmo cursor de clique dos links. */
-    button:not(:disabled) {
-        cursor: pointer;
+    body {
+        @apply bg-background text-foreground;
     }
 }
 
-@layer components {
-    /* Botões */
-    .btn-primary {
-        @apply flex items-center justify-center gap-1.5 rounded-md bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2a3d50];
-    }
-    .btn-ghost {
-        @apply flex items-center justify-center gap-1.5 rounded-md bg-transparent px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink;
-    }
-    .btn-danger {
-        @apply flex items-center justify-center gap-1.5 rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-800;
-    }
-    .btn-edit {
-        @apply flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium text-ink-soft transition-colors hover:bg-gold-soft hover:text-ink;
-    }
-    .btn-delete {
-        @apply flex items-center gap-1 rounded bg-red-50 px-2.5 py-1 text-xs font-medium text-red-800 transition-colors hover:bg-red-100;
-    }
-    .btn-confirm {
-        @apply flex items-center gap-1 rounded bg-green-50 px-2.5 py-1 text-xs font-medium text-green-800 transition-colors hover:bg-green-100;
-    }
+/* ------------------------------------------------------------------
+ * Formulários: campos obrigatórios e campos com erro (sistema todo).
+ * Um "bloco de campo" é a div que tem o <Label> como filho direto;
+ * a mensagem de erro (<InputError>, [data-erro]) fica no mesmo bloco.
+ * ------------------------------------------------------------------ */
+:root {
+    --campo-erro: oklch(0.577 0.245 27.325); /* red-600 */
+    --campo-erro-anel: oklch(0.577 0.245 27.325 / 0.2);
+}
 
-    /* Campos de formulário */
-    .field-label {
-        @apply mb-1 block text-sm font-medium text-ink-soft;
-    }
-    .filter-label {
-        @apply mb-1 block text-xs font-medium text-ink-soft;
-    }
-    .field-input {
-        @apply w-full rounded-md border border-rule bg-surface px-3 py-2 text-ink shadow-sm transition-shadow focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold;
-    }
-    .field-input-sm {
-        @apply w-full rounded-md border border-rule bg-surface px-3 py-2 text-sm text-ink shadow-sm transition-shadow focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold;
-    }
-    .field-money {
-        @apply flex items-center rounded-md border border-rule bg-surface shadow-sm transition-shadow focus-within:border-gold focus-within:ring-1 focus-within:ring-gold;
-    }
-    .field-error {
-        @apply mt-1 text-sm text-red-700;
-    }
+.dark {
+    --campo-erro: oklch(0.704 0.191 22.216); /* red-400 */
+    --campo-erro-anel: oklch(0.704 0.191 22.216 / 0.25);
+}
 
-    /* Superfícies */
-    .paper-panel {
-        @apply rounded-lg border border-rule bg-surface;
-    }
+/* Asterisco vermelho no rótulo de todo campo obrigatório. */
+div:has(> [data-slot='label']):has(:is(input, select, textarea)[required])
+    > [data-slot='label']::after,
+/* Quando o rótulo divide a linha com outro elemento (ex.: "Esqueceu a senha?"), marcar com data-obrigatorio. */
+[data-slot='label'][data-obrigatorio]::after {
+    content: '*';
+    margin-left: 0.2rem;
+    color: var(--campo-erro);
+}
 
-    /* Tabela de lançamentos/listagens */
-    .ledger-table thead {
-        @apply bg-ink text-sm font-semibold text-white;
-    }
-    .ledger-table tbody tr {
-        @apply border-b border-rule last:border-0 hover:bg-paper;
-    }
+/* Campo com erro: borda e anel vermelhos, rótulo vermelho. */
+div:has(> [data-erro])
+    :is(
+        input:not(
+            [type='hidden'],
+            [type='checkbox'],
+            [type='radio'],
+            [type='file']
+        ),
+        select,
+        textarea
+    ) {
+    border-color: var(--campo-erro);
+}
 
-    .badge {
-        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
-    }
+div:has(> [data-erro]) :is(input, select, textarea):focus-visible {
+    border-color: var(--campo-erro);
+    box-shadow: 0 0 0 3px var(--campo-erro-anel);
+}
+
+/* Opções em cartões (radiogroup), ex.: escolha do grupo do WhatsApp. */
+div:has(> [data-erro]) [role='radiogroup'] > label {
+    border-color: var(--campo-erro);
+}
+
+div:has(> [data-erro]) > [data-slot='label'] {
+    color: var(--campo-erro);
+}
+
+/* ------------------------------------------------------------------
+ * SweetAlert2 com as cores e a fonte do sistema (claro e escuro).
+ * ------------------------------------------------------------------ */
+.swal2-popup {
+    font-family: inherit;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 4px);
+}
+
+.swal2-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--popover-foreground);
+}
+
+.swal2-html-container {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+}
+
+.swal2-popup.swal2-toast {
+    border-radius: var(--radius);
+    box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.15);
+}
+
+.swal2-popup.swal2-toast .swal2-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.swal2-actions {
+    gap: 0.5rem;
+}
+
+.swal-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.25rem;
+    padding: 0 1rem;
+    border-radius: calc(var(--radius) - 2px);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.swal-botao:hover {
+    opacity: 0.9;
+}
+
+.swal-botao:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+
+.swal-botao-primario {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.swal-botao-perigo {
+    background: oklch(0.577 0.245 27.325);
+    color: white;
+}
+
+.swal-botao-secundario {
+    background: transparent;
+    color: var(--foreground);
+    border: 1px solid var(--border);
 }

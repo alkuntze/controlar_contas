@@ -1,19 +1,11 @@
 <?php
 
-use App\Livewire\Auth\ForgotPassword;
-use App\Livewire\Auth\Login;
-use App\Livewire\Auth\Register;
-use App\Livewire\Auth\ResetPassword;
+// GET login/register/forgot-password/reset-password e os POSTs ficam com o Fortify (telas Inertia em
+// App\Providers\FortifyServiceProvider). Aqui só o logout, que registra a auditoria.
+
 use App\Support\Audit;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-
-Route::middleware('guest')->group(function () {
-    Route::get('login', Login::class)->name('login');
-    Route::get('register', Register::class)->name('register');
-    Route::get('forgot-password', ForgotPassword::class)->name('password.request');
-    Route::get('reset-password/{token}', ResetPassword::class)->name('password.reset');
-});
 
 Route::middleware('auth')->post('logout', function () {
     Audit::event('logout', 'Logout realizado.', Auth::user());

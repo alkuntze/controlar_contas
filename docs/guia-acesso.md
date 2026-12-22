@@ -15,7 +15,7 @@ Quem entra no sistema e o que cada um pode fazer. Estas telas ficam no grupo de 
 
 ## Usuários
 
-Quem tem login no sistema.
+Quem tem login no sistema. **Só o Administrador cria usuários**, nesta tela: não existe cadastro pela tela de login.
 
 1. No menu, abra **Usuários** e toque em **Novo usuário**.
 2. Preencha:

@@ -54,16 +54,4 @@ class UserEmailValidationTest extends TestCase
 
         $this->assertDatabaseHas('users', ['id' => $user->id, 'email' => 'valid@example.com']);
     }
-
-    public function test_registering_rejects_email_without_a_valid_domain(): void
-    {
-        $this->post(route('register.store'), [
-            'name' => 'Michael Jackson',
-            'email' => 'mj@teste',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-        ])->assertSessionHasErrors(['email']);
-
-        $this->assertDatabaseMissing('users', ['email' => 'mj@teste']);
-    }
 }

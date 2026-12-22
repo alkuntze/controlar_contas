@@ -28,10 +28,9 @@ class SpaInfraTest extends TestCase
         $this->get(route('login'))->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('auth/login')
             ->where('canResetPassword', true)
-            ->where('canRegister', true)
+            ->missing('canRegister')
             ->where('versao', config('app.version')));
 
-        $this->get(route('register'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('auth/register'));
         $this->get(route('password.request'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('auth/forgot-password'));
         $this->get(route('password.reset', ['token' => 'abc', 'email' => 'a@b.com']))->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('auth/reset-password')->where('token', 'abc')->where('email', 'a@b.com'));
@@ -48,18 +47,22 @@ class SpaInfraTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_registration_creates_a_user_with_the_basic_role(): void
+    public function test_public_registration_is_closed(): void
     {
-        $this->post(route('register.store'), [
+        // Só o Administrador cria usuários (tela Usuários): não há cadastro aberto.
+        $this->assertFalse(Route::has('register'));
+        $this->assertFalse(Route::has('register.store'));
+
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', [
             'name' => 'Maria',
             'email' => 'maria@exemplo.com.br',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertRedirect(route('dashboard'));
+        ])->assertNotFound();
 
-        $user = User::where('email', 'maria@exemplo.com.br')->firstOrFail();
-        $this->assertTrue($user->hasRole('Usuário'));
-        $this->assertAuthenticatedAs($user);
+        $this->assertDatabaseMissing('users', ['email' => 'maria@exemplo.com.br']);
+        $this->assertGuest();
     }
 
     public function test_shared_props_carry_user_permissions_roles_and_version(): void

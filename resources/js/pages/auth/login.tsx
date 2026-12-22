@@ -9,21 +9,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/auth-layout';
-import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
 type Props = {
     status?: string;
     canResetPassword: boolean;
-    canRegister: boolean;
 };
 
-export default function Login({
-    status,
-    canResetPassword,
-    canRegister,
-}: Props) {
+export default function Login({ status, canResetPassword }: Props) {
     return (
         <AuthLayout
             title="Entre na sua conta"
@@ -103,15 +97,6 @@ export default function Login({
                     </>
                 )}
             </Formulario>
-
-            {canRegister && (
-                <div className="text-center text-sm text-muted-foreground">
-                    Não tem conta?{' '}
-                    <TextLink href={register()} tabIndex={6}>
-                        Cadastre-se
-                    </TextLink>
-                </div>
-            )}
 
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">

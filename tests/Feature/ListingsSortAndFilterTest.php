@@ -4,13 +4,11 @@ namespace Tests\Feature;
 
 use App\Livewire\Accounts\Index as AccountsIndex;
 use App\Livewire\Categories\Index as CategoriesIndex;
-use App\Livewire\People\Index as PeopleIndex;
 use App\Livewire\Permissions\Index as PermissionsIndex;
 use App\Livewire\Roles\Index as RolesIndex;
 use App\Livewire\Users\Index as UsersIndex;
 use App\Models\Account;
 use App\Models\Category;
-use App\Models\Person;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,30 +34,6 @@ class ListingsSortAndFilterTest extends TestCase
         $admin->assignRole('Administrador');
 
         return $admin;
-    }
-
-    public function test_people_listing_is_reactive_sortable_and_filterable(): void
-    {
-        Person::create(['name' => 'Beatriz', 'active' => true]);
-        Person::create(['name' => 'Alessandro', 'active' => false]);
-
-        $response = $this->actingAs($this->admin())->get(route('people.index'));
-        $response->assertOk();
-        $response->assertSee('wire:model.live.debounce.300ms="search"', false);
-        $response->assertSee('wire:model.live="filterActive"', false);
-        $response->assertSee("wire:click=\"sort('name')\"", false);
-
-        $component = Livewire::actingAs($this->admin())->test(PeopleIndex::class);
-        $this->assertSame(['Alessandro', 'Beatriz'], $component->viewData('people')->pluck('name')->all());
-
-        $component->call('sort', 'name');
-        $this->assertSame(['Beatriz', 'Alessandro'], $component->viewData('people')->pluck('name')->all());
-
-        $component->set('filterActive', '1');
-        $this->assertSame(['Beatriz'], $component->viewData('people')->pluck('name')->all());
-
-        $component->set('filterActive', '')->set('search', 'Ales');
-        $this->assertSame(['Alessandro'], $component->viewData('people')->pluck('name')->all());
     }
 
     public function test_accounts_listing_is_reactive_sortable_and_filterable(): void

@@ -79,7 +79,6 @@ export function AppSidebar() {
             title: 'Pessoas',
             href: peopleIndex(),
             icon: Users,
-            livewire: true,
         }),
     ];
 

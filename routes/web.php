@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PersonController;
 use App\Livewire\Accounts\Create as AccountsCreate;
 use App\Livewire\Accounts\Edit as AccountsEdit;
 use App\Livewire\Accounts\Index as AccountsIndex;
@@ -8,9 +9,6 @@ use App\Livewire\Categories\Create as CategoriesCreate;
 use App\Livewire\Categories\Edit as CategoriesEdit;
 use App\Livewire\Categories\Index as CategoriesIndex;
 use App\Livewire\Dashboard;
-use App\Livewire\People\Create as PeopleCreate;
-use App\Livewire\People\Edit as PeopleEdit;
-use App\Livewire\People\Index as PeopleIndex;
 use App\Livewire\Permissions\Create as PermissionsCreate;
 use App\Livewire\Permissions\Edit as PermissionsEdit;
 use App\Livewire\Permissions\Index as PermissionsIndex;
@@ -33,10 +31,11 @@ Route::get('/', fn () => redirect()->route('dashboard'));
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', Dashboard::class)->name('dashboard');
 
-    Route::prefix('people')->name('people.')->group(function () {
-        Route::get('/', PeopleIndex::class)->middleware('can:view_any_people')->name('index');
-        Route::get('create', PeopleCreate::class)->middleware('can:create_people')->name('create');
-        Route::get('{person}/edit', PeopleEdit::class)->middleware('can:update_people')->name('edit');
+    Route::prefix('people')->name('people.')->controller(PersonController::class)->group(function () {
+        Route::get('/', 'index')->middleware('can:view_any_people')->name('index');
+        Route::post('/', 'store')->middleware('can:create_people')->name('store');
+        Route::put('{person}', 'update')->middleware('can:update_people')->name('update');
+        Route::delete('{person}', 'destroy')->middleware('can:delete_people')->name('destroy');
     });
 
     Route::prefix('accounts')->name('accounts.')->group(function () {

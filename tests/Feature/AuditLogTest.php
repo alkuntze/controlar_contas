@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Livewire\Accounts\Index;
 use App\Livewire\AuditLogs\Index as AuditLogsIndex;
-use App\Livewire\People\Edit;
 use App\Livewire\Users\Create;
 use App\Models\Account;
 use App\Models\AuditLog;
@@ -84,10 +83,8 @@ class AuditLogTest extends TestCase
         $admin = $this->admin();
         $person = Person::create(['name' => 'Alessandro', 'active' => true]);
 
-        Livewire::actingAs($admin)
-            ->test(Edit::class, ['person' => $person])
-            ->set('name', 'Alessandro Leo')
-            ->call('save');
+        $this->actingAs($admin)
+            ->put(route('people.update', $person), ['name' => 'Alessandro Leo', 'active' => true]);
 
         $log = AuditLog::where('event', 'updated')->where('auditable_id', $person->id)->first();
 

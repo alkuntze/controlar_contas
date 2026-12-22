@@ -9,6 +9,20 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.1.0] - 2026-12-22
+
+Identidade visual nova: o sistema ganhou logo, ícone e uma cor de marca.
+
+### Adicionado
+
+- Logo novo "Contas": contas de ábaco formando a letra C, com o nome "controlar • contas". Aparece na tela de login e no topo do menu.
+- Ícone do sistema na aba do navegador (antes ficava em branco) e ícone de atalho para a tela inicial do celular.
+- Guia de identidade visual em `docs/identidade-visual.md` e arquivos originais da marca na pasta `design/`.
+
+### Alterado
+
+- O verde-esmeralda ganhou uma cor de acompanhamento, o ocre, usada só no logo (a conta solta e o ponto entre as palavras). As demais cores do sistema não mudaram.
+
 ## [2.0.1] - 2026-12-22
 
 ### Adicionado
@@ -72,7 +86,8 @@ Primeira versão numerada. Reúne tudo o que o sistema já fazia até aqui.
 ### Deploy
 - Tem migration: `php artisan migrate`. Ela só troca a regra de unicidade (conta recorrente + competência) por um índice simples e não altera os dados existentes.
 
-[Não lançado]: https://github.com/alkuntze/controlar_contas/compare/v2.0.1...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_contas/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/alkuntze/controlar_contas/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/alkuntze/controlar_contas/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/alkuntze/controlar_contas/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/alkuntze/controlar_contas/releases/tag/v1.0.0

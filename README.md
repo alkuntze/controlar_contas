@@ -23,6 +23,7 @@ Sistema web para a família lançar e acompanhar as finanças da casa: entradas,
 |---|---|
 | [Modelo de dados](docs/modelo-de-dados.md) | Tabelas, colunas e regras gravadas no banco |
 | [Implantação e operação](docs/implantacao.md) | Como roda, como atualizar, backup, volta de versão e acesso pelo celular |
+| [Identidade visual](docs/identidade-visual.md) | A marca, as cores, a tipografia, os usos do logo e onde ficam os arquivos |
 
 ## Primeiros passos (instalação nova)
 

@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { NomeMarca } from '@/components/app-logo';
 import AppLogoIcon from '@/components/app-logo-icon';
 import Rodape from '@/components/rodape';
 import { login } from '@/routes';
@@ -16,14 +17,11 @@ export default function AuthSimpleLayout({
                     <div className="flex flex-col items-center gap-4">
                         <Link
                             href={login()}
-                            className="flex flex-col items-center gap-2 font-medium"
+                            aria-label="Controlar Contas"
+                            className="flex items-center gap-3 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         >
-                            <div className="mb-1 flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-                                <AppLogoIcon className="size-6" />
-                            </div>
-                            <span className="text-base font-semibold">
-                                Controlar Contas
-                            </span>
+                            <AppLogoIcon className="size-12 shrink-0" />
+                            <NomeMarca className="text-2xl" />
                         </Link>
 
                         <div className="space-y-2 text-center">

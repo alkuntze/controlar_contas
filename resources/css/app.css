@@ -50,6 +50,8 @@
     --color-input: var(--input);
     --color-ring: var(--ring);
 
+    --color-marca-ocre: var(--marca-ocre);
+
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
     --color-chart-3: var(--chart-3);
@@ -92,6 +94,8 @@
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.08);
     --radius: 0.625rem;
+    /* Acento da marca (a conta ocre do logo). Só identidade: nunca para dinheiro nem status. */
+    --marca-ocre: #b45309;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.508 0.118 165.612);
@@ -103,6 +107,7 @@
 }
 
 .dark {
+    --marca-ocre: #f59e0b;
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.145 0 0);

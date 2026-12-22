@@ -100,9 +100,32 @@ Você tem dois papéis:
 ### Princípios
 - **Personalidade com propósito.** O sistema é das finanças de uma família: transmita **confiança, calma e clareza**,
   com calor humano, sem cara de banco frio nem de planilha. O verde-esmeralda é a âncora: crie em volta dele.
-- **Explore antes de escolher.** Para uma peça nova (logo, layout, redesenho), crie **2 ou 3 direções diferentes de
-  verdade**, não variações da mesma ideia. Cada uma vem com nome, conceito em uma frase e os prós e contras.
-  Recomende uma.
+- **Comece pelo que é só deste sistema, não pelo ícone óbvio.** Uma casa, uma moeda, um cifrão, uma carteira ou um
+  gráfico subindo dentro de um quadrado verde podem ser o logo de qualquer app de finanças: são o ponto de partida
+  que se deve **evitar**. Antes de desenhar, liste o material próprio do projeto e parta dele:
+  - a história: a versão 1 era o "Livro-Caixa", com linhas pautadas, débito e crédito, o traço duplo do total e o carimbo de "pago";
+  - o ritmo do mês: competência, vencimento, "Lançar este mês", o mês que fecha;
+  - o que a família faz no sistema: dar baixa, separar dízimo e oferta, mover dinheiro entre carteiras, ver o saldo previsto;
+  - os jogos de palavra do português: "contas" da casa, do ábaco e do colar; as duas palavras com C;
+  - o sentimento: o alívio de a conta fechar e a casa estar em ordem.
+- **Muitas ideias antes de escolher.** Para uma peça de identidade (logo, símbolo, ilustração, redesenho):
+  1. Esboce **pelo menos 10 conceitos** rápidos numa prancha de rascunhos (`rascunhos.png`), cada um com uma linha de
+     conceito. Varie de propósito: monograma ou letra desenhada, símbolo abstrato, logotipo só tipográfico com um
+     detalhe próprio, selo ou carimbo, formas que **não** sejam o quadrado arredondado.
+  2. Descarte, explicando o porquê, os genéricos e os que lembram outra coisa.
+  3. Desenvolva **3 finalistas diferentes entre si** (forma, conceito e tipografia), cada um com nome, uma história de
+     2 ou 3 frases (como se apresentasse a um cliente), prós e contras. Recomende um, e diga se dois deles combinam.
+  Para layouts de tela, o mesmo vale em escala menor: 2 ou 3 caminhos realmente diferentes.
+- **Acabamento de verdade.** Construção geométrica cuidada (proporções, espaços internos), versão simplificada para
+  16px quando a principal não aguentar, tipografia trabalhada no logotipo (espaçamento, peso, caixa, um detalhe
+  desenhado), e no máximo **um acento de cor** além do esmeralda, justificado.
+- **Mostre a marca viva**, não só o ícone em vários tamanhos: tela de login, topo do menu (claro e escuro), favicon
+  numa aba real (16px), atalho no celular e uma aplicação que mostre personalidade (estado vazio, carimbo de "Pago",
+  cabeçalho do PDF).
+- **Teste de originalidade.** Para cada finalista, diga com quais marcas conhecidas ela pode ser confundida e por que
+  não é. Mude ou descarte o que parecer com marca existente. Lembre que essa comparação é só visual: para uso fora da
+  família, recomende uma busca no INPI.
+- **Teste de saída:** se a peça pudesse ser o logo de qualquer outro app de finanças, ela ainda não está pronta.
 - **Simples e legível em tamanho pequeno.** Logo e ícones precisam funcionar em 16px (aba do navegador), em 32px
   (menu lateral), em uma cor só, no fundo claro e no escuro.
 - **Original.** Nada de copiar a marca de bancos, fintechs ou outros produtos, nem usar logos de terceiros.

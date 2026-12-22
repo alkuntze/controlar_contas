@@ -9,6 +9,8 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.0.1] - 2026-12-22
+
 ### Adicionado
 
 - Documentação do sistema em `docs/`: guias de uso do Painel, Lançamentos, Contas recorrentes, Cadastros e Acesso, além do modelo de dados e do roteiro de implantação, backup e acesso pelo celular.
@@ -70,6 +72,7 @@ Primeira versão numerada. Reúne tudo o que o sistema já fazia até aqui.
 ### Deploy
 - Tem migration: `php artisan migrate`. Ela só troca a regra de unicidade (conta recorrente + competência) por um índice simples e não altera os dados existentes.
 
-[Não lançado]: https://github.com/alkuntze/controlar_contas/compare/v2.0.0...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_contas/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/alkuntze/controlar_contas/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/alkuntze/controlar_contas/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/alkuntze/controlar_contas/releases/tag/v1.0.0

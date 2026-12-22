@@ -10,9 +10,6 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.tsx',
-                // Telas Livewire ainda não migradas (saem na troca final para o SPA).
-                'resources/css/livewire.css',
-                'resources/js/app.js',
             ],
             refresh: true,
         }),
@@ -22,8 +19,7 @@ export default defineConfig({
             },
         }),
         tailwindcss(),
-        // Só as rotas: as "actions" das classes Livewire (Index.php) conflitam com o index.ts gerado.
-        // Reavaliar na troca final, quando os controllers substituírem o Livewire.
+        // As telas usam só as rotas nomeadas (@/routes/...), não as "actions" dos controllers.
         wayfinder({ formVariants: true, actions: false }),
     ],
     esbuild: {

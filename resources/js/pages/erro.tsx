@@ -1,6 +1,7 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { dashboard } from '@/routes';
 
 const mensagens: Record<number, { titulo: string; texto: string }> = {
     403: {
@@ -34,11 +35,10 @@ export default function Erro({ status }: { status: number }) {
                 <p className="text-sm text-muted-foreground">{texto}</p>
             </div>
             <Button variant="outline" asChild>
-                {/* TRANSIÇÃO: o Painel ainda é Livewire; virar <Link> quando ele for migrado. */}
-                <a href="/">
+                <Link href={dashboard()}>
                     <ArrowLeft />
                     Voltar ao início
-                </a>
+                </Link>
             </Button>
         </div>
     );

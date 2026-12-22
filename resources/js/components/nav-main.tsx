@@ -7,7 +7,6 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
-import { toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
 export function NavMain({
@@ -30,17 +29,10 @@ export function NavMain({
                             isActive={isCurrentOrParentUrl(item.href)}
                             tooltip={{ children: item.title }}
                         >
-                            {item.livewire ? (
-                                <a href={toUrl(item.href)}>
-                                    {item.icon && <item.icon />}
-                                    <span>{item.title}</span>
-                                </a>
-                            ) : (
-                                <Link href={item.href} prefetch>
-                                    {item.icon && <item.icon />}
-                                    <span>{item.title}</span>
-                                </Link>
-                            )}
+                            <Link href={item.href} prefetch>
+                                {item.icon && <item.icon />}
+                                <span>{item.title}</span>
+                            </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 ))}

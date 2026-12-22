@@ -9,6 +9,36 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.0.0] - 2026-12-22
+
+Interface totalmente nova: o sistema agora funciona sem recarregar a página, com visual moderno e uso confortável no celular. Os dados e as regras de cálculo continuam os mesmos.
+
+### Adicionado
+- Sistema sem recarregar a página: trocar de tela, filtrar, paginar, salvar e excluir acontecem sem refresh.
+- Visual novo, com modo claro e escuro.
+- Uso no celular: o menu vira uma gaveta, as listas viram cartões, os filtros abrem num painel que sobe de baixo, os formulários ocupam a tela cheia, há um botão flutuante "Novo" e os campos de valor abrem o teclado numérico.
+- Lançamentos: seletor de mês com setas e a opção "Todos os meses"; cartões de totais (Entradas, Saídas, Previsão de saídas e Saldo); botão "Exportar" com PDF e Excel, usando os mesmos filtros da tela; prévia do valor de dízimo e oferta enquanto você digita (o valor gravado continua sendo calculado pelo sistema).
+- Painel: gráfico Entradas x Saídas com opção de ver em tabela; link "Ver em Lançamentos" nas contas atrasadas; botão "Lançar" nas contas recorrentes pendentes, que abre o lançamento já preenchido.
+- Contas recorrentes: coluna "Este mês" (Lançado, Lançar ou Inativa), agrupamento por categoria com subtotal e janela "Lançar este mês" já preenchida.
+- Papéis: permissões organizadas numa grade por assunto (Lançamentos, Contas, Pessoas...), com nomes em português (Listar, Ver, Criar, Editar, Excluir) e a opção "marcar todas".
+- Permissões: o significado em português aparece ao lado do nome técnico.
+- Usuários: mostra a pessoa vinculada e marca "(você)" no seu próprio usuário.
+- Auditoria: filtros por texto, evento, usuário e data, e detalhes de cada alteração.
+- Sessão expirada mostra um aviso dentro do sistema, sem a janela do navegador; erros 403 e 404 também aparecem dentro do sistema.
+
+### Alterado
+- Lançamentos: "Limpar filtros" agora mantém o mês escolhido; pessoa, categoria e parcela aparecem abaixo da descrição; os totais são arredondados em 2 casas.
+- Painel: Despesas por categoria, Gastos por pessoa e Saldo por conta agora são barras ordenadas (antes eram roscas).
+
+### Corrigido
+- Usuário comum sem pessoa vinculada via no Painel os lançamentos que não tinham pessoa. Agora não vê nenhum, só o aviso para pedir o vínculo.
+- Mudar apenas a ordem dos papéis de um usuário não registra mais "Papéis alterados" na auditoria.
+
+### Deploy
+- Nenhuma migration nova.
+- Depois do merge, rodar no container: `composer install`, `npm ci`, `php artisan wayfinder:generate --with-form --skip-actions -q`, `npm run build` e `php artisan optimize:clear`.
+- Para voltar atrás: `git checkout v1.0.0` e rodar o build novamente. Os dados não mudam de formato.
+
 ## [1.0.0] - 2026-12-22
 
 Primeira versão numerada. Reúne tudo o que o sistema já fazia até aqui.
@@ -32,5 +62,6 @@ Primeira versão numerada. Reúne tudo o que o sistema já fazia até aqui.
 ### Deploy
 - Tem migration: `php artisan migrate`. Ela só troca a regra de unicidade (conta recorrente + competência) por um índice simples e não altera os dados existentes.
 
-[Não lançado]: https://github.com/alkuntze/controlar_contas/compare/v1.0.0...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_contas/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/alkuntze/controlar_contas/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/alkuntze/controlar_contas/releases/tag/v1.0.0

@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import {
     ArrowLeftRight,
     FolderTree,
@@ -35,10 +36,7 @@ import { index as transactionsIndex } from '@/routes/transactions';
 import { index as usersIndex } from '@/routes/users';
 import type { NavItem } from '@/types';
 
-/**
- * Menu lateral: no celular vira gaveta, no computador pode ser recolhido para só os ícones.
- * `livewire: true` marca as telas que ainda não foram migradas para o SPA.
- */
+/** Menu lateral: no celular vira gaveta, no computador pode ser recolhido para só os ícones. */
 export function AppSidebar() {
     const p = usePermissoes();
     const item = (mostrar: boolean, ...itens: NavItem[]) =>
@@ -106,9 +104,9 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <a href={dashboard().url}>
+                            <Link href={dashboard()} prefetch>
                                 <AppLogo />
-                            </a>
+                            </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>

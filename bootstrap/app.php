@@ -45,8 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->respond(function (Response $resposta, Throwable $e, Request $request) {
             $status = $resposta->getStatusCode();
 
-            // Telas Livewire (ainda não migradas) seguem com o tratamento do próprio Livewire.
-            if ($request->is('livewire/*') || $request->expectsJson()) {
+            // Pedidos que esperam JSON (fora do Inertia) ficam com a resposta padrão do Laravel.
+            if ($request->expectsJson()) {
                 return $resposta;
             }
 

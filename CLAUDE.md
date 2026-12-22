@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Personal/family finance app (pt-BR UI): Lançamentos (income/expense/transfer), Contas Recorrentes, Pessoas, Contas (wallets), Categorias, Dashboard, PDF/Excel export, Usuários/Papéis/Permissões (spatie/laravel-permission), Auditoria (`App\Support\Audit`). Auth via Fortify. Frontend today: Livewire 3 + Blade + Alpine + Tailwind v4. A migration to Inertia + React (SPA) is planned in a separate branch/worktree (`feat/spa-react`), following the `../controlar_coral` stack.
+Personal/family finance app (pt-BR UI): Lançamentos (income/expense/transfer), Contas Recorrentes, Pessoas, Contas (wallets), Categorias, Dashboard, PDF/Excel export, Usuários/Papéis/Permissões (spatie/laravel-permission), Auditoria (`App\Support\Audit`). Auth via Fortify. Frontend (since 2.0.0): **SPA with Inertia v2 + React 19 + TypeScript**, shadcn/ui (new-york) + lucide-react + Tailwind v4, dark mode, emerald accent: same base as `../controlar_coral`. There is no Livewire/Alpine/Blade UI anymore (the only Blade views are the root `resources/views/app.blade.php` and the PDF `resources/views/pdf/lancamentos.blade.php`).
 
 ## Environment (Docker)
 
@@ -29,16 +29,19 @@ Personal/family finance app (pt-BR UI): Lançamentos (income/expense/transfer), 
 - Run tests: `docker exec -w /var/www/controlar_contas php-community-web-1 php artisan test --compact` — **without** `-u 1000:1000` (the Excel export tests write to `storage/framework/cache/laravel-excel`, owned by www-data). PHPUnit uses SQLite in-memory via `phpunit.xml` — never touches Postgres.
 - Run a single test: `php artisan test --filter=TestName`
 - Lint/format PHP (Pint): `./vendor/bin/pint`
-- Frontend build: `npm run build`
+- Frontend build: `npm run build`. Before it (and in CI-like checks): `php artisan wayfinder:generate --with-form --skip-actions -q` (generates the git-ignored `resources/js/routes`), then `npx tsc --noEmit`, `npx eslint . --quiet`, `npx prettier --check resources/js`
 - Run migrations: `php artisan migrate` (production DB: preview with `--pretend` first)
 
 ## Architecture notes
 
-- Standard Laravel 12 layout. Livewire components in `app/Livewire/<Module>/{Index,Create,Edit}.php`, views in `resources/views/livewire`, layout `resources/views/components/layouts/app.blade.php`.
-- Helpers: `App\Support\Money` (pt-BR money parse/format), `App\Support\Audit` (required on every CRUD action).
-- Tests use PHPUnit with Feature/Unit suites under `tests/`, configured via `phpunit.xml`.
+- Each screen = `app/Http/Controllers/<X>Controller.php` (`index` renders `Inertia::render('<modulo>/index', ...)`; `store`/`update`/`destroy` validate with a FormRequest in `app/Http/Requests`, call `App\Support\Audit`, and return `back()->with('sucesso'|'erro', ...)`) + page `resources/js/pages/<modulo>/index.tsx`. Routes in `routes/web.php` keep the `can:<permission>` middleware; the front only hides buttons (`usePermissoes()`), the server always re-checks.
+- Shared props (`HandleInertiaRequests`): `auth.user`, `auth.permissoes`, `auth.papeis`, `flash.sucesso/erro`, `versao`.
+- **SPA rules (no full page reloads):** navigate with `<Link>`/`router` (plain `<a>` only for downloads and external links); filters/sort/pagination via `useFiltros` (URL holds the filters, partial reload with `only`); create/edit in `ModalFormulario` + `Formulario` (Inertia `<Form>`, full-screen on mobile); confirmations with `confirmar()` (SweetAlert2); 419/403/404/500 handled in `bootstrap/app.php` (Inertia page `erro`). When a list can switch between two props (e.g. `lancamentos` vs `grupos`), always send both keys (one `null`), or a partial reload keeps the stale one.
+- Responsive pattern: table on desktop, cards on mobile, filters in a bottom Sheet on mobile (`Filtros`), floating "Novo" button (`Fab`). Reuse the components in `resources/js/components` (`campo`, `valor-input` for money, `seletor-mes`, `acoes-linha`, `lista-vazia`, ...).
+- Helpers: `App\Support\Money` (pt-BR money parse/format), `App\Support\Audit` (required on every CRUD action), `App\Support\Paginacao` (per-page), `App\Support\FiltroLancamentos` (Lançamentos filters/sort/grouping, shared by the list and the PDF/Excel exports), `App\Support\Dizimo` (tithe/offering percentages; the value is always computed on the server), `App\Support\Permissoes` (Portuguese labels for `action_resource` permissions).
+- Tests use PHPUnit with Feature/Unit suites under `tests/`, configured via `phpunit.xml`. Screens are tested over HTTP with `assertInertia` / `viewData('page')['props']` (`TestCase` calls `withoutVite()`).
 
 ## Versão
 
-- Fonte única: arquivo `VERSION` na raiz (semver), lido em `config('app.version')` e mostrado no rodapé (`resources/views/components/rodape.blade.php`; no React, `resources/js/components/rodape.tsx`).
+- Fonte única: arquivo `VERSION` na raiz (semver), lido em `config('app.version')` e mostrado no rodapé (`resources/js/components/rodape.tsx`, prop compartilhada `versao`).
 - Histórico em `CHANGELOG.md`. Quem decide o número e atualiza os dois é o agente `versionador` (`.claude/agents/versionador.md`): usar ao fechar uma entrega ou correção que vai para produção.

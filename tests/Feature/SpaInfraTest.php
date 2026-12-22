@@ -37,14 +37,13 @@ class SpaInfraTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('auth/reset-password')->where('token', 'abc')->where('email', 'a@b.com'));
     }
 
-    public function test_inertia_login_forces_a_full_visit_while_the_dashboard_is_livewire(): void
+    public function test_inertia_login_goes_to_the_dashboard_without_a_full_reload(): void
     {
         $user = User::factory()->create(['password' => bcrypt('password123')]);
 
         $this->withHeaders(['X-Inertia' => 'true'])
             ->post(route('login.store'), ['email' => $user->email, 'password' => 'password123'])
-            ->assertStatus(409)
-            ->assertHeader('X-Inertia-Location', route('dashboard'));
+            ->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($user);
     }

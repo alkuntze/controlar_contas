@@ -11,9 +11,4 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon | null;
     isActive?: boolean;
-    /**
-     * Tela ainda em Livewire (só durante a migração para o SPA): abre com recarga de página,
-     * porque o Inertia não sabe exibir uma resposta que não é dele. Some na troca final.
-     */
-    livewire?: boolean;
 };

@@ -14,7 +14,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
- * Painel no SPA (Inertia): mesmas contas do Painel Livewire, agora conferidas nas props.
+ * Painel (Inertia): KPIs, vencimentos, gráficos, carteiras e o que só o Administrador vê.
  */
 class DashboardTest extends TestCase
 {

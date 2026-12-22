@@ -115,8 +115,6 @@ export default [
             'resources/js/actions/**',
             'resources/js/components/ui/*',
             // JS das telas Livewire (sai na troca final para o SPA).
-            'resources/js/app.js',
-            'resources/js/bootstrap.js',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
         ],

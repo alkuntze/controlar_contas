@@ -1,66 +1,59 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Controlar Contas
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema web para a família lançar e acompanhar as finanças da casa: entradas, saídas, contas que se repetem todo mês, dízimo e oferta, movimentações entre contas e um painel com o resumo do mês.
 
-## About Laravel
+- Escopo, stack, ambiente Docker e convenções: [CLAUDE.md](CLAUDE.md)
+- Histórico de versões: [CHANGELOG.md](CHANGELOG.md) (versão atual no arquivo [VERSION](VERSION))
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Documentação
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Para quem usa o sistema:**
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Guia | O que explica |
+|---|---|
+| [Painel](docs/guia-painel.md) | Os números do mês, os vencimentos e os gráficos |
+| [Lançamentos](docs/guia-lancamentos.md) | Entradas, saídas, pagamento, dízimo e oferta, movimentação entre contas, filtros e exportação |
+| [Contas recorrentes](docs/guia-contas-recorrentes.md) | As contas fixas do mês e o "Lançar este mês" |
+| [Cadastros](docs/guia-cadastros.md) | Pessoas, contas (carteiras) e categorias |
+| [Acesso e auditoria](docs/guia-acesso.md) | Usuários, papéis, permissões e o registro do que foi feito |
 
-## Learning Laravel
+**Para quem mantém o sistema:**
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Documento | O que explica |
+|---|---|
+| [Modelo de dados](docs/modelo-de-dados.md) | Tabelas, colunas e regras gravadas no banco |
+| [Implantação e operação](docs/implantacao.md) | Como roda, como atualizar, backup, volta de versão e acesso pelo celular |
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Primeiros passos (instalação nova)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+> O banco `controlar_contas` desta máquina **é a produção**. Os comandos abaixo são para uma instalação nova, num banco vazio.
+> Nunca rode `migrate:fresh`, `db:wipe` nem `db:seed` no banco de produção. Veja o aviso no [CLAUDE.md](CLAUDE.md).
 
-## Laravel Sponsors
+Os comandos rodam dentro do container `php-community-web-1`, no diretório `/var/www/controlar_contas`:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_contas php-community-web-1 sh -c '
+  composer install &&
+  npm ci &&
+  php artisan migrate &&
+  php artisan db:seed &&
+  php artisan wayfinder:generate --with-form --skip-actions &&
+  npm run build'
+```
 
-### Premium Partners
+O `db:seed` cria:
+- os papéis Administrador e Usuário;
+- o usuário `admin@controlarcontas.test` com senha `password` (troque no primeiro acesso);
+- a carga inicial de pessoas, contas, categorias, contas recorrentes e dízimo.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Acesse http://localhost:8089.
 
-## Contributing
+## Testes
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Os testes usam SQLite em memória e nunca tocam o Postgres:
 
-## Code of Conduct
+```bash
+docker exec -w /var/www/controlar_contas php-community-web-1 php artisan test --compact
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Rode **sem** `-u 1000:1000`: os testes de exportação para Excel gravam numa pasta do `www-data`.

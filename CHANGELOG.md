@@ -9,6 +9,10 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+### Adicionado
+
+- Documentação do sistema em `docs/`: guias de uso do Painel, Lançamentos, Contas recorrentes, Cadastros e Acesso, além do modelo de dados e do roteiro de implantação, backup e acesso pelo celular.
+
 ## [2.0.0] - 2026-12-22
 
 Interface totalmente nova: o sistema agora funciona sem recarregar a página, com visual moderno e uso confortável no celular. Os dados e as regras de cálculo continuam os mesmos.

@@ -45,3 +45,10 @@ Personal/family finance app (pt-BR UI): Lançamentos (income/expense/transfer), 
 
 - Fonte única: arquivo `VERSION` na raiz (semver), lido em `config('app.version')` e mostrado no rodapé (`resources/js/components/rodape.tsx`, prop compartilhada `versao`).
 - Histórico em `CHANGELOG.md`. Quem decide o número e atualiza os dois é o agente `versionador` (`.claude/agents/versionador.md`): usar ao fechar uma entrega ou correção que vai para produção.
+
+## Documentação
+
+- Índice no `README.md`. Em `docs/`:
+  - guias de uso em pt-BR para a família (`guia-*.md`);
+  - referência técnica: `modelo-de-dados.md` e `implantacao.md` (deploy, backup, rollback, acesso pelo celular).
+- Ao mudar uma tela, regra de negócio, tabela ou o processo de deploy, atualize o documento correspondente no mesmo commit. Os guias usam os mesmos nomes de botões e campos da tela.

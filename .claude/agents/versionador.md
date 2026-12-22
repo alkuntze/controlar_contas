@@ -44,6 +44,9 @@ da família: lançamentos de entradas e saídas, contas recorrentes, dízimo/ofe
      (`https://github.com/alkuntze/controlar_contas/compare/vA...vB`).
    - Se a versão exigir passo especial no deploy (migration, comando a rodar, variável nova no `.env`),
      descreva numa subseção `### Deploy` da própria versão no CHANGELOG.
+   - Se a entrega mudou algo que a documentação descreve (uma tela, uma regra, uma tabela, o jeito de atualizar),
+     confira o documento correspondente em `docs/` (índice no `README.md`) e avise o usuário do que ficou desatualizado.
+     Não reescreva os guias por conta própria: só aponte.
 5. Rode as checagens que sustentam a release, dentro do container:
    `docker exec -w /var/www/controlar_contas php-community-web-1 php artisan test --compact`
    (sem `-u 1000:1000`: a pasta temporária do Excel, `storage/framework/cache/laravel-excel`, é do www-data)

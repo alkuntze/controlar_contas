@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\RecurringBills\Index as RecurringBillsIndex;
 use App\Livewire\Transactions\Create as TransactionsCreate;
 use App\Livewire\Transactions\Edit as TransactionsEdit;
 use App\Models\Account;
@@ -13,6 +12,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -43,62 +43,6 @@ class RecurringBillLaunchTest extends TestCase
             'start_date' => now()->subYear(),
             'active' => true,
         ]);
-    }
-
-    public function test_recurring_bills_listing_shows_launch_button_when_not_yet_launched(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-        $this->makeBill();
-
-        $response = $this->actingAs($admin)->get(route('recurring-bills.index'));
-
-        $response->assertOk();
-        $response->assertSee('Lançar este mês');
-        $response->assertSee('wire:click="openLaunch(', false);
-    }
-
-    public function test_clicking_launch_opens_a_modal_prefilled_from_the_bill(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-        $bill = $this->makeBill();
-
-        Livewire::actingAs($admin)
-            ->test(RecurringBillsIndex::class)
-            ->call('openLaunch', $bill->id)
-            ->assertSet('launchingRecurringBillId', $bill->id)
-            ->assertSee('Lançar este mês')
-            ->assertSee('1.700,00', false);
-    }
-
-    public function test_launching_through_the_modal_closes_it_and_marks_the_bill_as_launched(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-        $bill = $this->makeBill();
-
-        Livewire::actingAs($admin)
-            ->test(RecurringBillsIndex::class)
-            ->call('openLaunch', $bill->id)
-            ->assertSet('launchingRecurringBillId', $bill->id)
-            ->dispatch('close-transactions-modal')
-            ->assertSet('launchingRecurringBillId', null);
-
-        $this->assertDatabaseMissing('transactions', ['recurring_bill_id' => $bill->id]);
-    }
-
-    public function test_recurring_bills_listing_shows_default_amount_in_red_and_negative(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-        $this->makeBill();
-
-        $response = $this->actingAs($admin)->get(route('recurring-bills.index'));
-
-        $response->assertOk();
-        $response->assertSee('-1.700,00', false);
-        $response->assertSee('text-red-700', false);
     }
 
     public function test_transaction_create_form_is_prefilled_from_recurring_bill(): void
@@ -137,9 +81,8 @@ class RecurringBillLaunchTest extends TestCase
             'amount' => 1700,
         ]);
 
-        $response = $this->actingAs($admin)->get(route('recurring-bills.index'));
-        $response->assertSee('Lançado');
-        $response->assertDontSee('wire:click="openLaunch('.$bill->id.')"', false);
+        $this->actingAs($admin)->get(route('recurring-bills.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('contas.data.0.lancada', true));
     }
 
     public function test_same_bill_can_have_more_than_one_transaction_in_the_same_competency(): void

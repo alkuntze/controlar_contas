@@ -61,7 +61,6 @@ export function AppSidebar() {
             title: 'Contas recorrentes',
             href: recurringBillsIndex(),
             icon: Repeat,
-            livewire: true,
         }),
         ...item(p.veContas, {
             title: 'Contas',

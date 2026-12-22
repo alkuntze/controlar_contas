@@ -32,16 +32,6 @@ class ListingsSortAndFilterTest extends TestCase
         return $admin;
     }
 
-    public function test_recurring_bills_listing_has_filters_and_sorting(): void
-    {
-        $response = $this->actingAs($this->admin())->get(route('recurring-bills.index'));
-        $response->assertOk();
-        $response->assertSee('wire:model.live="filterCategory"', false);
-        $response->assertSee('wire:model.live="filterAccount"', false);
-        $response->assertSee('wire:model.live="filterPerson"', false);
-        $response->assertSee("wire:click=\"sort('due_day')\"", false);
-    }
-
     public function test_users_listing_is_reactive_sortable_and_filterable(): void
     {
         $usuario = User::factory()->create(['name' => 'Zeca']);

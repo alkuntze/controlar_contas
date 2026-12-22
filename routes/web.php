@@ -3,14 +3,12 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PersonController;
+use App\Http\Controllers\RecurringBillController;
 use App\Livewire\AuditLogs\Index as AuditLogsIndex;
 use App\Livewire\Dashboard;
 use App\Livewire\Permissions\Create as PermissionsCreate;
 use App\Livewire\Permissions\Edit as PermissionsEdit;
 use App\Livewire\Permissions\Index as PermissionsIndex;
-use App\Livewire\RecurringBills\Create as RecurringBillsCreate;
-use App\Livewire\RecurringBills\Edit as RecurringBillsEdit;
-use App\Livewire\RecurringBills\Index as RecurringBillsIndex;
 use App\Livewire\Roles\Create as RolesCreate;
 use App\Livewire\Roles\Edit as RolesEdit;
 use App\Livewire\Roles\Index as RolesIndex;
@@ -48,10 +46,13 @@ Route::middleware('auth')->group(function () {
         Route::delete('{category}', 'destroy')->middleware('can:delete_categories')->name('destroy');
     });
 
-    Route::prefix('recurring-bills')->name('recurring-bills.')->group(function () {
-        Route::get('/', RecurringBillsIndex::class)->middleware('can:view_any_recurring_bills')->name('index');
-        Route::get('create', RecurringBillsCreate::class)->middleware('can:create_recurring_bills')->name('create');
-        Route::get('{recurringBill}/edit', RecurringBillsEdit::class)->middleware('can:update_recurring_bills')->name('edit');
+    Route::prefix('recurring-bills')->name('recurring-bills.')->controller(RecurringBillController::class)->group(function () {
+        Route::get('/', 'index')->middleware('can:view_any_recurring_bills')->name('index');
+        Route::post('/', 'store')->middleware('can:create_recurring_bills')->name('store');
+        Route::put('{recurringBill}', 'update')->middleware('can:update_recurring_bills')->name('update');
+        Route::delete('{recurringBill}', 'destroy')->middleware('can:delete_recurring_bills')->name('destroy');
+        // "Lançar este mês" cria um lançamento: exige a permissão de lançamentos.
+        Route::post('{recurringBill}/launch', 'launch')->middleware('can:create_transactions')->name('launch');
     });
 
     Route::prefix('transactions')->name('transactions.')->group(function () {

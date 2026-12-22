@@ -77,16 +77,6 @@ class AclAndAuthTest extends TestCase
         $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
 
-    public function test_pages_render_breadcrumbs(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-
-        $this->actingAs($admin)->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee('Dashboard');
-    }
-
     public function test_validation_errors_are_shown_in_portuguese(): void
     {
         $user = User::factory()->create();
@@ -95,27 +85,5 @@ class AclAndAuthTest extends TestCase
         $this->actingAs($user)
             ->post(route('accounts.store'), ['name' => '', 'type' => 'checking'])
             ->assertSessionHasErrors(['name' => 'O campo nome é obrigatório.']);
-    }
-
-    public function test_active_sidebar_item_is_highlighted(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-
-        $response = $this->actingAs($admin)->get(route('dashboard'));
-
-        $response->assertOk();
-        $response->assertSee('border-gold text-white', false);
-    }
-
-    public function test_sidebar_has_a_dashboard_link(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-
-        $response = $this->actingAs($admin)->get(route('dashboard'));
-
-        $response->assertOk();
-        $response->assertSeeInOrder(['href="'.route('dashboard').'"', 'Dashboard'], false);
     }
 }

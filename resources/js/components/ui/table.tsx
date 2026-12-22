@@ -24,6 +24,16 @@ function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
     );
 }
 
+function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
+    return (
+        <tfoot
+            data-slot="table-footer"
+            className={cn('border-t bg-muted/50 font-semibold [&>tr]:last:border-b-0', className)}
+            {...props}
+        />
+    );
+}
+
 function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     return (
         <tr
@@ -49,4 +59,12 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
     return <td className={cn('px-3 py-2 align-middle', className)} {...props} />;
 }
 
-export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow };
+export {
+    Table,
+    TableBody,
+    TableCell,
+    TableFooter,
+    TableHead,
+    TableHeader,
+    TableRow,
+};

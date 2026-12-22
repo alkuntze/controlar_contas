@@ -2,89 +2,69 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Dashboard;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
+use App\Models\RecurringBill;
 use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+/**
+ * Painel no SPA (Inertia): mesmas contas do Painel Livewire, agora conferidas nas props.
+ */
 class DashboardTest extends TestCase
 {
     use RefreshDatabase;
+
+    private Account $conta;
 
     protected function setUp(): void
     {
         parent::setUp();
 
+        $this->travelTo('2026-12-15 10:00:00');
         $this->seed(RolesAndPermissionsSeeder::class);
+        $this->conta = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
     }
 
-    public function test_authenticated_user_can_view_the_dashboard(): void
+    private function usuario(string $papel = 'Administrador', ?int $pessoa = null): User
     {
-        $user = User::factory()->create();
-        $user->assignRole('Administrador');
+        $user = User::factory()->create(['person_id' => $pessoa]);
+        $user->assignRole($papel);
 
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Salário']);
-
-        Transaction::create([
-            'type' => 'income',
-            'account_id' => $account->id,
-            'category_id' => $category->id,
-            'description' => 'Salário',
-            'competency_date' => now()->startOfMonth(),
-            'amount' => 5000,
-        ]);
-
-        $response = $this->actingAs($user)->get(route('dashboard'));
-
-        $response->assertOk();
-        $response->assertSee('Entradas do mês');
-        $response->assertSee('5.000,00', false);
+        return $user;
     }
 
-    public function test_changing_competency_updates_the_kpis(): void
+    private function lancar(array $dados): Transaction
     {
-        $user = User::factory()->create();
-        $user->assignRole('Administrador');
-
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-
-        Transaction::create([
-            'type' => 'income', 'account_id' => $account->id,
-            'description' => 'Salário de setembro', 'competency_date' => now()->startOfMonth(),
-            'amount' => 5000,
+        return Transaction::create([
+            'type' => 'expense', 'account_id' => $this->conta->id, 'description' => 'X',
+            'competency_date' => now()->startOfMonth(), 'amount' => 10, ...$dados,
         ]);
-        Transaction::create([
-            'type' => 'income', 'account_id' => $account->id,
-            'description' => 'Salário de agosto', 'competency_date' => now()->subMonth()->startOfMonth(),
-            'amount' => 3000,
-        ]);
-
-        $component = Livewire::actingAs($user)->test(Dashboard::class);
-
-        $this->assertSame(5000.0, $component->viewData('income'));
-
-        $component->set('competency', now()->subMonth()->format('Y-m'));
-
-        $this->assertSame(3000.0, $component->viewData('income'));
     }
 
-    public function test_usuario_without_admin_permissions_does_not_see_admin_section(): void
+    /** @return array<string, mixed> */
+    private function props(?User $user = null, array $query = []): array
     {
-        $user = User::factory()->create();
-        $user->assignRole('Usuário');
+        return $this->actingAs($user ?? $this->usuario())->get(route('dashboard', $query))
+            ->assertOk()->viewData('page')['props'];
+    }
 
-        $response = $this->actingAs($user)->get(route('dashboard'));
+    public function test_authenticated_user_sees_the_inertia_dashboard(): void
+    {
+        $this->lancar(['type' => 'income', 'description' => 'Salário', 'amount' => 5000]);
 
-        $response->assertOk();
-        $response->assertDontSee('Usuários');
-        $response->assertDontSee('Permissões');
+        $this->actingAs($this->usuario())->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('dashboard')
+                ->where('competencia', '2026-12')
+                ->where('administrador', true)
+                ->where('vinculado', true)
+                ->where('kpis.entradas', 5000));
     }
 
     public function test_guest_is_redirected_to_login(): void
@@ -92,301 +72,164 @@ class DashboardTest extends TestCase
         $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
 
-    public function test_dashboard_shows_tithe_and_offering_totals_for_the_current_month(): void
+    public function test_changing_competency_updates_the_kpis(): void
     {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
+        $this->lancar(['type' => 'income', 'amount' => 5000]);
+        $this->lancar(['type' => 'income', 'amount' => 3000, 'competency_date' => now()->subMonth()->startOfMonth()]);
+        $admin = $this->usuario();
 
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $tithe = Category::create(['name' => 'Dízimo']);
-        $offering = Category::create(['name' => 'Oferta']);
-
-        Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $tithe->id,
-            'description' => 'Dízimo', 'competency_date' => now()->startOfMonth(), 'amount' => 572.50,
-        ]);
-        Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $offering->id,
-            'description' => 'Oferta', 'competency_date' => now()->startOfMonth(), 'amount' => 114.50,
-        ]);
-
-        $response = $this->actingAs($admin)->get(route('dashboard'));
-
-        $response->assertOk();
-        $response->assertSee('Dízimo do mês');
-        $response->assertSee('R$ -572,50', false);
-        $response->assertSee('Oferta do mês');
-        $response->assertSee('R$ -114,50', false);
+        $this->assertEquals(5000, $this->props($admin)['kpis']['entradas']);
+        $this->assertEquals(3000, $this->props($admin, ['competencia' => '2026-11'])['kpis']['entradas']);
+        $this->assertSame('2026-12', $this->props($admin, ['competencia' => 'lixo'])['competencia']);
     }
 
-    public function test_expense_kpis_are_shown_in_red_and_negative(): void
+    public function test_tithe_offering_and_monthly_kpis(): void
     {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
+        $dizimo = Category::create(['name' => 'Dízimo']);
+        $oferta = Category::create(['name' => 'Oferta']);
+        $this->lancar(['category_id' => $dizimo->id, 'amount' => 572.50]);
+        $this->lancar(['category_id' => $oferta->id, 'amount' => 114.50]);
 
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Aluguel']);
-
-        Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
-            'description' => 'Aluguel', 'competency_date' => now()->startOfMonth(), 'amount' => 1700,
-        ]);
-
-        $response = $this->actingAs($admin)->get(route('dashboard'));
-
-        $response->assertOk();
-        $response->assertSee('R$ -1.700,00', false);
-        $response->assertSee('text-red-700', false);
+        $kpis = $this->props()['kpis'];
+        $this->assertEquals(572.5, $kpis['dizimo']);
+        $this->assertEquals(114.5, $kpis['oferta']);
     }
 
     public function test_projected_expense_and_balance_use_pending_and_overdue_transactions(): void
     {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
+        $this->lancar(['type' => 'income', 'amount' => 1000]);
+        $this->lancar(['description' => 'Aluguel (pago)', 'amount' => 300, 'paid_at' => now()]);
+        $this->lancar(['description' => 'Internet (pendente)', 'amount' => 200]);
 
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Salário']);
-
-        Transaction::create([
-            'type' => 'income', 'account_id' => $account->id, 'category_id' => $category->id,
-            'description' => 'Salário', 'competency_date' => now()->startOfMonth(), 'amount' => 1000,
-        ]);
-        Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
-            'description' => 'Aluguel (pago)', 'competency_date' => now()->startOfMonth(), 'amount' => 300,
-            'paid_at' => now(),
-        ]);
-        Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
-            'description' => 'Internet (pendente)', 'competency_date' => now()->startOfMonth(), 'amount' => 200,
-        ]);
-
-        $response = $this->actingAs($admin)->get(route('dashboard'));
-
-        $response->assertOk();
-        // Saídas do mês só soma o que já foi pago (300); a previsão isola o que
-        // ainda está pendente/atrasado (200). Saldo do mês = 1000 - 300 = 700;
-        // saldo previsto desconta a previsão: 700 - 200 = 500.
-        $response->assertSee('R$ -300,00', false);
-        $response->assertSee('Previsão de saídas');
-        $response->assertSee('R$ -200,00', false);
-        $response->assertSee('Saldo previsto');
-        $response->assertSee('R$ 500,00', false);
+        // Saídas só o pago (300); previsão o pendente (200); saldo 700; saldo previsto 500.
+        $kpis = $this->props()['kpis'];
+        $this->assertEquals(300, $kpis['saidas']);
+        $this->assertEquals(200, $kpis['previsao']);
+        $this->assertEquals(700, $kpis['saldo']);
+        $this->assertEquals(500, $kpis['saldoPrevisto']);
     }
 
-    public function test_wallets_table_shows_monthly_income_expense_and_balance_per_account(): void
+    public function test_due_lists_split_overdue_today_and_next_30_days(): void
     {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
+        $this->lancar(['description' => 'Atrasada', 'due_date' => now()->subDays(3)]);
+        $this->lancar(['description' => 'Hoje', 'due_date' => now()->startOfDay()]);
+        $this->lancar(['description' => 'Semana que vem', 'due_date' => now()->addWeek()]);
+        $this->lancar(['description' => 'Longe', 'due_date' => now()->addDays(45)]);
+        $this->lancar(['description' => 'Paga', 'due_date' => now()->subDays(3), 'paid_at' => now()]);
 
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Aluguel']);
-
-        Transaction::create([
-            'type' => 'income', 'account_id' => $account->id, 'category_id' => $category->id,
-            'description' => 'Salário', 'competency_date' => now()->startOfMonth(), 'amount' => 2000,
-        ]);
-        Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
-            'description' => 'Aluguel', 'competency_date' => now()->startOfMonth(), 'amount' => 1700,
-            'paid_at' => now(),
-        ]);
-
-        $response = $this->actingAs($admin)->get(route('dashboard'));
-
-        $response->assertOk();
-        $response->assertSee('Carteiras');
-        $response->assertSeeInOrder(['BB-ALK', '2.000,00', '-1.700,00', 'R$ 300,00'], false);
+        $v = $this->props()['vencimentos'];
+        $this->assertSame(['Atrasada'], array_column($v['atrasadas'], 'description'));
+        $this->assertSame(['Hoje'], array_column($v['hoje'], 'description'));
+        $this->assertSame(['Semana que vem'], array_column($v['proximos'], 'description'));
     }
 
-    public function test_wallets_table_shows_a_total_row_summing_all_accounts(): void
+    public function test_trend_has_six_months_and_categories_sum_expenses(): void
     {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
+        $casa = Category::create(['name' => 'Casa']);
+        $this->lancar(['category_id' => $casa->id, 'amount' => 100]);
+        $this->lancar(['category_id' => $casa->id, 'amount' => 50, 'paid_at' => now()]);
+        $this->lancar(['amount' => 20]);
+        $this->lancar(['type' => 'income', 'amount' => 900, 'competency_date' => '2026-08-10']);
 
-        $accountA = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $accountB = Account::create(['name' => 'BTG-ALK', 'type' => 'checking']);
+        $props = $this->props();
 
-        Transaction::create([
-            'type' => 'income', 'account_id' => $accountA->id,
-            'description' => 'Salário', 'competency_date' => now()->startOfMonth(), 'amount' => 2000,
-        ]);
-        Transaction::create([
-            'type' => 'expense', 'account_id' => $accountA->id,
-            'description' => 'Aluguel', 'competency_date' => now()->startOfMonth(), 'amount' => 1700,
-            'paid_at' => now(),
-        ]);
-        Transaction::create([
-            'type' => 'income', 'account_id' => $accountB->id,
-            'description' => 'Freela', 'competency_date' => now()->startOfMonth(), 'amount' => 500,
-        ]);
-
-        $response = $this->actingAs($admin)->get(route('dashboard'));
-
-        $response->assertOk();
-        // Total: Entradas 2500,00 (2000+500), Saídas -1.700,00, Saldo 800,00.
-        $response->assertSeeInOrder(['Total', '2.500,00', '-1.700,00', 'R$ 800,00'], false);
+        $this->assertSame(['Jul/26', 'Ago/26', 'Set/26', 'Out/26', 'Nov/26', 'Dez/26'], array_column($props['tendencia'], 'mes'));
+        $this->assertEquals(900, $props['tendencia'][1]['entradas']);
+        $this->assertEquals(170, $props['tendencia'][5]['saidas']);
+        $this->assertEqualsCanonicalizing([['nome' => 'Casa', 'valor' => 150.0], ['nome' => 'Sem categoria', 'valor' => 20.0]], $props['porCategoria']);
     }
 
-    public function test_wallets_table_saldo_is_monthly_income_minus_expense_not_the_historical_balance(): void
+    public function test_wallets_show_monthly_values_per_account_and_a_total_row(): void
     {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
+        $btg = Account::create(['name' => 'BTG-ALK', 'type' => 'checking']);
 
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Aluguel']);
+        // Mês anterior: infla só o saldo histórico, não a tabela Carteiras do mês.
+        $this->lancar(['type' => 'income', 'amount' => 10000, 'competency_date' => now()->subMonth()->startOfMonth()]);
+        $this->lancar(['type' => 'income', 'amount' => 2000]);
+        $this->lancar(['amount' => 1700, 'paid_at' => now()]);
+        $this->lancar(['type' => 'income', 'account_id' => $btg->id, 'amount' => 500]);
 
-        // Mês anterior: entrada grande que infla o saldo histórico acumulado da conta.
-        Transaction::create([
-            'type' => 'income', 'account_id' => $account->id, 'category_id' => $category->id,
-            'description' => 'Salário de setembro', 'competency_date' => now()->subMonth()->startOfMonth(), 'amount' => 10000,
-        ]);
+        $props = $this->props();
 
-        // Mês atual: entradas e saídas menores.
-        Transaction::create([
-            'type' => 'income', 'account_id' => $account->id, 'category_id' => $category->id,
-            'description' => 'Salário', 'competency_date' => now()->startOfMonth(), 'amount' => 2000,
-        ]);
-        Transaction::create([
-            'type' => 'expense', 'account_id' => $account->id, 'category_id' => $category->id,
-            'description' => 'Aluguel', 'competency_date' => now()->startOfMonth(), 'amount' => 1700,
-            'paid_at' => now(),
-        ]);
-
-        $response = $this->actingAs($admin)->get(route('dashboard'));
-
-        $response->assertOk();
-        // Saldo histórico acumulado seria 10000 + 2000 - 1700 = 10.300,00 (ainda aparece
-        // no card "Saldo total em contas" e no gráfico "Saldo por conta"), mas o Saldo
-        // da tabela Carteiras deve ser só Entradas do mês - Saídas do mês = 300,00.
-        $response->assertSeeInOrder(['BB-ALK', '2.000,00', '-1.700,00', 'R$ 300,00'], false);
+        $this->assertEquals([
+            ['nome' => 'BB-ALK', 'entradas' => 2000, 'saidas' => 1700, 'saldo' => 300],
+            ['nome' => 'BTG-ALK', 'entradas' => 500, 'saidas' => 0, 'saldo' => 500],
+        ], $props['carteiras']);
+        $this->assertEquals(['entradas' => 2500, 'saidas' => 1700, 'saldo' => 800], $props['carteirasTotal']);
+        $this->assertEquals(10800, $props['kpis']['saldoTotal']);
+        $this->assertEquals([['nome' => 'BB-ALK', 'valor' => 10300], ['nome' => 'BTG-ALK', 'valor' => 500]], $props['saldoPorConta']);
     }
 
-    public function test_account_transfer_moves_balance_between_accounts_without_changing_the_total(): void
+    public function test_account_transfers_move_wallet_values_but_not_the_totals(): void
     {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
+        $nubank = Account::create(['name' => 'NUBANK-ALK', 'type' => 'checking']);
+        $this->lancar(['type' => 'income', 'amount' => 5000]);
+        $this->lancar(['type' => 'transfer', 'destination_account_id' => $nubank->id, 'amount' => 1500, 'paid_at' => now()]);
 
-        $origin = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $destination = Account::create(['name' => 'NUBANK-ALK', 'type' => 'checking']);
+        $props = $this->props();
 
-        Transaction::create([
-            'type' => 'income', 'account_id' => $origin->id,
-            'description' => 'Salário', 'competency_date' => now()->startOfMonth(), 'amount' => 5000,
-        ]);
-        Transaction::create([
-            'type' => 'transfer', 'account_id' => $origin->id, 'destination_account_id' => $destination->id,
-            'description' => 'Reforço de caixa', 'competency_date' => now()->startOfMonth(), 'amount' => 1500,
-            'paid_at' => now(),
-        ]);
-
-        $response = $this->actingAs($admin)->get(route('dashboard'));
-
-        $response->assertOk();
-        // Saldo histórico por conta (gráfico "Saldo por conta"): BB-ALK = 5000 - 1500 = 3500,
-        // NUBANK-ALK = 1500. "Saldo total em contas" não muda: a soma continua 5000, porque
-        // a transferência só move dinheiro entre contas, não cria nem destrói patrimônio.
-        $response->assertSee("JSON.parse('[3500,1500]')", false);
-        $response->assertSee('5.000,00', false);
+        $this->assertEquals([
+            ['nome' => 'BB-ALK', 'entradas' => 5000, 'saidas' => 1500, 'saldo' => 3500],
+            ['nome' => 'NUBANK-ALK', 'entradas' => 1500, 'saidas' => 0, 'saldo' => 1500],
+        ], $props['carteiras']);
+        // A movimentação não é entrada nem saída real: o Total e o saldo total não mudam.
+        $this->assertEquals(['entradas' => 5000, 'saidas' => 0, 'saldo' => 5000], $props['carteirasTotal']);
+        $this->assertEquals([['nome' => 'BB-ALK', 'valor' => 3500], ['nome' => 'NUBANK-ALK', 'valor' => 1500]], $props['saldoPorConta']);
+        $this->assertEquals(5000, $props['kpis']['saldoTotal']);
     }
 
-    public function test_wallets_table_entradas_saidas_reflect_account_transfers(): void
+    public function test_pending_recurring_bills_are_the_active_ones_without_a_transaction_this_month(): void
     {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
+        $casa = Category::create(['name' => 'Casa']);
+        $base = ['category_id' => $casa->id, 'account_id' => $this->conta->id, 'due_day' => 10, 'start_date' => '2026-01-01', 'default_amount' => 80];
+        $pendente = RecurringBill::create([...$base, 'description' => 'Água', 'active' => true]);
+        $lancada = RecurringBill::create([...$base, 'description' => 'Luz', 'active' => true]);
+        RecurringBill::create([...$base, 'description' => 'Antiga', 'active' => false]);
+        $this->lancar(['recurring_bill_id' => $lancada->id]);
 
-        $origin = Account::create(['name' => 'BTG-ALK', 'type' => 'checking']);
-        $destination = Account::create(['name' => 'SANTANDER', 'type' => 'checking']);
-
-        Transaction::create([
-            'type' => 'transfer', 'account_id' => $origin->id, 'destination_account_id' => $destination->id,
-            'description' => 'Ajuste de saldo', 'competency_date' => now()->startOfMonth(), 'amount' => 1200,
-            'paid_at' => now(),
-        ]);
-
-        $response = $this->actingAs($admin)->get(route('dashboard'));
-
-        $response->assertOk();
-        // BTG-ALK: Saídas inclui a transferência enviada (-1.200,00), Saldo -1.200,00.
-        // SANTANDER: Entradas inclui a transferência recebida (1.200,00), Saldo 1.200,00.
-        $response->assertSeeInOrder(['BTG-ALK', '0,00', '-1.200,00', 'R$ -1.200,00'], false);
-        $response->assertSeeInOrder(['SANTANDER', '1.200,00', '0,00', 'R$ 1.200,00'], false);
-        // A linha Total NÃO deve contar a transferência (sem ela não houve nenhuma
-        // entrada/saída real no sistema, só dinheiro mudando de conta): Entradas e
-        // Saídas do Total ficam zeradas, não "1.200,00"/"-1.200,00".
-        $response->assertSeeInOrder(['Total', '0,00', '0,00', 'R$ 0,00'], false);
+        $this->assertSame([[
+            'id' => $pendente->id, 'description' => 'Água', 'category_name' => 'Casa', 'due_day' => 10, 'default_amount' => 80.0,
+        ]], $this->props()['recorrentesPendentes']);
     }
 
-    public function test_expenses_by_person_and_account_balance_charts_format_axis_numbers(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('Administrador');
-
-        $response = $this->actingAs($admin)->get(route('dashboard'));
-
-        $response->assertOk();
-        // "Gastos por pessoa" (bar vertical) precisa formatar o eixo Y.
-        $response->assertSeeInOrder([
-            "series: [{ name: 'Gasto'",
-            "yaxis: { labels: { formatter: (v) => 'R\$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) } }",
-        ], false);
-        // "Saldo por conta" (bar horizontal) precisa formatar o eixo X (que carrega os valores nesse tipo de gráfico).
-        $response->assertSeeInOrder([
-            "series: [{ name: 'Saldo'",
-            "labels: { formatter: (v) => 'R\$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) } },",
-        ], false);
-    }
-
-    public function test_usuario_only_sees_transactions_from_their_linked_person(): void
+    public function test_usuario_only_sees_their_linked_person_and_no_admin_data(): void
     {
         $alessandro = Person::create(['name' => 'Alessandro']);
         $graci = Person::create(['name' => 'Graci']);
+        $this->lancar(['type' => 'income', 'person_id' => $alessandro->id, 'amount' => 1000]);
+        $this->lancar(['type' => 'income', 'person_id' => $graci->id, 'amount' => 2000]);
 
-        $user = User::factory()->create(['person_id' => $alessandro->id]);
-        $user->assignRole('Usuário');
+        $props = $this->props($this->usuario('Usuário', $alessandro->id));
 
-        $account = Account::create(['name' => 'BB-ALK', 'type' => 'checking']);
-        $category = Category::create(['name' => 'Salário']);
-
-        Transaction::create([
-            'type' => 'income', 'person_id' => $alessandro->id, 'account_id' => $account->id,
-            'category_id' => $category->id, 'description' => 'Salário Alessandro',
-            'competency_date' => now()->startOfMonth(), 'amount' => 1000,
-        ]);
-        Transaction::create([
-            'type' => 'income', 'person_id' => $graci->id, 'account_id' => $account->id,
-            'category_id' => $category->id, 'description' => 'Salário Graci',
-            'competency_date' => now()->startOfMonth(), 'amount' => 2000,
-        ]);
-
-        $response = $this->actingAs($user)->get(route('dashboard'));
-
-        $response->assertOk();
-        $response->assertSee('1.000,00', false);
-        $response->assertDontSee('3.000,00', false);
+        $this->assertFalse($props['administrador']);
+        $this->assertTrue($props['vinculado']);
+        $this->assertEquals(1000, $props['kpis']['entradas']);
+        // Dados do sistema todo nem chegam ao navegador de quem não é Administrador.
+        $this->assertArrayNotHasKey('saldoTotal', $props['kpis']);
+        foreach (['carteiras', 'carteirasTotal', 'saldoPorConta', 'porPessoa', 'sistema'] as $chave) {
+            $this->assertArrayNotHasKey($chave, $props);
+        }
     }
 
-    public function test_usuario_without_linked_person_sees_warning_message(): void
+    public function test_administrador_sees_expenses_by_person_and_system_counts(): void
     {
-        $user = User::factory()->create(['person_id' => null]);
-        $user->assignRole('Usuário');
+        $graci = Person::create(['name' => 'Graci']);
+        $this->lancar(['person_id' => $graci->id, 'amount' => 40]);
+        $this->lancar(['amount' => 60]);
 
-        $response = $this->actingAs($user)->get(route('dashboard'));
+        $props = $this->props();
 
-        $response->assertOk();
-        $response->assertSee('ainda não está vinculada a uma pessoa');
+        $this->assertEqualsCanonicalizing([['nome' => 'Graci', 'valor' => 40.0], ['nome' => 'Sem pessoa', 'valor' => 60.0]], $props['porPessoa']);
+        $this->assertSame(['usuarios' => 1, 'papeis' => 2, 'permissoes' => 45], $props['sistema']);
     }
 
-    public function test_usuario_does_not_see_sensitive_account_balance_chart(): void
+    public function test_usuario_without_linked_person_is_flagged_and_sees_nothing(): void
     {
-        $user = User::factory()->create();
-        $user->assignRole('Usuário');
+        $this->lancar(['type' => 'income', 'amount' => 1000]);
 
-        $response = $this->actingAs($user)->get(route('dashboard'));
+        $props = $this->props($this->usuario('Usuário'));
 
-        $response->assertOk();
-        $response->assertDontSee('Saldo por conta');
-        $response->assertDontSee('Saldo total em contas');
-        $response->assertDontSee('Gastos por pessoa');
+        $this->assertFalse($props['vinculado']);
+        $this->assertEquals(0, $props['kpis']['entradas']);
     }
 }

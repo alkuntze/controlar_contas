@@ -49,7 +49,6 @@ export function AppSidebar() {
             title: 'Painel',
             href: dashboard(),
             icon: LayoutGrid,
-            livewire: true,
         },
         ...item(p.veLancamentos, {
             title: 'Lançamentos',

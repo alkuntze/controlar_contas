@@ -13,7 +13,8 @@ export default function SeletorMes({
     onMudar,
 }: {
     valor: string;
-    todas: string;
+    /** Valor de "Todos os meses"; sem ele, a opção não aparece. */
+    todas?: string;
     mesAtual: string;
     onMudar: (valor: string) => void;
 }) {
@@ -63,7 +64,7 @@ export default function SeletorMes({
                     Mês atual
                 </Button>
             ) : null}
-            {!todosOsMeses && (
+            {todas && !todosOsMeses && (
                 <Button
                     variant="ghost"
                     size="sm"

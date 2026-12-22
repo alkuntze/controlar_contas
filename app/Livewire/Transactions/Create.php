@@ -10,7 +10,6 @@ use App\Models\TitheSetting;
 use App\Models\Transaction;
 use App\Support\Audit;
 use App\Support\Money;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -197,17 +196,6 @@ class Create extends Component
     public function save(): void
     {
         $this->validate();
-
-        if ($this->recurring_bill_id && Transaction::where('recurring_bill_id', $this->recurring_bill_id)
-            ->whereBetween('competency_date', [
-                Carbon::parse($this->competency_date)->startOfMonth(),
-                Carbon::parse($this->competency_date)->endOfMonth(),
-            ])
-            ->exists()) {
-            $this->addError('competency_date', 'Esta conta recorrente já tem um lançamento neste mês.');
-
-            return;
-        }
 
         $transaction = Transaction::create([
             ...$this->only([

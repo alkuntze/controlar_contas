@@ -14,27 +14,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-This is a stock Laravel 12 skeleton (`laravel/laravel`) — not yet customized. There are no models, controllers, migrations, or routes beyond the framework defaults (`App\Models\User`, the default users/cache/jobs migrations, and a single `/` route returning the welcome view). Treat any described "architecture" as the standard Laravel structure until real domain code (e.g. contas/accounts features implied by the app name "controlar_contas") is added.
+Personal/family finance app (pt-BR UI): Lançamentos (income/expense/transfer), Contas Recorrentes, Pessoas, Contas (wallets), Categorias, Dashboard, PDF/Excel export, Usuários/Papéis/Permissões (spatie/laravel-permission), Auditoria (`App\Support\Audit`). Auth via Fortify. Frontend today: Livewire 3 + Blade + Alpine + Tailwind v4. A migration to Inertia + React (SPA) is planned in a separate branch/worktree (`feat/spa-react`), following the `../controlar_coral` stack.
 
-## Commands
+## Environment (Docker)
 
-Run all PHP commands via `php artisan` / `composer` from the project root (no Docker/Sail in use — plain PHP).
+- Runs in the docker-compose at `/var/www/html/004-urnau-php-community` (project `php-community`). Container `php-community-web-1` (PHP 8.2 + nginx + Node) mounts `applications/` at `/var/www`, so this project is `/var/www/controlar_contas`. Site: http://localhost:8089 (nginx `docker/nginx/sites/controlar_contas.conf`).
+- Database: PostgreSQL in `php-community-postgres-1`, database `controlar_contas` — **this is production** (see the critical rule above).
+- The host PHP has no pdo_sqlite/pdo_pgsql: run every `php artisan` / `composer` / `npm` command inside the container, with the host uid so files are not owned by root:
+  `docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_contas php-community-web-1 php artisan ...`
+- Before any risky step, back up the database (read-only): `docker exec php-community-postgres-1 pg_dump -U postgres -Fc controlar_contas > storage/backups/controlar_contas-AAAAMMDD-HHMM.dump` (`storage/backups` is git-ignored).
 
-- Install PHP deps: `composer install`
-- Install JS deps: `npm install`
-- Run full dev stack (server + queue listener + log tailer + vite): `composer run dev`
-- Serve only: `php artisan serve`
-- Frontend dev server: `npm run dev`
-- Frontend build: `npm run build`
-- Run tests: `php artisan test` (or `./vendor/bin/phpunit`)
-- Run a single test: `php artisan test --filter=TestName` or `./vendor/bin/phpunit --filter=TestName tests/Path/To/FileTest.php`
+## Commands (inside the container, see above)
+
+- Run tests: `docker exec -w /var/www/controlar_contas php-community-web-1 php artisan test --compact` — **without** `-u 1000:1000` (the Excel export tests write to `storage/framework/cache/laravel-excel`, owned by www-data). PHPUnit uses SQLite in-memory via `phpunit.xml` — never touches Postgres.
+- Run a single test: `php artisan test --filter=TestName`
 - Lint/format PHP (Pint): `./vendor/bin/pint`
-- Tinker REPL: `php artisan tinker`
-- Run migrations: `php artisan migrate`
+- Frontend build: `npm run build`
+- Run migrations: `php artisan migrate` (production DB: preview with `--pretend` first)
 
 ## Architecture notes
 
-- Standard Laravel 12 layout: `app/Http/Controllers`, `app/Models`, `app/Providers/AppServiceProvider.php`, `bootstrap/app.php` (app/middleware/exception config), `routes/web.php` + `routes/console.php`.
-- Database: SQLite at `database/database.sqlite` (see `config/database.php` / `.env`).
-- Frontend build tooling: Vite + Tailwind CSS v4 (`resources/css/app.css`, `resources/js/app.js`, `vite.config.js`), no JS framework (React/Vue) installed yet.
+- Standard Laravel 12 layout. Livewire components in `app/Livewire/<Module>/{Index,Create,Edit}.php`, views in `resources/views/livewire`, layout `resources/views/components/layouts/app.blade.php`.
+- Helpers: `App\Support\Money` (pt-BR money parse/format), `App\Support\Audit` (required on every CRUD action).
 - Tests use PHPUnit with Feature/Unit suites under `tests/`, configured via `phpunit.xml`.
+
+## Versão
+
+- Fonte única: arquivo `VERSION` na raiz (semver), lido em `config('app.version')` e mostrado no rodapé (`resources/views/components/rodape.blade.php`; no React, `resources/js/components/rodape.tsx`).
+- Histórico em `CHANGELOG.md`. Quem decide o número e atualiza os dois é o agente `versionador` (`.claude/agents/versionador.md`): usar ao fechar uma entrega ou correção que vai para produção.

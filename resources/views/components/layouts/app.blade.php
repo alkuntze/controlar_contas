@@ -77,7 +77,7 @@
             </button>
         </aside>
 
-        <div class="flex-1">
+        <div class="flex min-h-screen flex-1 flex-col">
             <header class="border-b border-rule bg-surface px-8 py-5">
                 <nav aria-label="Breadcrumb">
                     <ol class="flex items-center gap-1.5 text-xs text-ink-soft">
@@ -118,6 +118,8 @@
 
                 {{ $slot }}
             </main>
+
+            <x-rodape class="mt-auto" />
         </div>
     </div>
     @livewireScripts

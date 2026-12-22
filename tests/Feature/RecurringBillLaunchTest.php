@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\RecurringBills\Index as RecurringBillsIndex;
 use App\Livewire\Transactions\Create as TransactionsCreate;
+use App\Livewire\Transactions\Edit as TransactionsEdit;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Person;
@@ -141,7 +142,7 @@ class RecurringBillLaunchTest extends TestCase
         $response->assertDontSee('wire:click="openLaunch('.$bill->id.')"', false);
     }
 
-    public function test_cannot_launch_the_same_bill_twice_in_the_same_month(): void
+    public function test_same_bill_can_have_more_than_one_transaction_in_the_same_competency(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole('Administrador');
@@ -161,8 +162,35 @@ class RecurringBillLaunchTest extends TestCase
             ->withQueryParams(['recurring_bill_id' => $bill->id])
             ->test(TransactionsCreate::class)
             ->call('save')
-            ->assertHasErrors(['competency_date']);
+            ->assertHasNoErrors();
 
-        $this->assertSame(1, Transaction::where('recurring_bill_id', $bill->id)->count());
+        $this->assertSame(2, Transaction::where('recurring_bill_id', $bill->id)->count());
+    }
+
+    public function test_editing_a_bill_transaction_into_a_competency_that_already_has_one_is_allowed(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('Administrador');
+        $bill = $this->makeBill();
+
+        $base = [
+            'type' => 'expense',
+            'account_id' => $bill->account_id,
+            'category_id' => $bill->category_id,
+            'recurring_bill_id' => $bill->id,
+            'description' => 'Aluguel',
+            'amount' => 1700,
+        ];
+        Transaction::create([...$base, 'competency_date' => '2026-11-01']);
+        $december = Transaction::create([...$base, 'competency_date' => '2026-12-01']);
+
+        Livewire::actingAs($admin)
+            ->test(TransactionsEdit::class, ['transaction' => $december])
+            ->set('competency_date', '2026-11-01')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame(2, Transaction::where('recurring_bill_id', $bill->id)
+            ->whereDate('competency_date', '2026-11-01')->count());
     }
 }
